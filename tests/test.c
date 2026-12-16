@@ -5,6 +5,7 @@
 
 static void increment(void *data,unsigned i) { ((int*)data)[i]++; }
 void test_parent_render(World *,Renderer *,Jobs *);
+void test_physics(World *);
 void test_scene(World *);
 void test_hierarchy(World *);
 void test_assets(Renderer *,World *,Arena *);
@@ -21,6 +22,7 @@ int main(void) {
     assert(w);
     test_hierarchy(w);
     test_scene(w);
+    test_physics(w);
     Entity old=spawn(w,(Vec3){0});
     despawn(w,old);
     Entity box=spawn(w,(Vec3){0,0,4});
