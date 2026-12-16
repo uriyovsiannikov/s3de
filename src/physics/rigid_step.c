@@ -27,8 +27,12 @@ static void joints(RigidScene *s,float dt,bool springs) {
 }
 static void collide(RigidBody *a,RigidBody *b,void *context) {
     (void)context;
-    Contact c;
-    if(convex_contact(&a->shape,&b->shape,&c)) resolve_contact(a,b,c);
+    Contact contacts[4];
+    unsigned n=convex_manifold(&a->shape,&b->shape,contacts);
+    for(unsigned i=0;i<n;i++) {
+        contacts[i].depth/=n;
+        resolve_contact(a,b,contacts[i]);
+    }
 }
 bool rigid_step(RigidScene *s,Jobs *jobs,float dt) {
     if(!s || !s->bodies || (s->joint_count && !s->joints) ||
