@@ -21,7 +21,7 @@ static void press(Editor *e,int x,int y,bool right) {
                 e->drag_origin=pivot(e,e->primary);
                 e->drag=3;
             }
-            else select_item(e,pick_object(e,x,y),(GetKeyState(VK_CONTROL)&0x8000)!=0);
+            else e->drag=5;
         }
     } else if(right) {
         if(e->pressed.action==SELECT_ROW) {
@@ -51,6 +51,7 @@ static void release(Editor *e,int x,int y) {
     int drag=e->drag;
     e->drag=0; e->axis=-1;
     if(GetCapture()==e->window) ReleaseCapture();
+    if(drag==5) select_region(e,marquee(e,x,y),(GetKeyState(VK_CONTROL)&0x8000)!=0);
     if(drag==3 || drag==4) checkpoint(e);
     if(drag!=1) return;
     Hit h=e->pressed,t=target(e,x,y);

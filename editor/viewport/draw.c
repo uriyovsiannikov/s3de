@@ -9,6 +9,15 @@ void viewport_overlay(UI *ui,void *context,float w,float h) {
     }
     if(e->game) return;
     handles(e,ui);
+    if(e->drag==5) {
+        Area a=marquee(e,e->mx,e->my);
+        ui_fill(ui,(Rect){a.x,a.y,a.w,a.h},0x383e9fff);
+        unsigned c=0xff75bfff;
+        ui_fill(ui,(Rect){a.x,a.y,a.w,1},c);
+        ui_fill(ui,(Rect){a.x,a.y+a.h,a.w,1},c);
+        ui_fill(ui,(Rect){a.x,a.y,1,a.h},c);
+        ui_fill(ui,(Rect){a.x+a.w,a.y,1,a.h},c);
+    }
     ui_fill(ui,(Rect){12,12,105,27},0xd3171d27);
     ui_text(ui,(Rect){23,12,90,27},L"Perspective",0xffedf2fa,false);
     static const wchar_t *modes[VIEW_COUNT]={L"Lit",L"Normals",L"Depth",L"Lights",L"Shadows",
