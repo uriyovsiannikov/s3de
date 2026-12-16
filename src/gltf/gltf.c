@@ -5,7 +5,7 @@ static bool visit(Document *d,unsigned index,MeshData *m,bool fill) {
     Json *mesh=element(field(d->root,"meshes"),index);
     Json *list=field(mesh,"primitives");
     for(Json *j=first(list);j && j<list->next;j=j->next)
-        if(!primitive(d,j,m,fill)) return false;
+        if(!primitive(d,j,m,fill,NULL)) return false;
     return m->ni>0;
 }
 bool decode_gltf(Arena *temp,const wchar_t *path,unsigned index,MeshData *out) {

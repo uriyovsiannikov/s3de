@@ -21,7 +21,7 @@ static MeshVertex vertex(Access p,Access n,Access uv,unsigned i) {
     v.normal.z=-v.normal.z;
     return v;
 }
-bool primitive(Document *d,Json *j,MeshData *m,bool fill) {
+bool primitive(Document *d,Json *j,MeshData *m,bool fill,unsigned *source_ids) {
     Json *attr=field(j,"attributes");
     Access pos,n={0},uv={0},idx={0};
     if(prop(j,"mode",4)!=4 || !accessor(d,field(attr,"POSITION"),3,&pos)) return false;
@@ -43,6 +43,7 @@ bool primitive(Document *d,Json *j,MeshData *m,bool fill) {
                 if(idx.p) memcpy(&id,idx.p+source*idx.stride,idx.width);
                 else id=source;
                 if(id>=pos.count) return false;
+                if(source_ids && !n.p) source_ids[i+k]=id;
                 indices[i+k]=m->nv+(n.p?id:i+k);
                 if(!n.p) vertices[i+k]=vertex(pos,n,uv,id);
             }
