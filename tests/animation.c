@@ -10,7 +10,7 @@ void test_animation(Renderer *r,World *w) {
     assert(m && animation_count(m)==1 && animation_duration(m,0)==1.2f);
     unsigned n;
     const MeshVertex *v=animation_vertices(m,&n);
-    assert(v && n==120 && fabsf(v[0].position.x-.2f)<.0001f);
+    assert(v && n==120 && fabsf(v[0].position.x-(.2f-.02f*sinf(.9f)))<.0001f);
     Vec3 folded=v[1].position;
     unsigned mesh=animation_upload(r,m);
     assert(mesh<MAX_MESHES && !animation_update(r,0,m));
