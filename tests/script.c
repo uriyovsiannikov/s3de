@@ -32,6 +32,13 @@ void test_script(World *w) {
     script_break(f,0);
     assert(script_refresh(s,path,&error) && script_tick(f,0,10)==VM_RUNNING);
     assert(w->local[e.id].position.y==5);
+    ScriptHost host={0};
+    host.keys['W']=true;
+    script_host(f,&host);
+    assert(!script_compile(s,"key x W",&error) && !script_compile(s,"scene 0",&error));
+    assert(script_compile(s,"key r0 W\nset cam_z r0\nadd yaw .5\nscene 2",&error));
+    assert(script_tick(f,0,10)==VM_DONE && host.next_scene==2);
+    assert(host.camera.position.z==1 && host.camera.yaw==.5f);
     despawn(w,e);
     assert(script_tick(f,0,10)==VM_ERROR);
     arena_free(&a);

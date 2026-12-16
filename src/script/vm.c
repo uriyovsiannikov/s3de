@@ -3,6 +3,7 @@
 
 struct Fiber {
     Script *script;
+    ScriptHost *host;
     World *world;
     Entity entity;
     Events *out;
@@ -17,6 +18,7 @@ Fiber *script_start(Arena *a,Script *s,World *w,Entity entity,Events *output) {
     if(f) *f=(Fiber){.script=s,.world=w,.entity=entity,.out=output,.revision=s->revision};
     return f;
 }
+void script_host(Fiber *f,ScriptHost *host) { if(f) f->host=host; }
 static float *slot(Fiber *f,unsigned index) {
     unsigned id=f->entity.id;
     Vec3 *p=&f->world->local[id].position,*v=&f->world->body[id].velocity;
@@ -28,10 +30,22 @@ static float *slot(Fiber *f,unsigned index) {
         case FIELD_VY: return &v->y;
         case FIELD_VZ: return &v->z;
         case FIELD_EMISSION: return &f->world->material[id].emission;
+        case FIELD_CAM_X: return &f->host->camera.position.x;
+        case FIELD_CAM_Y: return &f->host->camera.position.y;
+        case FIELD_CAM_Z: return &f->host->camera.position.z;
+        case FIELD_YAW: return &f->host->camera.yaw;
+        case FIELD_PITCH: return &f->host->camera.pitch;
         default: return f->reg+index;
     }
 }
 static ScriptStatus execute(Fiber *f,Instruction op,float dt) {
+    if(op.op==SCENE || op.op==KEY) {
+        if(!f->host) return VM_ERROR;
+        if(op.op==KEY) { f->reg[op.dest]=f->host->keys[op.target]; return VM_RUNNING; }
+        if(!f->host->next_scene) f->host->next_scene=op.target;
+        return VM_DONE;
+    }
+    if(!f->host && (op.dest>=FIELD_CAM_X || (op.src>=FIELD_CAM_X && op.src<FIELD_DT))) return VM_ERROR;
     float x=op.src==FIELD_DT?dt:op.src==IMMEDIATE?op.value:*slot(f,op.src);
     if(!isfinite(x)) return VM_ERROR;
     if(op.op<=MUL) {

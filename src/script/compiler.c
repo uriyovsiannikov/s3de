@@ -9,7 +9,7 @@ Script *script_create(Arena *a) {
 }
 static int field(const char *s) {
     static const char *names[]={"r0","r1","r2","r3","r4","r5","r6","r7",
-        "x","y","z","vx","vy","vz","emission","dt"};
+        "x","y","z","vx","vy","vz","emission","cam_x","cam_y","cam_z","yaw","pitch","dt"};
     for(unsigned i=0;i<sizeof(names)/sizeof(*names);i++) if(!strcmp(names[i],s)) return i;
     return IMMEDIATE;
 }
@@ -22,12 +22,25 @@ static bool operand(Instruction *op,const char *s) {
 }
 typedef struct { char name[32]; unsigned pc; } Label;
 static bool parse(Instruction *op,int n,char words[4][32],char *jump) {
-    static const char *names[]={"set","add","mul","jump","positive","wait","await","emit","end"};
-    static const int arity[]={3,3,3,2,3,2,2,3,1};
+    static const char *names[]={"set","add","mul","jump","positive","wait","await","emit","end","key","scene"};
+    static const int arity[]={3,3,3,2,3,2,2,3,1,3,2};
     unsigned i=0;
-    while(i<=END && strcmp(words[0],names[i])) i++;
-    if(i>END || n!=arity[i]) return false;
+    while(i<=SCENE && strcmp(words[0],names[i])) i++;
+    if(i>SCENE || n!=arity[i]) return false;
     op->op=i;
+    if(i==KEY || i==SCENE) {
+        const char *arg=words[n-1];
+        if(i==KEY) {
+            op->dest=field(words[1]);
+            if(op->dest>=8) return false;
+            if(*arg>='A' && *arg<='Z' && !arg[1]) { op->target=*arg; return true; }
+        }
+        char *end;
+        long value=strtol(arg,&end,10);
+        if(*end || value<1 || value>(i==KEY?255:128)) return false;
+        op->target=(unsigned)value;
+        return true;
+    }
     if(i<=MUL) {
         op->dest=field(words[1]);
         return op->dest<FIELD_DT && operand(op,words[2]);

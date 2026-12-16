@@ -1,8 +1,8 @@
 #pragma once
 #include "s3de/script.h"
-enum Op { SET, ADD, MUL, JUMP, POSITIVE, WAIT, AWAIT, EMIT, END };
+enum Op { SET, ADD, MUL, JUMP, POSITIVE, WAIT, AWAIT, EMIT, END, KEY, SCENE };
 enum { CODE_SIZE=512, FIELD_X=8, FIELD_Y, FIELD_Z, FIELD_VX, FIELD_VY, FIELD_VZ,
-       FIELD_EMISSION, FIELD_DT, IMMEDIATE=255 };
+       FIELD_EMISSION, FIELD_CAM_X, FIELD_CAM_Y, FIELD_CAM_Z, FIELD_YAW, FIELD_PITCH, FIELD_DT, IMMEDIATE=255 };
 typedef struct {
     uint8_t op,dest,src,pad;
     unsigned line,target;
