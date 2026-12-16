@@ -28,6 +28,14 @@ float4 volumePS(Screen s):SV_Target {
     float3 ambient=skyLight(normalize(float3(dir.x,.24,dir.z)),2)*.61;
     float offset=frac(52.982*.01+52.982*frac(dot(s.pos.xy,float2(.06711,.00584)))+
                       (taaEnabled?sequence%8*.618:0));
+    float3 viewRay=mul(dir,(float3x3)view);
+    uint activeLights=0;
+    [loop] for(uint j=0;j<min(8u,lightCount);j++) {
+        float4 lamp=lights[j].posRadius;
+        float3 nearest=viewRay*clamp(dot(viewRay,lamp.xyz),0,len);
+        float3 delta=lamp.xyz-nearest;
+        if(dot(delta,delta)<=lamp.w*lamp.w+.001) activeLights|=1u<<j;
+    }
     float trans=1,previous=0;
     float3 radiance=0;
     [loop] for(int i=1;i<=20;i++) {
@@ -37,8 +45,11 @@ float4 volumePS(Screen s):SV_Target {
         float densityAtPoint=fogDensity*exp(-max(0,p.y-waterLevel)*.032);
         float absorb=1-exp(-densityAtPoint*(end-previous));
         float3 incoming=ambient+direct*volumeShadow(p,t);
-        float3 viewPos=mul(float4(p,1),view).xyz;
-        [loop] for(uint j=0;j<min(8u,lightCount);j++) {
+        float3 viewPos=viewRay*t;
+        uint remaining=activeLights;
+        [loop] while(remaining) {
+            uint j=firstbitlow(remaining);
+            remaining&=remaining-1;
             float3 v=lights[j].posRadius.xyz-viewPos;
             float radius=lights[j].posRadius.w;
             float fade=saturate(1-dot(v,v)/max(.001,radius*radius));
