@@ -40,10 +40,16 @@ bool editor_init(Editor *e,Renderer *gpu) {
 bool play_begin(Editor *e) {
     if(e->running) return true;
     World *copy=e->play.world;
-    if(!world_copy(copy,e->scene.world)) return false;
+    if(e->doc->generator) generated_close(&e->scene);
+    else if(!world_copy(copy,e->scene.world)) return false;
     e->play=e->scene;
     e->play.world=copy;
-    if(!sim_start(&e->sim,&e->play,e->doc)) { notice(e,L"Play failed. Check scripts and colliders."); return false; }
+    if((e->doc->generator && !stage_apply(&e->play,e->doc)) || !sim_start(&e->sim,&e->play,e->doc)) {
+        generated_close(&e->play);
+        sync_scene(e);
+        notice(e,L"Play failed. Check scripts and colliders.");
+        return false;
+    }
     e->running=e->game=true;
     e->paused=false;
     notice(e,L"Playing a copy of the scene");
@@ -51,6 +57,10 @@ bool play_begin(Editor *e) {
 }
 void play_end(Editor *e) {
     sim_end(&e->sim);
+    if(e->play.generated) {
+        generated_close(&e->play);
+        if(!sync_scene(e)) { e->quit=true; return; }
+    }
     e->running=e->paused=e->game=false;
     notice(e,L"Stopped");
 }

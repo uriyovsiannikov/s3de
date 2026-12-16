@@ -19,6 +19,7 @@ bool load_map(Editor *e,const wchar_t *path,unsigned active) {
     const wchar_t *dir=wcsrchr(root,L'\\');
     if(!p.count && dir && !_wcsicmp(dir+1,L"Scenes")) root[dir-root]=0;
     wcscpy(old,e->scene.root);
+    generated_close(&e->scene);
     stage_clear(&e->scene);
     wcscpy(e->scene.root,root);
     if(!sync_scene(e)) {
