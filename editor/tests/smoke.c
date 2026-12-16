@@ -34,6 +34,11 @@ bool editor_smoke(Editor *e) {
     for(int i=0;i<e->file_count;i++) if(!_wcsicmp(e->files[i].name,L"paving.bmp")) attach_asset(e,i);
     VERIFY(*current(e)->texture && project_save(e,file));
     VERIFY(test_reload(e));
+    wchar_t preset[260];
+    Object sample=object_default(L"Test",(Vec3){0});
+    VERIFY(file_join(preset,temp,L"test.s3surface") && preset_save(preset,current(e)));
+    VERIFY(preset_load(preset,&sample) && sample.box.color.x==current(e)->box.color.x &&
+        !wcscmp(sample.texture,current(e)->texture));
     action(e,NEW_SCRIPT,0);
     action(e,SAVE_SCRIPT,0);
     VERIFY(*current(e)->script);
