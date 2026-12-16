@@ -69,3 +69,10 @@ void trim_textures(Renderer *r) {
     while(n<r->layers) n*=2;
     resize_atlas(r,n);
 }
+
+bool texture_orm(Renderer *r,unsigned layer,unsigned map) {
+    if(!r || !layer || layer>=r->layers || map>=r->layers ||
+       !r->occupied[layer] || !r->occupied[map]) return false;
+    r->orm[layer]=map;
+    return true;
+}

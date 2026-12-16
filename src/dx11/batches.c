@@ -33,7 +33,7 @@ static void gather(void *ctx,unsigned group) {
         Surface surface=w->surface[i];
         if(!valid_surface(surface)) surface=default_surface();
         if(surface.normal_map>=r->layers || !r->occupied[surface.normal_map]) surface.normal_map=0;
-        r->scratch[first+n++]=(Instance){model,b.color,radius,mat,0,surface};
+        r->scratch[first+n++]=(Instance){model,b.color,radius,mat,r->orm[mat.texture],surface};
     }
     r->counts[group]=n;
 }

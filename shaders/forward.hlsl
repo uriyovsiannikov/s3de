@@ -23,6 +23,7 @@ struct Vertex {
     float3 color : COLOR;
     float4 material : TEXCOORD0;
     nointerpolation float4 surface : TEXCOORD3;
+    nointerpolation float orm:TEXCOORD4;
     float3 shadow : TEXCOORD1;
     float3 worldNormal : TEXCOORD2;
 };

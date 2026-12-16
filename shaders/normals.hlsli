@@ -11,7 +11,7 @@ float3 mappedNormal(Vertex v) {
     float3 bitangent=cross(n,tangent);
     float3 increasingV=(dy*du.x-dx*dv.x)*sign(det);
     if(dot(bitangent,increasingV)<0) bitangent=-bitangent;
-    float3 map=albedo.SampleLevel(wrapUV,float3(v.material.xy,v.surface.z),0).xyz*2-1;
+    float3 map=albedo.SampleGrad(wrapUV,float3(v.material.xy,v.surface.z),du,dv).xyz*2-1;
     map.xy*=v.surface.w;
     return normalize(tangent*map.x+bitangent*map.y+n*max(.001,map.z));
 }

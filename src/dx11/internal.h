@@ -37,6 +37,7 @@ struct Renderer {
     ID3D11ShaderResourceView *textures;
     ID3D11SamplerState *wrap;
     unsigned layers,allocated_layers;
+    unsigned orm[MAX_TEXTURES];
     bool occupied[MAX_TEXTURES];
     struct { unsigned target; float below; } lod[MAX_MESHES];
     Mesh meshes[MAX_MESHES];

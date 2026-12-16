@@ -6,10 +6,11 @@ float4 psMain(Vertex v):SV_Target {
     uint2 bits=tileMask.Load(int3(uint2(v.clip.xy)/16,0));
     float3 encoded=albedo.Sample(wrapUV,v.material.xyz).rgb;
     float3 base=lerp(encoded/12.92,pow(saturate((encoded+.055)/1.055),2.4),step(.04045,encoded))*v.color;
-    Shading s=prepareSurface(mappedNormal(v),v.pos,saturate(base),v.surface.xy);
+    float3 orm=v.orm>0?albedo.Sample(wrapUV,float3(v.material.xy,v.orm)).rgb:1;
+    Shading s=prepareSurface(mappedNormal(v),v.pos,saturate(base),v.surface.xy*orm.bg);
     if(debugMode==1) return float4(s.n*.5+.5,1);
     float3 sunDir=mul(normalize(sun),(float3x3)view);
-    float3 sum=.075*s.base*(1-s.metal)+.035*s.f0;
+    float3 sum=(.075*s.base*(1-s.metal)+.035*s.f0)*orm.r;
     if(aoStrength>0) sum*=ambientVisibility(v.clip.xy,v.pos.z);
     sum+=directLight(s,sunDir)*visibility(v.shadow)*1.1;
     [unroll] for(uint j=0;j<2;j++) {

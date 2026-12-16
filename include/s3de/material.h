@@ -21,3 +21,5 @@ static inline bool valid_surface(Surface s) {
 // Row-major RGBA8. Slot 0 is white. Failure returns MAX_TEXTURES.
 unsigned texture_upload(Renderer *,const uint32_t rgba[TEX_SIZE*TEX_SIZE]);
 unsigned texture_load(Renderer *,const wchar_t *path);
+// ORM channels: red occlusion, green roughness, blue metallic. Zero unbinds.
+bool texture_orm(Renderer *,unsigned albedo,unsigned orm);

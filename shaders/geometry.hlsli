@@ -21,6 +21,7 @@ Vertex vsMain(uint v:SV_VertexID,uint i:SV_InstanceID) {
     o.normal=mul(o.worldNormal,(float3x3)view);
     o.material=float4(input.uv*obj.repeatUV,obj.layer,obj.emission);
     o.surface=float4(obj.metallic,obj.roughness,obj.normalMap,obj.normalScale);
+    o.orm=obj.pad;
     o.color=obj.rgb.xyz;
     // Infinite far plane, near = 0.1, vertical field of view = 90 degrees.
     o.clip=float4(o.pos.x/aspect,o.pos.y,o.pos.z-0.1,o.pos.z);
