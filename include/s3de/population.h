@@ -11,3 +11,10 @@ void population_clear(Renderer *,unsigned slot);
 bool population_foliage(Renderer *,unsigned slot,bool enabled);
 
 bool geometry_cook(const wchar_t *path,const MeshVertex *,unsigned nv,const unsigned *indices,unsigned ni);
+
+typedef struct GeometryStream GeometryStream;
+// Keep the arena and placements alive through geometry_close. Pump on the render thread.
+// Returns resident levels, zero while pending, or -1 on failure. Closing leaves GPU data intact.
+GeometryStream *geometry_open(Arena *,const wchar_t *,const Placement *,unsigned count,float pixel_error);
+int geometry_pump(GeometryStream *,Renderer *,unsigned slot,unsigned target_levels);
+void geometry_close(GeometryStream *);
