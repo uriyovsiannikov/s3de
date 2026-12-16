@@ -143,7 +143,7 @@ for %%D in (core ui panels viewport gizmos assets commands project icons tools t
 "out\S3DE Editor.exe" --samples || exit /b 1
 if /i "%~1"=="editor-test" (
     "out\S3DE Editor.exe" --smoke || exit /b 1
-    "out\S3DE Editor.exe" --maps-test || exit /b 1
+    "out\S3DE Editor.exe" --maps-test --samples || exit /b 1
     "out\S3DE Editor.exe" --window-test || exit /b 1
 )
 exit /b 0

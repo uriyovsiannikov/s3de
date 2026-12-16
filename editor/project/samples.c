@@ -1,11 +1,11 @@
 #include "project.h"
 #include "../runtime/generated.h"
 
-bool samples(Editor *e) {
+bool samples(Editor *e,const wchar_t *folder) {
     wchar_t root[260],file[260],path[260];
     Project p={.count=4,.maps={L"Beacon Island.s3scene",L"Alpine Valley.s3scene",
         L"Harbor.s3scene",L"Meridian.s3scene"}};
-    if(!file_join(root,e->exe,L"Samples") || !file_join(file,root,L"Examples.s3project")) return false;
+    if(!file_join(root,e->exe,folder) || !file_join(file,root,L"Examples.s3project")) return false;
     if(GetFileAttributesW(file)!=INVALID_FILE_ATTRIBUTES) return true;
     if(!CreateDirectoryW(root,NULL) && GetLastError()!=ERROR_ALREADY_EXISTS) return false;
     if(!project_dirs(root)) return false;

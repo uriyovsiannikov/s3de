@@ -10,7 +10,13 @@ bool test_maps(Editor *e) {
     if(!file_join(path,e->exe,L"maps-test.log")) return false;
     FILE *log=_wfopen(path,L"w");
     if(!log) return false;
-    CHECK_MAP(file_join(file,e->exe,L"Samples\\Examples.s3project"));
+    wchar_t root[260],name[80];
+    swprintf(name,80,L"MapTest-%lu-%llu",GetCurrentProcessId(),GetTickCount64());
+    CHECK_MAP(file_join(root,e->exe,name) && CreateDirectoryW(root,NULL));
+    if(e->samples) {
+        wcscat(name,L"\\Samples");
+        CHECK_MAP(samples(e,name) && file_join(file,root,L"Samples\\Examples.s3project"));
+    } else CHECK_MAP(file_join(file,e->exe,L"Samples\\Examples.s3project"));
     reset_layout(e); resize_editor(e);
     for(unsigned i=0;i<4;i++) {
         fprintf(log,"Opening %u\n",i); fflush(log);
@@ -45,9 +51,6 @@ bool test_maps(Editor *e) {
         play_end(e);
         CHECK_MAP(!e->quit && draw_view(e,0) && read_field(e,0)==x);
     }
-    wchar_t root[260],name[80];
-    swprintf(name,80,L"MapTest-%lu-%llu",GetCurrentProcessId(),GetTickCount64());
-    CHECK_MAP(file_join(root,e->exe,name) && CreateDirectoryW(root,NULL));
     CHECK_MAP(file_join(file,root,L"Levels.s3project") && project_save(e,file));
     CHECK_MAP(add_map(e,L"Copy.s3scene",true) && e->active_map==4);
     CHECK_MAP(add_map(e,L"Empty.s3scene",false) && e->active_map==5);

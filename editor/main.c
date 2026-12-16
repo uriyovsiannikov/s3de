@@ -5,7 +5,7 @@
 static int run(Editor *e,int show) {
     preferences_load(e);
     if(e->map_test) return test_maps(e)?0:1;
-    if(e->samples) return samples(e)?0:1;
+    if(e->samples) return samples(e,L"Samples")?0:1;
     if(e->window_test) return window_test(e)?0:1;
     if(e->smoke) return editor_smoke(e)?0:1;
     restore_windows(e);

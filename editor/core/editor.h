@@ -135,5 +135,5 @@ void reset_keys(Editor *);
 void key_name(unsigned,wchar_t *);
 void home(Editor *,int,int);
 void home_draw(Editor *);
-bool samples(Editor *);
+bool samples(Editor *,const wchar_t *);
 bool test_maps(Editor *);
