@@ -37,6 +37,7 @@ if exist out\%ENGINE%.lib del out\%ENGINE%.lib
 copy /y shaders\*.hlsl* out\ >nul || exit /b 1
 if /i "%~1"=="bench" goto benchmark
 if not exist out\assets mkdir out\assets
+copy /y assets\moth.gltf out\assets\ >nul || exit /b 1
 "%ZIG%" cc %CFLAGS% tools\pack.c %LIBS% -municode -s -o out\s3pack.exe || exit /b 1
 out\s3pack.exe mesh assets\lantern.obj out\assets\lantern.s3mesh || exit /b 1
 out\s3pack.exe texture assets\paving.bmp out\assets\paving.s3tex || exit /b 1

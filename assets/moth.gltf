@@ -1,0 +1,241 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "S3DE"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0,
+        1
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "Moth",
+      "mesh": 0,
+      "skin": 0
+    },
+    {
+      "name": "Body",
+      "children": [
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Right",
+      "translation": [
+        0.2,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Left",
+      "translation": [
+        -0.2,
+        0,
+        0
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "JOINTS_0": 1,
+            "WEIGHTS_0": 2
+          },
+          "indices": 3
+        }
+      ]
+    }
+  ],
+  "skins": [
+    {
+      "skeleton": 1,
+      "joints": [
+        1,
+        2,
+        3
+      ],
+      "inverseBindMatrices": 4
+    }
+  ],
+  "animations": [
+    {
+      "name": "Flight",
+      "samplers": [
+        {
+          "input": 5,
+          "output": 6,
+          "interpolation": "LINEAR"
+        },
+        {
+          "input": 5,
+          "output": 7,
+          "interpolation": "LINEAR"
+        },
+        {
+          "input": 5,
+          "output": 8,
+          "interpolation": "CUBICSPLINE"
+        }
+      ],
+      "channels": [
+        {
+          "sampler": 0,
+          "target": {
+            "node": 2,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 1,
+          "target": {
+            "node": 3,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 2,
+          "target": {
+            "node": 1,
+            "path": "translation"
+          }
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 26,
+      "type": "VEC3",
+      "min": [
+        -1.6,
+        -0.65,
+        -0.33
+      ],
+      "max": [
+        1.6,
+        0.88,
+        0.33
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5121,
+      "count": 26,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5121,
+      "count": 26,
+      "type": "VEC4",
+      "normalized": true
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5121,
+      "count": 120,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 3,
+      "type": "MAT4"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 5,
+      "type": "SCALAR",
+      "min": [
+        0
+      ],
+      "max": [
+        1.2
+      ]
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 5,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5126,
+      "count": 5,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 15,
+      "type": "VEC3"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 312
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 312,
+      "byteLength": 104
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 416,
+      "byteLength": 104
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 520,
+      "byteLength": 120
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 640,
+      "byteLength": 192
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 832,
+      "byteLength": 20
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 852,
+      "byteLength": 80
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 932,
+      "byteLength": 80
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1012,
+      "byteLength": 180
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 1192,
+      "uri": "data:application/octet-stream;base64,zcxMPgAAAACPwvU8mplZP/YoHD8AAAAAzczMP65HYT8AAIC+w/WoPylcDz4K1yO+SOE6PylcDz49Clc+cT2KP3E9Cr+uR2G+hevRPjMzs74K16M8uB4FPilcjz4AAAAAAABAP0Jg5bw9Ctc97FGYPwrXo7wK1yO+zcxMvgAAAACPwvU8mplZv/YoHD8AAAAAzczMv65HYT8AAIC+w/WovylcDz4K1yO+SOE6vylcDz49Clc+cT2Kv3E9Cr+uR2G+hevRvjMzs74K16M8uB4Fvilcjz4AAAAAAABAv0Jg5bw9Ctc97FGYvwrXo7wK1yO+AAAAAAAAAD8AAAAAAAAAAGZmJr8AAAAA7FE4vgAAAAAAAAAAAAAAAAAAAADD9ag+7FE4PgAAAAAAAAAAAAAAAAAAAADD9ai+AQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAIAAAACAAAAAgAAAAIAAAACAAAAAgAAAAIAAAACAAAAAgAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACqVQAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAAqlUAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAAAEAQEEAAABBwcBAAEEAgIEAQQDAgIDBAAIBAQIAAAGCAgGAAYFCAgFBggFCQkFCAoOCwsOCgoLERELCgsODAwOCw4NDAwNDgoSDg4SCgoQEhIQChAPEhIPEBIPExMPEhQWFxUXFhQXGBUYFxQYGRUZGBQZFhUWGQAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAACAPwAAAADNzEy+AAAAAAAAAAAAAIA/AACAPwAAAAAAAAAAAAAAAAAAAAAAAIA/AAAAAAAAAAAAAAAAAAAAAAAAgD8AAAAAzcxMPgAAAAAAAAAAAACAPwAAAACamZk+mpkZP2ZmZj+amZk/AAAAAM2z3r4AAAAAtINmPwAAAABXx8w8AAAAAIXrfz8AAAAA3bLuPgAAAAAPemI/AAAAAFfHzDwAAAAAhet/PwAAAADNs96+AAAAALSDZj8AAAAAzbPePgAAAAC0g2Y/AAAAAFfHzLwAAAAAhet/PwAAAADdsu6+AAAAAA96Yj8AAAAAV8fMvAAAAACF638/AAAAAM2z3j4AAAAAtINmPwAAAAAzM5M/AAAAAAAAAAAAAAAAAAAAAAAAAAAzM5M/AAAAAAAAAAAAAAAAAAAAAAAAAACuR2E+AAAAAAAAAAAAAAAAAAAAAAAAAAAzM5O/AAAAAAAAAAAAAAAAAAAAAAAAAAAzM5O/AAAAAAAAAAAAAAAAAAAAAAAAAACuR2G+AAAAAAAAAAAAAAAAAAAAAAAAAAAzM5M/AAAAAAAAAAAAAAAAAAAAAAAAAAAzM5M/AAAAAA=="
+    }
+  ]
+}
