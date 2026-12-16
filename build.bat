@@ -57,6 +57,7 @@ set "MODULES=%MODULES% audio\wave"
 set "MODULES=%MODULES% audio\mix"
 set "MODULES=%MODULES% audio\spatial"
 set "MODULES=%MODULES% audio\device"
+set "MODULES=%MODULES% ai\navmesh"
 set "OBJECTS="
 set /a INDEX=0
 for %%M in (%MODULES%) do (

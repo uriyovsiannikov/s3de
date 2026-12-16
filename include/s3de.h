@@ -26,3 +26,4 @@
 #include "s3de/rigid.h"
 #include "s3de/motion.h"
 #include "s3de/audio.h"
+#include "s3de/ai.h"
