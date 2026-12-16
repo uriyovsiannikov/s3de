@@ -25,3 +25,11 @@ typedef struct {
     bool water,taa,auto_exposure,reflections;
 } Environment;
 bool renderer_environment(Renderer *,const Environment *);
+
+typedef struct {
+    Vec3 center; float opacity;
+    Vec3 half; float refraction;
+    Vec3 tint; unsigned texture;
+} Projection;
+// Refraction > 0 selects a transparent box. Otherwise project a decal along Y.
+bool renderer_projections(Renderer *,const Projection *,unsigned count);

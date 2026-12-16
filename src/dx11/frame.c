@@ -14,6 +14,8 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     unsigned n=collect(r,jobs);
     Frame f={.mode={r->mode,r->cull.enabled},.settings=r->settings,.view=r->view,.width=r->width,.height=r->height,.aspect=(float)r->width/r->height};
     Environment e=r->env;
+    f.mode[2]=r->projection_count;
+    memcpy(f.projections,r->projections,r->projection_count*sizeof(Projection));
     f.camera=camera.position;
     f.outdoors=r->outdoors;
     f.sun=r->outdoors?e.sun:(Vec3){.5f,1,-.25f};
@@ -52,5 +54,19 @@ bool renderer_environment(Renderer *r,const Environment *e) {
     if(e && !sky_prepare(r)) return false;
     r->env=e?*e:(Environment){0};
     r->outdoors=e!=NULL;
+    return true;
+}
+
+bool renderer_projections(Renderer *r,const Projection *p,unsigned n) {
+    if(!r || n>8 || (n && !p)) return false;
+    for(unsigned i=0;i<n;i++) {
+        Vec3 h=p[i].half;
+        if(!finite3(p[i].center) || !finite3(p[i].tint) || !finite3(h) ||
+           h.x<=0 || h.y<=0 || h.z<=0 || !(p[i].opacity>=0 && p[i].opacity<=1) ||
+           !(p[i].refraction>=0 && p[i].refraction<=1) ||
+           p[i].texture>=r->layers || !r->occupied[p[i].texture]) return false;
+    }
+    if(n) memcpy(r->projections,p,n*sizeof(*p));
+    r->projection_count=n;
     return true;
 }

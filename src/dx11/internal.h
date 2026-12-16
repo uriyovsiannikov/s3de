@@ -31,6 +31,8 @@ struct Renderer {
     Culling cull;
     RenderSettings settings;
     Environment env;
+    Projection projections[8];
+    unsigned projection_count;
     bool outdoors;
     Jobs *jobs;
     ID3D11DepthStencilView *shadow_depth[3];

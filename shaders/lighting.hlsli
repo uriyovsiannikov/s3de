@@ -6,6 +6,14 @@ float4 psMain(Vertex v):SV_Target {
     uint2 bits=tileMask.Load(int3(uint2(v.clip.xy)/16,0));
     float3 encoded=albedo.Sample(wrapUV,v.material.xyz).rgb;
     float3 base=lerp(encoded/12.92,pow(saturate((encoded+.055)/1.055),2.4),step(.04045,encoded))*v.color;
+    [loop] for(uint decal=0;decal<projectionCount;decal++) {
+        Projection p=projections[decal];
+        float3 local=(camera+mul((float3x3)view,v.pos)-p.center)/p.extent;
+        if(!p.bend && all(abs(local)<1)) {
+            float4 texel=albedo.SampleLevel(wrapUV,float3(local.xz*.5+.5,p.layer),0);
+            base=lerp(base,texel.rgb*p.tint,texel.a*p.opacity);
+        }
+    }
     float3 orm=v.orm>0?albedo.Sample(wrapUV,float3(v.material.xy,v.orm)).rgb:1;
     Shading s=prepareSurface(mappedNormal(v),v.pos,saturate(base),v.surface.xy*orm.bg);
     if(debugMode==1) return float4(s.n*.5+.5,1);

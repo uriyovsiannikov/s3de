@@ -13,6 +13,7 @@ typedef struct {
     Vec3 sun; float time;
     float fog,clouds,rain,water;
     unsigned options[4];
+    Projection projections[8];
 } Frame;
 typedef struct {
     Affine model;
@@ -22,7 +23,7 @@ typedef struct {
     float reserved;
     Surface surface;
 } Instance;
-_Static_assert(sizeof(Frame)==2224 && sizeof(Instance)==96,"HLSL layout");
+_Static_assert(sizeof(Frame)==2608 && sizeof(Instance)==96,"HLSL layout");
 
 typedef struct {
     ID3D11ShaderResourceView *vertices;

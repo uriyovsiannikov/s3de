@@ -42,6 +42,22 @@ float4 outdoorPS(Screen s):SV_Target {
             dist=length(ray)*z;
         }
     }
+    [loop] for(uint i=0;i<projectionCount;i++) {
+        Projection glass=projections[i];
+        if(!glass.bend) continue;
+        float3 inv=sign(ray+1e-10)/max(abs(ray),1e-6);
+        float3 a=(glass.center-glass.extent-camera)*inv;
+        float3 b=(glass.center+glass.extent-camera)*inv;
+        float3 lo=min(a,b),hi=max(a,b);
+        float nearZ=max(max(lo.x,lo.y),max(lo.z,.1));
+        float farZ=min(min(hi.x,hi.y),min(hi.z,depth));
+        if(farZ<=nearZ) continue;
+        float3 local=(camera+ray*nearZ-glass.center)/glass.extent;
+        float2 offset=local.xy*glass.bend*.055;
+        float3 through=sourceImage.SampleLevel(clampUV,s.uv+offset,0).rgb;
+        float3 pane=lerp(through,glass.tint,glass.opacity);
+        color=lerp(color,pane,saturate((farZ-nearZ)*16));
+    }
     if(fogDensity>0 && depth<9000) color=volume(color,dir,dist,s.pos.xy);
     if(rain>0) {
         float2 p=float2(s.pos.x+s.pos.y*.16,s.pos.y-clockTime*700)/float2(5,37);

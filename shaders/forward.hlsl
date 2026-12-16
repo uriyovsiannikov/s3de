@@ -2,6 +2,7 @@ struct Lamp { float4 posRadius; float4 rgb; };
 struct Instance { float3 x,y,z,origin; float4 rgb; uint layer; float repeatUV,emission,pad;
     float metallic,roughness; uint normalMap; float normalScale;
 };
+struct Projection { float3 center; float opacity; float3 extent; float bend; float3 tint; uint layer; };
 cbuffer Frame : register(b0) {
     float2 resolution;
     float aspect;
@@ -9,11 +10,12 @@ cbuffer Frame : register(b0) {
     Lamp lights[64];
     row_major float4x4 view;
     float exposure,bloomStrength,aoStrength,shadowSoftness;
-    uint debugMode,gpuVisibility; uint2 unusedFrame;
+    uint debugMode,gpuVisibility; uint projectionCount,unusedFrame;
     float3 camera; float outdoors;
     float3 sun; float clockTime;
     float fogDensity,clouds,rain,waterLevel;
     uint waterEnabled,taaEnabled,autoExposure,reflections;
+    Projection projections[8];
 };
 StructuredBuffer<Instance> objects : register(t0);
 Texture2D<float> depthTex : register(t1);
