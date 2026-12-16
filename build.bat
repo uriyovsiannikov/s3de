@@ -14,6 +14,7 @@ if /i "%~1"=="bench" (
     set "ENGINE=stress"
     set "CFLAGS=%CFLAGS% -DS3_CAPACITY=32768"
 )
+set "HARBOR=demo\harbor\scene.c demo\harbor\motion.c demo\harbor\assets.c demo\harbor\wood.c demo\harbor\pier.c"
 set "ALPINE=demo\alpine\foliage.c demo\alpine\ambience.c demo\alpine\props.c demo\alpine\player.c demo\alpine\herd.c demo\alpine\figures.c demo\alpine\valley.c demo\alpine\height.c demo\alpine\forest.c demo\alpine\village.c"
 set "LIBS=out\%ENGINE%.lib -ld3d11 -ldxguid -ld3dcompiler_47 -lcabinet -luser32 -lapi-ms-win-core-synch-l1-2-0 -lole32 -lwindowscodecs -luuid -lcrypt32 -ld2d1 -ldwrite -lxinput9_1_0"
 set "MODULES="
@@ -58,6 +59,8 @@ if not exist out\assets mkdir out\assets
 "%ZIG%" cc %CFLAGS% tools\pack.c %LIBS% -municode -s -o out\s3pack.exe || exit /b 1
 "%ZIG%" cc %CFLAGS% tools\content.c tools\pine.c %LIBS% -municode -s -o out\content.exe || exit /b 1
 out\content.exe || exit /b 1
+copy /y assets\beacon.s3s out\assets\ >nul || exit /b 1
+if /i "%~1"=="harbor" goto harbor
 if /i "%~1"=="shader-test" goto shader-test
 if /i "%~1"=="capture" goto capture
 if /i "%~1"=="test" goto test
@@ -114,4 +117,9 @@ exit /b %errorlevel%
 "%ZIG%" cc %CFLAGS% tools\scale.c tools\timeline.c %ALPINE% %LIBS% -lpsapi -o out\scale.exe || exit /b 1
 out\scale.exe driver || exit /b 1
 out\scale.exe
+exit /b %errorlevel%
+
+:harbor
+"%ZIG%" cc %CFLAGS% tools\harbor.c %HARBOR% %LIBS% -o out\harbor.exe || exit /b 1
+out\harbor.exe
 exit /b %errorlevel%
