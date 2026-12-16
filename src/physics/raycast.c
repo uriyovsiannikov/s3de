@@ -52,5 +52,5 @@ bool raycast(const Physics *p,Vec3 origin,Vec3 direction,float distance,RayHit *
     float norm=dot3(direction,direction);
     if(!p || !hit || !finite3(origin) || !isfinite(norm) || norm<=0 ||
        !isfinite(distance) || distance<0) return false;
-    return sweep(p,origin,(Vec3){0},unit3(direction),distance,CAPACITY,hit);
+    return sweep(p,origin,(Vec3){0},unit3(direction),distance,UINT32_MAX,hit);
 }

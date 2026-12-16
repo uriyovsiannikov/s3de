@@ -65,13 +65,16 @@ void bvh_refit(Physics *p,unsigned id) {
 bool physics_sync(Physics *p) {
     World *w=p->world;
     p->count=p->used=0;
-    memset(p->leaf,0,sizeof(p->leaf));
+    if(!column_commit(p->nodes,2*w->capacity*sizeof(Node)) ||
+       !column_commit(p->order,w->capacity*sizeof(Split)) ||
+       !column_commit(p->leaf,w->capacity*sizeof(unsigned))) return false;
+    memset(p->leaf,0,w->capacity*sizeof(unsigned));
     if(!update_transforms(w)) return false;
     unsigned count=0;
-    for(unsigned i=0;i<CAPACITY;i++) {
+    for(unsigned i=0;i<w->capacity;i++) {
         if(!(w->mask[i]&COLLIDER)) continue;
         if(!valid_body(w->body[i])) return false;
-        if(w->body[i].inverse_mass>0 && w->parent[i].id!=CAPACITY) return false;
+        if(w->body[i].inverse_mass>0 && w->parent[i].id!=UINT32_MAX) return false;
         p->order[count++].id=i;
     }
     if(count) build(p,p->order,count,0);
@@ -82,5 +85,9 @@ Physics *physics_create(Arena *a,World *w) {
     Physics *p=TAKE(a,Physics,1);
     if(!p) return NULL;
     p->world=w;
+    p->nodes=arena_column(a,2*w->limit*sizeof(Node));
+    p->order=arena_column(a,w->limit*sizeof(Split));
+    p->leaf=arena_column(a,w->limit*sizeof(unsigned));
+    if(!p->nodes || !p->order || !p->leaf) return NULL;
     return physics_sync(p)?p:NULL;
 }

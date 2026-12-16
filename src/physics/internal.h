@@ -11,9 +11,9 @@ typedef struct { unsigned id; float key; } Split;
 struct Physics {
     World *world;
     unsigned count,used;
-    Node nodes[2*CAPACITY];
-    unsigned leaf[CAPACITY];
-    Split order[CAPACITY];
+    Node *nodes;
+    unsigned *leaf;
+    Split *order;
 };
 void bvh_refit(Physics *,unsigned id);
 bool sweep(const Physics *,Vec3 origin,Vec3 half,Vec3 dir,float limit,unsigned skip,RayHit *);

@@ -19,11 +19,11 @@ bool character_step(const Physics *p,Character *c,Vec3 walk,float jump_speed,flo
     float time=PHYSICS_DT;
     RayHit hit;
     for(unsigned i=0;i<MAX_CONTACTS && time>0;i++) {
-        if(penetration(p,next.center,c->half,CAPACITY,&hit)) {
+        if(penetration(p,next.center,c->half,UINT32_MAX,&hit)) {
             next.center=vadd(next.center,vscale(hit.normal,hit.distance+CONTACT_GAP));
         } else {
             Vec3 delta=vscale(next.velocity,time);
-            if(!sweep(p,next.center,c->half,delta,1,CAPACITY,&hit)) {
+            if(!sweep(p,next.center,c->half,delta,1,UINT32_MAX,&hit)) {
                 next.center=vadd(next.center,delta);
                 break;
             }
@@ -32,7 +32,7 @@ bool character_step(const Physics *p,Character *c,Vec3 walk,float jump_speed,flo
         }
         clip_velocity(&next,hit.normal);
     }
-    if(penetration(p,next.center,c->half,CAPACITY,&hit)) return false;
+    if(penetration(p,next.center,c->half,UINT32_MAX,&hit)) return false;
     *c=next;
     return true;
 }
