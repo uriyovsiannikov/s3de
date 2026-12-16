@@ -13,11 +13,19 @@ if /i "%~1"=="bench" (
     set "CFLAGS=%CFLAGS% -DS3_CAPACITY=32768"
 )
 set "LIBS=out\%ENGINE%.lib -ld3d11 -ldxguid -ld3dcompiler_47 -luser32 -lole32 -lwindowscodecs -luuid -lcrypt32"
-set "MODULES=gltf\gltf gltf\access gltf\primitive gltf\buffer gltf\document gltf\json gltf\fields resources\pump resources\refs resources\decode resources\worker physics\overlay physics\bounds physics\bvh physics\raycast physics\overlap physics\dynamics physics\character scene\save scene\load io\archive io\bundle io\map io\write assets\obj assets\obj_faces assets\obj_tokens assets\file assets\binary assets\pack assets\import assets\image core\accounting core\arena core\jobs ecs\world ecs\hierarchy dx11\box dx11\timing dx11\profile dx11\shadow dx11\textures dx11\mesh dx11\post dx11\post_targets dx11\device dx11\targets dx11\cull_buffers dx11\cache dx11\shaders dx11\hiz dx11\draw dx11\batches dx11\lines dx11\tiles dx11\frame dx11\readback"
+set "MODULES=gltf\gltf gltf\access gltf\primitive gltf\buffer gltf\document gltf\json gltf\fields"
+set "MODULES=%MODULES% resources\pump resources\refs resources\decode resources\worker"
+set "MODULES=%MODULES% physics\overlay physics\bounds physics\bvh physics\raycast physics\overlap physics\dynamics physics\character"
+set "MODULES=%MODULES% scene\save scene\load"
+set "MODULES=%MODULES% io\archive io\bundle io\map io\write"
+set "MODULES=%MODULES% assets\obj assets\obj_faces assets\obj_tokens assets\file assets\binary assets\pack assets\import assets\image"
+set "MODULES=%MODULES% core\accounting core\arena core\jobs"
+set "MODULES=%MODULES% ecs\world ecs\hierarchy"
+set "MODULES=%MODULES% dx11\box dx11\timing dx11\profile dx11\shadow dx11\textures dx11\mesh dx11\post dx11\post_targets dx11\device dx11\targets dx11\cull_buffers dx11\cache dx11\shaders dx11\hiz dx11\draw dx11\batches dx11\lines dx11\tiles dx11\frame dx11\readback"
 set "OBJECTS="
 for %%M in (%MODULES%) do (
-    "%ZIG%" cc %CFLAGS% -c src\%%M.c -o out\%%~nxM.obj || exit /b 1
-    call set "OBJECTS=%%OBJECTS%% out\%%~nxM.obj"
+    "%ZIG%" cc %CFLAGS% -c src\%%M.c -o out\%ENGINE%-%%~nxM.obj || exit /b 1
+    call set "OBJECTS=%%OBJECTS%% out\%ENGINE%-%%~nxM.obj"
 )
 if exist out\%ENGINE%.lib del out\%ENGINE%.lib
 "%ZIG%" ar rcs out\%ENGINE%.lib %OBJECTS% || exit /b 1
@@ -36,7 +44,10 @@ if /i "%~1"=="preview" set "DEMO=S3DE-preview"
 "%ZIG%" cc %CFLAGS% demo\main.c demo\loop.c demo\diagnostics.c demo\scene.c demo\assets.c demo\surfaces.c demo\input.c %LIBS% -Wl,--subsystem,windows -s -o out\%DEMO%.exe || exit /b 1
 exit /b 0
 :test
-"%ZIG%" cc %CFLAGS% tests\test.c tests\physics.c tests\character.c tests\scene.c tests\hierarchy.c tests\math.c tests\graphics.c tests\limits.c tests\debug.c tests\culling.c tests\gltf.c tests\reload.c tests\resources.c tests\hdr.c tests\surface.c tests\assets.c tests\binary.c %LIBS% -o out\test.exe || exit /b 1
+set "TESTS=tests\test.c tests\physics.c tests\character.c tests\scene.c tests\hierarchy.c tests\math.c"
+set "TESTS=%TESTS% tests\graphics.c tests\limits.c tests\debug.c tests\culling.c tests\gltf.c tests\reload.c"
+set "TESTS=%TESTS% tests\resources.c tests\hdr.c tests\surface.c tests\assets.c tests\binary.c"
+"%ZIG%" cc %CFLAGS% %TESTS% %LIBS% -o out\test.exe || exit /b 1
 out\test.exe
 exit /b %errorlevel%
 :capture
