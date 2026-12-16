@@ -12,3 +12,4 @@ static inline Support support(const Convex *a,const Convex *b,Vec3 d) {
     Vec3 p=convex_support(a,d);
     return (Support){diff(p,convex_support(b,neg(d))),p};
 }
+bool gjk(const Convex *,const Convex *,Support simplex[4],Vec3 *axis);
