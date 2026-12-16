@@ -4,12 +4,12 @@ enum { POINTS=96, FACES=2*POINTS, EDGES=3*FACES };
 typedef struct { unsigned a,b,c; Vec3 normal; float distance; } Face;
 typedef struct { unsigned a,b; } Edge;
 
-static bool face(Face *out,Support *v,unsigned a,unsigned b,unsigned c,unsigned opposite) {
+static bool face(Face *out,Support *v,unsigned a,unsigned b,unsigned c,Vec3 inside) {
     Vec3 p=v[a].p;
     Vec3 n=unit3(cross3(diff(v[b].p,p),diff(v[c].p,p)));
     if(len2(n)<.5f) return false;
     float d=dot3(n,p);
-    if(opposite<POINTS?dot3(n,diff(v[opposite].p,p))>0:d<0)
+    if(dot3(n,diff(inside,p))>0)
         *out=(Face){a,c,b,neg(n),-d};
     else *out=(Face){a,b,c,n,d};
     return true;
@@ -47,9 +47,10 @@ bool convex_contact(const Convex *a,const Convex *b,Contact *hit) {
     Support v[POINTS];
     Vec3 axis;
     if(!gjk(a,b,v,&axis)) return false;
+    Vec3 inside=vscale(vadd(vadd(v[0].p,v[1].p),vadd(v[2].p,v[3].p)),.25f);
     Face faces[FACES];
     for(unsigned i=0;i<4;i++)
-        if(!face(faces+i,v,i,(i+1)%4,(i+2)%4,(i+3)%4)) return false;
+        if(!face(faces+i,v,i,(i+1)%4,(i+2)%4,inside)) return false;
     unsigned count=4;
     for(unsigned n=4;n<POINTS && count;n++) {
         unsigned best=0;
@@ -72,7 +73,7 @@ bool convex_contact(const Convex *a,const Convex *b,Contact *hit) {
         }
         for(unsigned i=0;i<boundary;i++) {
             if(count==FACES) return false;
-            if(face(faces+count,v,edges[i].a,edges[i].b,n,POINTS)) count++;
+            if(face(faces+count,v,edges[i].a,edges[i].b,n,inside)) count++;
         }
     }
     return false;
