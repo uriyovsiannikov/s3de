@@ -56,7 +56,7 @@ if /i "%~1"=="population" goto population
 if /i "%~1"=="bench" goto benchmark
 if not exist out\assets mkdir out\assets
 "%ZIG%" cc %CFLAGS% tools\pack.c %LIBS% -municode -s -o out\s3pack.exe || exit /b 1
-"%ZIG%" cc %CFLAGS% tools\content.c %LIBS% -municode -s -o out\content.exe || exit /b 1
+"%ZIG%" cc %CFLAGS% tools\content.c tools\pine.c %LIBS% -municode -s -o out\content.exe || exit /b 1
 out\content.exe || exit /b 1
 if /i "%~1"=="shader-test" goto shader-test
 if /i "%~1"=="capture" goto capture

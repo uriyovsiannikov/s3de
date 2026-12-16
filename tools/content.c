@@ -35,7 +35,9 @@ static bool build(Arena *a) {
     if(rebuilt) printf("Rebuilt %u products\n",rebuilt);
     return true;
 }
+bool cook_pine(void);
 int wmain(int argc,wchar_t **argv) {
+    if(!cook_pine()) return 1;
     bool watch=argc==2 && !wcscmp(argv[1],L"--watch");
     Arena a;
     if(!arena_init(&a,128*1024*1024)) return 1;
