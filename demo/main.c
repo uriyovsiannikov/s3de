@@ -36,8 +36,13 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     if(!scene(r,w,ids)) goto end;
     Camera cam={{0,5,-6},0,-.23f};
     if(smoke) {
-        animate(w,ids,0);
-        status=render_camera(r,w,jobs,cam)?0:1;
+        for(unsigned i=0;i<4;i++) {
+            if(i==2 && !renderer_resize(r,801,449)) goto end;
+            animate(w,ids,i*.2f);
+            cam.yaw+=.15f;
+            if(!render_camera(r,w,jobs,cam) || !renderer_stats(r).visible) goto end;
+        }
+        status=0;
         goto end;
     }
     LARGE_INTEGER freq,last,now;
