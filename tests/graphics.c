@@ -37,5 +37,8 @@ void test_graphics(Renderer *r,World *w) {
     w->position[1]=(Vec3){0,0,2};
     w->mesh[1]=id;
     w->material[1]=(Material){layer,1,1};
-    assert(sample(r,w,(Camera){0})==0xff00ff00);
+    unsigned pixel=sample(r,w,(Camera){0});
+    printf("Textured triangle ABGR %08x\n",pixel);
+    fflush(stdout);
+    assert(pixel==0xff00ff00);
 }
