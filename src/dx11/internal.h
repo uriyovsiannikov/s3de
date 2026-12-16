@@ -30,7 +30,12 @@ struct Renderer {
     Post post;
     Culling cull;
     RenderSettings settings;
-    ID3D11DepthStencilView *shadow_depth;
+    Environment env;
+    bool outdoors;
+    Jobs *jobs;
+    ID3D11DepthStencilView *shadow_depth[3];
+    ID3D11DeviceContext *deferred[3];
+    ID3D11CommandList *commands[3];
     ID3D11ShaderResourceView *shadow_map;
     ID3D11SamplerState *compare;
     ID3D11VertexShader *shadow_vs;

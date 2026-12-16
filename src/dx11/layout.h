@@ -9,6 +9,10 @@ typedef struct {
     Mat4 view;
     RenderSettings settings;
     unsigned mode[4];
+    Vec3 camera; float outdoors;
+    Vec3 sun; float time;
+    float fog,clouds,rain,water;
+    unsigned options[4];
 } Frame;
 typedef struct {
     Affine model;
@@ -18,7 +22,7 @@ typedef struct {
     float reserved;
     Surface surface;
 } Instance;
-_Static_assert(sizeof(Frame)==2160 && sizeof(Instance)==96,"HLSL layout");
+_Static_assert(sizeof(Frame)==2224 && sizeof(Instance)==96,"HLSL layout");
 
 typedef struct {
     ID3D11ShaderResourceView *vertices;

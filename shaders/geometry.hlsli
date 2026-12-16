@@ -16,7 +16,7 @@ Vertex vsMain(uint v:SV_VertexID,uint i:SV_InstanceID) {
     o.pos=worldPoint(obj,input.pos);
     o.worldNormal=worldNormal(obj,input.normal);
     float slope=1-saturate(dot(o.worldNormal,normalize(sun)));
-    o.shadow=lightSpace(o.pos+o.worldNormal*(.008+.06*slope));
+    o.shadow=(o.pos+o.worldNormal*(.008+.06*slope));
     o.pos=mul(float4(o.pos,1),view).xyz;
     o.normal=mul(o.worldNormal,(float3x3)view);
     o.material=float4(input.uv*obj.repeatUV,obj.layer,obj.emission);
@@ -30,5 +30,5 @@ Vertex vsMain(uint v:SV_VertexID,uint i:SV_InstanceID) {
 
 float4 shadowMain(uint v:SV_VertexID,uint i:SV_InstanceID):SV_Position {
     Instance obj=objects[i+offset];
-    return float4(lightSpace(worldPoint(obj,vertices[v].pos)),1);
+    return float4(lightSpace(worldPoint(obj,vertices[v].pos),useHiZ),1);
 }

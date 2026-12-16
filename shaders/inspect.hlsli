@@ -8,7 +8,7 @@ float3 inspect(Screen s,float3 hdr) {
         float n=(countbits(bits.x)+countbits(bits.y))/12.0;
         return saturate(float3(n*n,n,.2*(1-n)));
     }
-    if(debugMode==4) return shadowMap.SampleLevel(clampUV,s.uv,0);
+    if(debugMode==4) return shadowMap.SampleLevel(clampUV,float3(s.uv,0),0);
     if(debugMode==5) return aoStrength>0?aoDepth.Load(int3(pixel/2,0)).x:1;
     if(debugMode==6) return bloomStrength>0?encodeSRGB(filmic(glow.SampleLevel(clampUV,s.uv,0).rgb)):0;
     uint width,height,levels;

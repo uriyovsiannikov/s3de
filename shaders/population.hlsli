@@ -32,7 +32,7 @@ Vertex patchVS(uint v:SV_VertexID,uint i:SV_InstanceID) {
     float3 world=p.pos+turn(input.pos,p.yaw)*p.size;
     Vertex o=(Vertex)0;
     o.worldNormal=turn(input.normal,p.yaw);
-    o.shadow=lightSpace(world+o.worldNormal*.012);
+    o.shadow=(world+o.worldNormal*.012);
     o.pos=mul(float4(world,1),view).xyz;
     o.normal=mul(o.worldNormal,(float3x3)view);
     o.surface=float4(0,.84,0,0);
@@ -43,5 +43,5 @@ Vertex patchVS(uint v:SV_VertexID,uint i:SV_InstanceID) {
 float4 patchShadow(uint v:SV_VertexID,uint id:SV_InstanceID):SV_Position {
     Placement p=placements[id/offset];
     float3 local=patches[(id%offset)*compact+v].pos;
-    return float4(lightSpace(p.pos+turn(local,p.yaw)*p.size),1);
+    return float4(lightSpace(p.pos+turn(local,p.yaw)*p.size,useHiZ),1);
 }

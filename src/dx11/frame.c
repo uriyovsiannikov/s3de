@@ -8,9 +8,17 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     r->stats=(FrameStats){0};
     if(!update_transforms(w)) return false;
     r->world=w;
+    r->jobs=jobs;
     r->view=view_matrix(camera);
     unsigned n=collect(r,jobs);
     Frame f={.mode={r->mode,r->cull.enabled},.settings=r->settings,.view=r->view,.width=r->width,.height=r->height,.aspect=(float)r->width/r->height};
+    Environment e=r->env;
+    f.camera=camera.position;
+    f.outdoors=r->outdoors;
+    f.sun=r->outdoors?e.sun:(Vec3){.5f,1,-.25f};
+    f.time=e.time; f.fog=e.fog; f.clouds=e.clouds; f.rain=e.rain; f.water=e.water_level;
+    f.options[0]=e.water; f.options[1]=e.taa;
+    f.options[2]=e.auto_exposure; f.options[3]=e.reflections;
     for(unsigned k=0;k<w->groups.light_count && f.count<MAX_LIGHTS;k++) {
         unsigned i=w->groups.light_ids[k];
         Light l=w->light[i];
@@ -33,4 +41,14 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     r->stats.present_ms=cpu_ms()-submitted;
     if(record) record->sample.stats=r->stats;
     return ok;
+}
+
+bool renderer_environment(Renderer *r,const Environment *e) {
+    if(!r) return false;
+    if(e && (!finite3(e->sun) || dot3(e->sun,e->sun)<.0001f ||
+        !isfinite(e->time+e->water_level+e->fog) || e->fog<0 ||
+        !(e->clouds>=0 && e->clouds<=1 && e->rain>=0 && e->rain<=1))) return false;
+    r->env=e?*e:(Environment){0};
+    r->outdoors=e!=NULL;
+    return true;
 }

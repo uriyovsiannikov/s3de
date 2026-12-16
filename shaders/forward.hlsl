@@ -10,6 +10,10 @@ cbuffer Frame : register(b0) {
     row_major float4x4 view;
     float exposure,bloomStrength,aoStrength,shadowSoftness;
     uint debugMode,gpuVisibility; uint2 unusedFrame;
+    float3 camera; float outdoors;
+    float3 sun; float clockTime;
+    float fogDensity,clouds,rain,waterLevel;
+    uint waterEnabled,taaEnabled,autoExposure,reflections;
 };
 StructuredBuffer<Instance> objects : register(t0);
 Texture2D<float> depthTex : register(t1);
