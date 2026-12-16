@@ -39,6 +39,7 @@ int main(void) {
     if(!arena_init(&a,3*1024*1024)) return 1;
     World *w=world_create(&a);
     Renderer *r=renderer_create(&a,NULL,960,540);
+    if(r) renderer_gpu_culling(r,true);
     unsigned ids[LAMPS];
     bool ok=r && w && scene(r,w,ids);
     Physics *physics=ok?physics_create(&a,w):NULL;

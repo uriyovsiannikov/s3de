@@ -8,7 +8,7 @@ set "ZIG_GLOBAL_CACHE_DIR=%CD%\out\cache"
 set "ZIG_LOCAL_CACHE_DIR=%CD%\out\local"
 set "CFLAGS=-target x86_64-windows-gnu -std=c17 -Iinclude -Wall -Wextra -Werror -Os -g0"
 set "LIBS=out\s3de.lib -ld3d11 -ldxguid -ld3dcompiler_47 -luser32 -lole32 -lwindowscodecs -luuid -lcrypt32"
-set "MODULES=gltf\gltf gltf\access gltf\primitive gltf\buffer gltf\document gltf\json gltf\fields resources\pump resources\refs resources\decode resources\worker physics\bounds physics\bvh physics\raycast physics\overlap physics\dynamics physics\character scene\save scene\load io\archive io\bundle io\map io\write assets\obj assets\obj_faces assets\obj_tokens assets\file assets\binary assets\pack assets\import assets\image core\arena core\jobs ecs\world ecs\hierarchy dx11\box dx11\profile dx11\shadow dx11\textures dx11\mesh dx11\post dx11\post_targets dx11\device dx11\targets dx11\cull_buffers dx11\cache dx11\shaders dx11\batches dx11\frame dx11\readback"
+set "MODULES=gltf\gltf gltf\access gltf\primitive gltf\buffer gltf\document gltf\json gltf\fields resources\pump resources\refs resources\decode resources\worker physics\bounds physics\bvh physics\raycast physics\overlap physics\dynamics physics\character scene\save scene\load io\archive io\bundle io\map io\write assets\obj assets\obj_faces assets\obj_tokens assets\file assets\binary assets\pack assets\import assets\image core\arena core\jobs ecs\world ecs\hierarchy dx11\box dx11\profile dx11\shadow dx11\textures dx11\mesh dx11\post dx11\post_targets dx11\device dx11\targets dx11\cull_buffers dx11\cache dx11\shaders dx11\draw dx11\batches dx11\frame dx11\readback"
 set "OBJECTS="
 for %%M in (%MODULES%) do (
     "%ZIG%" cc %CFLAGS% -c src\%%M.c -o out\%%~nxM.obj || exit /b 1

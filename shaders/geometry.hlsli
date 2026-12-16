@@ -1,6 +1,7 @@
 struct MeshVertex { float3 pos; float3 normal; float2 uv; };
 StructuredBuffer<MeshVertex> vertices : register(t3);
-cbuffer Batch : register(b1) { uint offset; };
+cbuffer Batch : register(b1) { uint offset,batchSize,compact,useHiZ; };
+StructuredBuffer<uint> visibleIDs : register(t9);
 float3 worldPoint(Instance obj,float3 p) {
     return obj.origin+p.x*obj.x+p.y*obj.y+p.z*obj.z;
 }
@@ -9,7 +10,7 @@ float3 worldNormal(Instance obj,float3 n) {
     return normalize(n.x*cross(obj.y,obj.z)+n.y*cross(obj.z,obj.x)+n.z*cross(obj.x,obj.y));
 }
 Vertex vsMain(uint v:SV_VertexID,uint i:SV_InstanceID) {
-    Instance obj=objects[i+offset];
+    Instance obj=objects[compact?visibleIDs[i]:i+offset];
     MeshVertex input=vertices[v];
     Vertex o;
     o.pos=worldPoint(obj,input.pos);

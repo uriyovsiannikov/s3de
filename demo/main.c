@@ -32,6 +32,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     Renderer *r=renderer_create(&a,win,width,height);
     int status=1;
     if(!r || !w || !jobs) goto end;
+    renderer_gpu_culling(r,true);
     unsigned ids[LAMPS];
     if(!scene(r,w,ids)) goto end;
     Physics *physics=physics_create(&a,w);

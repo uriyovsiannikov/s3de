@@ -56,18 +56,3 @@ unsigned collect(Renderer *r,Jobs *jobs) {
     }
     return n;
 }
-void draw_batches(Renderer *r,bool shadows) {
-    CTX(VSSetConstantBuffers,1,1,&r->batch);
-    for(unsigned i=0;i<r->mesh_count;i++) {
-        unsigned count=(shadows?r->end[i]:r->visible_end[i])-r->start[i];
-        if(!count) continue;
-        Mesh *mesh=&r->meshes[i];
-        unsigned offset[4]={r->start[i]};
-        CTX(UpdateSubresource,(ID3D11Resource*)r->batch,0,NULL,offset,0,0);
-        CTX(VSSetShaderResources,3,1,&mesh->vertices);
-        CTX(IASetIndexBuffer,mesh->indices,DXGI_FORMAT_R32_UINT,0);
-        r->stats.draws++;
-        r->stats.triangles+=count*(mesh->count/3);
-        CTX(DrawIndexedInstanced,mesh->count,count,0,0,0);
-    }
-}

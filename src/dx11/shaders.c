@@ -30,6 +30,7 @@ bool shaders(Renderer *r) {
     if(hash==r->shader_hash) return true;
     Program programs[]={
         {"vsMain",.vs=&r->vs},
+        {"filterCS",.cs=&r->cull.filter},
         {"csMain",.cs=&r->cs},
         {"psMain",.ps=&r->ps},
         {"shadowMain",.vs=&r->shadow_vs},

@@ -16,3 +16,4 @@ RenderSettings render_defaults(void);
 bool renderer_settings(Renderer *,RenderSettings);
 bool renderer_reload_shaders(Renderer *);
 bool mesh_lod(Renderer *,unsigned source,unsigned simplified,float below_pixels);
+void renderer_gpu_culling(Renderer *,bool enabled);
