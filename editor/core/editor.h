@@ -19,7 +19,8 @@ enum Action {
     SHOW_COLLIDERS,SHOW_BVH,SHOW_NAV,RESET_LAYOUT,DEBUG_VIEW,
     COMMAND,BRUSH,SCULPT,RESET_LAND,ADD_STEP,EDIT_STEP,DROP_STEP,SAVE_SCRIPT,
     APPLY_MATERIAL,SAVE_MATERIAL,ABOUT,MAIN_MENU,USE_CAMERA,PROJECT_FOLDER,UNPARENT,ORTHOGRAPHIC,
-    MAKE_PREFAB,APPLY_PREFAB,REVERT_PREFAB,UNLINK_PREFAB,SPAWN_PREFAB
+    MAKE_PREFAB,APPLY_PREFAB,REVERT_PREFAB,UNLINK_PREFAB,SPAWN_PREFAB,
+    HOME_PAGE,PREFERENCES,RESUME,RECENT,THEME,BIND_KEY,DEFAULT_KEYS,CREATE_PROJECT
 };
 typedef struct { int x,y,w,h; } Area;
 typedef struct { Area rect; int action,value; } Hit;
@@ -39,6 +40,11 @@ typedef struct {
     unsigned first,count,position;
 } History;
 typedef struct {
+    struct Preferences {
+        unsigned theme,keys[20];
+        wchar_t recent[5][260];
+    } prefs;
+    int page,binding;
     HWND window,view,input;
     struct Canvas *canvas,*main_canvas;
     HFONT font,bold,small,title;
@@ -115,3 +121,10 @@ bool editor_smoke(Editor *);
 bool window_test(Editor *);
 void pass_free(Editor *);
 bool pass_init(Editor *);
+void remember_project(Editor *);
+void preferences_load(Editor *);
+void preferences_save(Editor *);
+void reset_keys(Editor *);
+void key_name(unsigned,wchar_t *);
+void home(Editor *,int,int);
+void home_draw(Editor *);

@@ -36,6 +36,7 @@ bool project_load(Editor *e,const wchar_t *path) {
     select_item(e,NO_ID,false);
     history_reset(e);
     refresh_files(e);
+    remember_project(e);
     notice(e,L"Project opened");
     return true;
 }
@@ -76,6 +77,7 @@ bool project_save(Editor *e,const wchar_t *path) {
     }
     e->dirty=false;
     refresh_files(e);
+    remember_project(e);
     notice(e,L"Project saved");
     return true;
 }

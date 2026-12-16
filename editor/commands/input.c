@@ -51,30 +51,3 @@ void edit_finish(Editor *e,bool commit) {
         checkpoint(e);
     }
 }
-void shortcut(Editor *e,WPARAM key) {
-    if(e->drag==2) return;
-    int cmd=0;
-    if(GetKeyState(VK_CONTROL)&0x8000) {
-        switch(key) {
-        case 'N': cmd=NEW_PROJECT; break;
-        case 'O': cmd=OPEN_PROJECT; break;
-        case 'S': cmd=(GetKeyState(VK_SHIFT)&0x8000)?SAVE_AS:SAVE_PROJECT; break;
-        case 'Z': cmd=UNDO; break;
-        case 'Y': cmd=REDO; break;
-        case 'D': cmd=DUPLICATE; break;
-        case 'C': cmd=COPY_OBJECT; break;
-        case 'V': cmd=PASTE_OBJECT; break;
-        }
-    } else switch(key) {
-    case VK_F2: cmd=RENAME; break;
-    case VK_F5: cmd=(GetKeyState(VK_SHIFT)&0x8000)?STOP:PLAY; break;
-    case VK_DELETE: cmd=DELETE_OBJECT; break;
-    case 'F': cmd=FOCUS; break;
-    case 'G': cmd=GRID; break;
-    case 'W': cmd=MOVE_TOOL; break;
-    case 'E': cmd=ROTATE_TOOL; break;
-    case 'R': cmd=SCALE_TOOL; break;
-    case VK_ESCAPE: cmd=e->running?STOP:SCENE_TAB; break;
-    }
-    action(e,cmd,0);
-}

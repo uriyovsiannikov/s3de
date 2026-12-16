@@ -3,6 +3,7 @@
 #include "ui/ui.h"
 
 static int run(Editor *e,int show) {
+    preferences_load(e);
     if(e->window_test) return window_test(e)?0:1;
     if(e->smoke) return editor_smoke(e)?0:1;
     show_editor(e,show);
