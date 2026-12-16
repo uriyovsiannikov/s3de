@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include "s3de.h"
 #include "post.h"
+#include "cull.h"
 
 typedef struct { Vec3 pos; float radius; Vec3 color; float pad; } Lamp;
 typedef struct { float width,height,aspect; unsigned count; Lamp lights[MAX_LIGHTS]; Mat4 view; RenderSettings settings; } Frame;
@@ -26,6 +27,7 @@ struct Renderer {
     unsigned shader_hash;
     FrameStats stats;
     Post post;
+    Culling cull;
     RenderSettings settings;
     ID3D11DepthStencilView *shadow_depth;
     ID3D11ShaderResourceView *shadow_map;
