@@ -84,7 +84,7 @@ void script_panel(Editor *e,Area a) {
         if(n.opcode>=4) swprintf(key,30,L"Event %u",n.field+1);
         else swprintf(key,30,L"%hs",n.opcode==3?"seconds":fields[n.field]);
         button(e,(Area){left+5,top+27,123,23},key,EDIT_STEP,100+i,false);
-        if(n.opcode!=5) field(e,(Area){left+7,top+52,120,23},50+i,n.value,ACCENT);
+        if(n.opcode!=5) numeric_field(e,(Area){left+7,top+52,120,23},50+i,n.value,ACCENT);
         if(i+1<e->node_count) icon(e,RIGHT_ICON,left+143,top+41,DIM);
     }
 }

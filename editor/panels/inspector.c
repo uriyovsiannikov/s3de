@@ -11,7 +11,7 @@ static void row(Editor *e,Area a,int y,const wchar_t *name,int id,int count) {
     text_at(e,a.x+12,y,76,name,DIM);
     int width=(a.w-94)/count;
     unsigned colors[]={RED,GREEN,BLUE};
-    for(int i=0;i<count;i++) field(e,(Area){a.x+84+i*width,y,width-3,24},id+i,
+    for(int i=0;i<count;i++) numeric_field(e,(Area){a.x+84+i*width,y,width-3,24},id+i,
                                     read_field(e,id+i),count==3?colors[i]:MUTED);
 }
 void inspector(Editor *e,Area a) {

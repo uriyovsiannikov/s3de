@@ -43,7 +43,7 @@ static void materials(Editor *e,Area a) {
         int left=x+i%cols*151,top=y+((i/cols)-e->scroll[MATERIALS])*33;
         if(top<y || top+25>a.y+a.h) continue;
         text_at(e,left,top,80,names[i],DIM);
-        field(e,(Area){left+80,top,62,24},ids[i],read_field(e,ids[i]),ACCENT);
+        numeric_field(e,(Area){left+80,top,62,24},ids[i],read_field(e,ids[i]),ACCENT);
     }
     y+=((9/cols+1)-e->scroll[MATERIALS])*33;
     if(y>=a.y && y+26<a.y+a.h) {

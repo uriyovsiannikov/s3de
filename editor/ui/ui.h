@@ -30,7 +30,7 @@ void set_tab(Editor *,int);
 void menu(Editor *,int,int,int);
 void edit_begin(Editor *,Hit);
 void edit_finish(Editor *,bool);
-void field(Editor *,Area,int,float,unsigned);
+void numeric_field(Editor *,Area,int,float,unsigned);
 void update_field(Editor *,int,float);
 float read_field(Editor *,int);
 void scroll_panel(Editor *,int,int);

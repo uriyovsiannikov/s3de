@@ -56,7 +56,7 @@ void update_field(Editor *e,int id,float v) {
     if((id>=12 && id<=16) || id==27 || id>=70) v=fminf(1,v);
     *p=v;
 }
-void field(Editor *e,Area a,int id,float v,unsigned c) {
+void numeric_field(Editor *e,Area a,int id,float v,unsigned c) {
     wchar_t text[40];
     swprintf(text,40,L"%.3g",v);
     round_box(e,a,inside(a,e->mx,e->my)?HOVER:BASE,3);
