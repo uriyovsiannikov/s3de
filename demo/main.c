@@ -7,6 +7,8 @@
 #include "loop.h"
 #include "alpine/run.h"
 
+int run_harbor(HWND,int,Arena *,Renderer *,World *,Jobs *,bool);
+
 static LRESULT CALLBACK window_proc(HWND window,UINT msg,WPARAM key,LPARAM param) {
     if(msg==WM_DPICHANGED) {
         RECT *area=(RECT*)param;
@@ -24,7 +26,8 @@ static LRESULT CALLBACK window_proc(HWND window,UINT msg,WPARAM key,LPARAM param
 
 int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     (void)prev;
-    bool valley=!strstr(args,"--meridian");
+    bool harbor=strstr(args,"--harbor")!=NULL;
+    bool valley=harbor || !strstr(args,"--meridian");
     bool smoke=strstr(args,"--smoke")!=NULL;
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     WNDCLASSW wc={.hInstance=app,.lpfnWndProc=window_proc,.lpszClassName=L"S3DE",
@@ -42,6 +45,10 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     int status=1;
     if(!r || !w || !jobs) goto end;
     renderer_gpu_culling(r,true);
+    if(harbor) {
+        status=run_harbor(win,show,&a,r,w,jobs,smoke);
+        goto end;
+    }
     if(valley) {
         status=run_valley(win,show,&a,r,w,jobs,smoke);
         goto end;
