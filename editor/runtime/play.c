@@ -29,10 +29,17 @@ bool sim_start(Simulation *s,Stage *stage,const Document *d) {
             World *w=stage->world;
             l->feet=w->local[l->player.root.id].position;
             for(int i=0;i<DEER;i++) l->agents[i].position=w->local[l->herd[i].figure.root.id].position;
-            for(int i=0;i<CRATES;i++) l->bodies[i].shape.center=w->local[l->crates[i].id].position;
+            for(int i=0;i<CRATES;i++) {
+                Transform t=w->local[l->crates[i].id];
+                l->bodies[i].shape.center=t.position;
+                l->bodies[i].shape.rotation=t.rotation;
+            }
         }
-        if(g->kind==HARBOR) for(int i=0;i<FLOATS;i++)
-            g->harbor.hulls[i].shape.center=stage->world->local[g->harbor.boats[i].id].position;
+        if(g->kind==HARBOR) for(int i=0;i<FLOATS;i++) {
+            Transform t=stage->world->local[g->harbor.boats[i].id];
+            g->harbor.hulls[i].shape.center=t.position;
+            g->harbor.hulls[i].shape.rotation=t.rotation;
+        }
     }
     if(!arena_init(&s->memory,6*1024*1024)) return false;
     s->physics=physics_create(&s->memory,stage->world);

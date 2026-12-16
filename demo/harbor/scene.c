@@ -50,7 +50,7 @@ static bool stream(Harbor *h) {
     return true;
 }
 bool harbor_update(Harbor *h,float dt) {
-    if(!stream(h) || !harbor_motion(h,dt)) return false;
+    if(!stream(h) || (dt>0 && !harbor_motion(h,dt))) return false;
     Environment e={.sun={-.46f,h->night?-.35f:.32f,.81f},.time=h->time,.clouds=.39f,
         .water=true,.taa=true,.reflections=true,.auto_exposure=true,.fog=.012f,
         .wave_height=.085f,.wind=.35f,.scattering=1,.contact_distance=.5f};

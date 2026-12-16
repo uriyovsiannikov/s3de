@@ -87,7 +87,7 @@ bool scene_render(Stage *s,const Document *d,Simulation *sim,Camera camera,float
             animate(w,g->lamps,g->time);
             demo_refresh(r);
         }
-        if(!flight_frame(r,w,g->time)) return false;
+        if(sim && !flight_frame(r,w,g->time)) return false;
     }
     g->player.jump=false;
     return render_camera(r,w,s->jobs,sim && game?g->camera:camera);

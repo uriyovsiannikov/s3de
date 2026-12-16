@@ -51,7 +51,7 @@ bool generate(Stage *s,unsigned kind) {
     bool ok=false;
     if(kind==ALPINE) ok=alpine(g,s);
     if(kind==HARBOR) {
-        ok=harbor_create(&g->harbor,&g->arena,r,w,s->jobs);
+        ok=harbor_create(&g->harbor,&g->arena,r,w,s->jobs) && harbor_motion(&g->harbor,0);
         g->camera=g->harbor.camera;
         g->first=g->harbor.first_authored;
     }
@@ -63,7 +63,7 @@ bool generate(Stage *s,unsigned kind) {
         }
     }
     if(kind==MERIDIAN) {
-        ok=scene(r,w,g->lamps);
+        ok=scene(r,w,g->lamps) && flight_frame(r,w,0);
         g->camera=(Camera){{0,2.25f,-4},0,.11f};
     }
     for(unsigned i=1;i<MAX_MESHES;i++) g->meshes[i]&=r->meshes[i].vertices!=NULL;
