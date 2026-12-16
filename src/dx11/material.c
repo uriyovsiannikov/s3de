@@ -31,11 +31,14 @@ fail:
 bool material_detail(Renderer *r,unsigned id,MaterialDetail d) {
     if(!r || !id || id>=r->layers || !r->occupied[id] || !detail_valid(d,r->hd_layers)) return false;
     if(!r->detail_buffer) {
-        static const MaterialDetail zero[MAX_TEXTURES]={0};
-        D3D11_BUFFER_DESC b={.ByteWidth=sizeof(zero),.BindFlags=D3D11_BIND_SHADER_RESOURCE,
+        Arena zero;
+        if(!arena_init(&zero,sizeof(d)*MAX_TEXTURES)) return false;
+        D3D11_BUFFER_DESC b={.ByteWidth=sizeof(d)*MAX_TEXTURES,.BindFlags=D3D11_BIND_SHADER_RESOURCE,
             .MiscFlags=D3D11_RESOURCE_MISC_BUFFER_STRUCTURED,.StructureByteStride=sizeof(d)};
-        D3D11_SUBRESOURCE_DATA init={.pSysMem=zero};
-        CHECK(DEV(CreateBuffer,&b,&init,&r->detail_buffer));
+        D3D11_SUBRESOURCE_DATA init={.pSysMem=zero.data};
+        HRESULT result=DEV(CreateBuffer,&b,&init,&r->detail_buffer);
+        arena_free(&zero);
+        CHECK(result);
         D3D11_SHADER_RESOURCE_VIEW_DESC srv={.ViewDimension=D3D11_SRV_DIMENSION_BUFFER,
             .Buffer.NumElements=MAX_TEXTURES};
         CHECK(DEV(CreateShaderResourceView,(ID3D11Resource*)r->detail_buffer,&srv,&r->details));
