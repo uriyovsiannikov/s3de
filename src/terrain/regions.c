@@ -29,7 +29,7 @@ static bool publish(Regions *r,Renderer *gpu,World *w) {
         }
         d->x=r->target.x+(i%3-1)*128;
         d->z=r->target.z+(i/3-1)*128;
-        d->mesh=stream_mesh(gpu,data->vertices,POINTS*POINTS,r->indices,CELLS*CELLS*6);
+        d->mesh=stream_mesh(gpu,data->vertices,DISTRICT_ROW*DISTRICT_ROW,r->indices,CELLS*CELLS*6);
         if(d->mesh>=MAX_MESHES) goto fail;
         Vec3 base=regions_local(r,(GlobalPoint){d->x,0,d->z});
         d->ground=spawn(w,vadd(base,(Vec3){64,0,64}));
