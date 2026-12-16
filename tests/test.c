@@ -3,7 +3,11 @@
 #undef NDEBUG
 #include <assert.h>
 
-static void increment(void *data,unsigned i) { ((int*)data)[i]++; }
+static void increment(void *data,unsigned i) {
+    Arena *a=job_scratch();
+    assert(a && !a->used && TAKE(a,unsigned,128));
+    ((int*)data)[i]++;
+}
 void test_parent_render(World *,Renderer *,Jobs *);
 void test_physics(World *);
 void test_surface(Renderer *,World *);

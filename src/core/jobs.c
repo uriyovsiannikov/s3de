@@ -6,10 +6,11 @@ Jobs *jobs_create(Arena *a,unsigned n) {
     *j=(Jobs){0};
     while(j->workers<n && j->workers<16) {
         Lane *lane=&j->lanes[j->workers];
+        if(!arena_init(&lane->scratch,32768)) break;
         lane->id=j->workers;
         lane->owner=j;
         HANDLE h=CreateThread(NULL,0,worker,lane,0,NULL);
-        if(!h) break;
+        if(!h) { arena_free(&lane->scratch); break; }
         j->threads[j->workers++]=h;
     }
     return j;
@@ -43,6 +44,7 @@ void jobs_stop(Jobs *j) {
     for(unsigned i=0;i<j->workers;i++) {
         WaitForSingleObject(j->threads[i],INFINITE);
         CloseHandle(j->threads[i]);
+        arena_free(&j->lanes[i].scratch);
     }
 }
 

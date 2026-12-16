@@ -9,6 +9,7 @@ typedef struct {
     unsigned id,end;
     atomic_uint next;
     unsigned stolen;
+    Arena scratch;
     unsigned char padding[64];
 } Lane;
 struct Jobs {
