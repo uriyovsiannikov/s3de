@@ -26,36 +26,46 @@ fail:
     DROP(ids);
     return false;
 }
+
+// Deferred cascade command lists execute in order. Each pass finishes reading
+// the compacted indices before the next dispatch reuses the same UAV.
+#define CMD(name,...) c->lpVtbl->name(c,__VA_ARGS__)
+void population_submit(Renderer *r,ID3D11DeviceContext *c,Population *p,bool shadow,unsigned slice) {
+    unsigned n=p->count*p->clusters;
+    unsigned tasks=p->clusters<8?n:p->count*((p->clusters+7)/8);
+    bool indirect=!shadow || (r->outdoors && p->clusters>=8);
+    unsigned flags=population_stride(p) | (shadow && indirect?0x40000000u:0);
+    unsigned batch[]={p->clusters,tasks,flags,shadow?slice:r->cull.occlusion};
+    CMD(UpdateSubresource,(ID3D11Resource*)r->batch,0,NULL,batch,0,0);
+    ID3D11ShaderResourceView *views[]={p->placements,p->bounds,p->vertices,p->visible};
+    if(indirect) {
+        unsigned args[]={p->width,0,0,0};
+        CMD(UpdateSubresource,(ID3D11Resource*)p->args,0,NULL,args,0,0);
+        CMD(CSSetConstantBuffers,0,1,&r->frame);
+        CMD(CSSetConstantBuffers,1,1,&r->batch);
+        CMD(CSSetShaderResources,13,2,views);
+        CMD(CSSetShader,r->populations.filter,NULL,0);
+        ID3D11UnorderedAccessView *u[]={p->counts,p->output};
+        CMD(CSSetUnorderedAccessViews,1,2,u,NULL);
+        CMD(Dispatch,(tasks+63)/64,1,1);
+        u[0]=u[1]=NULL;
+        CMD(CSSetUnorderedAccessViews,1,2,u,NULL);
+    }
+    CMD(VSSetShader,shadow?r->populations.shadow:r->populations.vs,NULL,0);
+    CMD(VSSetShaderResources,13,4,views);
+    if(indirect) CMD(DrawInstancedIndirect,p->args,0);
+    else CMD(DrawInstanced,p->width,n,0,0);
+    memset(views,0,sizeof(views));
+    CMD(VSSetShaderResources,13,4,views);
+    CMD(CSSetShaderResources,13,2,views);
+}
 void population_draw(Renderer *r,bool shadow) {
     for(unsigned i=0;i<POPULATIONS;i++) {
         Population *p=r->populations.slots+i;
         if(!p->count) continue;
-        unsigned n=p->count*p->clusters;
-        unsigned tasks=p->clusters<8?n:p->count*((p->clusters+7)/8);
-        unsigned batch[]={p->clusters,tasks,population_stride(p),r->cull.occlusion};
-        CTX(UpdateSubresource,(ID3D11Resource*)r->batch,0,NULL,batch,0,0);
-        ID3D11ShaderResourceView *views[]={p->placements,p->bounds,p->vertices,p->visible};
-        if(!shadow) {
-            unsigned args[]={p->width,0,0,0};
-            CTX(UpdateSubresource,(ID3D11Resource*)p->args,0,NULL,args,0,0);
-            CTX(CSSetConstantBuffers,0,1,&r->frame);
-            CTX(CSSetConstantBuffers,1,1,&r->batch);
-            CTX(CSSetShaderResources,13,2,views);
-            CTX(CSSetShader,r->populations.filter,NULL,0);
-            ID3D11UnorderedAccessView *u[]={p->counts,p->output};
-            CTX(CSSetUnorderedAccessViews,1,2,u,NULL);
-            CTX(Dispatch,(tasks+63)/64,1,1);
-            u[0]=u[1]=NULL;
-            CTX(CSSetUnorderedAccessViews,1,2,u,NULL);
-        }
-        CTX(VSSetShader,shadow?r->populations.shadow:r->populations.vs,NULL,0);
-        CTX(VSSetShaderResources,13,4,views);
-        if(shadow) CTX(DrawInstanced,p->width,n,0,0);
-        else { CTX(DrawInstancedIndirect,p->args,0); r->stats.indirect++; }
-        memset(views,0,sizeof(views));
-        CTX(VSSetShaderResources,13,4,views);
-        CTX(CSSetShaderResources,13,2,views);
+        population_submit(r,r->c,p,shadow,0);
+        if(!shadow || (r->outdoors && p->clusters>=8)) r->stats.indirect++;
         r->stats.draws++;
-        r->stats.triangles+=p->width/3*n;
+        r->stats.triangles+=p->width/3*p->count*p->clusters;
     }
 }

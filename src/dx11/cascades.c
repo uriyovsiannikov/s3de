@@ -24,13 +24,7 @@ static void record(Renderer *r,ID3D11DeviceContext *c,unsigned slice) {
     for(unsigned i=0;i<POPULATIONS;i++) {
         Population *p=r->populations.slots+i;
         if(!p->count) continue;
-        unsigned data[]={p->clusters,p->count*p->clusters,population_stride(p),slice};
-        CMD(UpdateSubresource,(ID3D11Resource*)r->batch,0,NULL,data,0,0);
-        CMD(VSSetShader,r->populations.shadow,NULL,0);
-        CMD(VSSetShaderResources,13,1,&p->placements);
-        CMD(VSSetShaderResources,14,1,&p->bounds);
-        CMD(VSSetShaderResources,15,1,&p->vertices);
-        CMD(DrawInstanced,p->width,data[1],0,0);
+        population_submit(r,c,p,true,slice);
     }
     CMD(OMSetRenderTargets,0,NULL,NULL);
 }
@@ -60,6 +54,7 @@ void draw_cascades(Renderer *r) {
         Population *p=r->populations.slots+i;
         if(!p->count) continue;
         r->stats.draws+=n;
+        if(r->outdoors && p->clusters>=8) r->stats.indirect+=n;
         r->stats.triangles+=n*p->count*p->clusters*(p->width/3);
     }
 }

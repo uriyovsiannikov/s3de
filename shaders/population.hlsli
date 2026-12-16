@@ -31,8 +31,14 @@ bool selected(Placement obj,ClusterBound node) {
 }
 #if COMPUTE
 bool visibleSphere(Placement obj,float4 sphere) {
-    float3 c=mul(float4(obj.pos+turn(sphere.xyz,obj.yaw)*obj.size,1),view).xyz;
+    float3 world=obj.pos+turn(sphere.xyz,obj.yaw)*obj.size;
     float radius=sphere.w*obj.size+(isFoliage()?wind*1.05:0);
+    if(compact & 0x40000000u) {
+        float3 p=lightSpace(world,useHiZ);
+        float extent=useHiZ==0?32:useHiZ==1?112:448;
+        return max(abs(p.x),abs(p.y))<=1+radius/extent;
+    }
+    float3 c=mul(float4(world,1),view).xyz;
     if(c.z+radius<.1 || abs(c.y)>c.z+1.414214*radius ||
        abs(c.x)>aspect*c.z+sqrt(1+aspect*aspect)*radius) return false;
     return !useHiZ || !hidden(c,radius);
@@ -58,7 +64,7 @@ void meshletCS(uint id:SV_DispatchThreadID) {
 Vertex patchVS(uint v:SV_VertexID,uint i:SV_InstanceID) {
     uint id=clusterIDs[i];
     Placement p=placements[id/offset];
-    MeshVertex input=patches[(id%offset)*(compact & 0x7fffffffu)+v];
+    MeshVertex input=patches[(id%offset)*(compact & 0x3fffffffu)+v];
     float3 world=patchPosition(p,input);
     Vertex o=(Vertex)0;
     o.worldNormal=turn(input.normal,p.yaw);
@@ -75,9 +81,11 @@ Vertex patchVS(uint v:SV_VertexID,uint i:SV_InstanceID) {
     o.clip.xy+=jitter.xy*float2(2,-2)/resolution*o.clip.w;
     return o;
 }
-float4 patchShadow(uint v:SV_VertexID,uint id:SV_InstanceID):SV_Position {
+float4 patchShadow(uint v:SV_VertexID,uint instance:SV_InstanceID):SV_Position {
+    bool filtered=(compact & 0x40000000u)!=0;
+    uint id=filtered?clusterIDs[instance]:instance;
     Placement p=placements[id/offset];
-    if(!selected(p,bounds[id%offset])) return float4(0,0,-1,1);
-    MeshVertex input=patches[(id%offset)*(compact & 0x7fffffffu)+v];
+    if(!filtered && !selected(p,bounds[id%offset])) return float4(0,0,-1,1);
+    MeshVertex input=patches[(id%offset)*(compact & 0x3fffffffu)+v];
     return float4(lightSpace(patchPosition(p,input),useHiZ),1);
 }

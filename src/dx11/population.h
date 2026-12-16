@@ -25,3 +25,4 @@ typedef struct {
 } ClusterBound;
 void cluster_measure(ClusterBound *,const MeshVertex *,unsigned);
 bool population_upload(Renderer *,unsigned,const MeshVertex *,const ClusterBound *,unsigned,unsigned,const Placement *,unsigned);
+void population_submit(Renderer *,ID3D11DeviceContext *,Population *,bool,unsigned);
