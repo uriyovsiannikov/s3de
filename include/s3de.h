@@ -24,3 +24,4 @@
 #include "s3de/background.h"
 #include "s3de/convex.h"
 #include "s3de/rigid.h"
+#include "s3de/motion.h"

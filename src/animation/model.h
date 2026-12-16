@@ -32,3 +32,4 @@ struct AnimatedModel {
 Quat sample_track(const Track *,float time);
 
 bool pose_world(struct AnimatedModel *);
+Transform pose_mix(Transform,Transform,float);
