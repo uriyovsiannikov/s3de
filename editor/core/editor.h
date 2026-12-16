@@ -71,6 +71,7 @@ typedef struct {
     History history;
     Object clipboard;
     Vec3 drag_origin;
+    float drag_amount;
     Camera camera;
     Simulation sim;
     Physics *physics;

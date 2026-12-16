@@ -20,6 +20,7 @@ static void press(Editor *e,int x,int y,bool right) {
                 e->drag=4;
                 terrain_brush(e,x,y,GetKeyState(VK_SHIFT)&0x8000);
             } else if((e->axis=pick_axis(e,x,y))>=0) {
+                e->drag_amount=0;
                 e->drag_origin=pivot(e,e->primary);
                 e->drag=3;
             }
