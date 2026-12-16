@@ -9,3 +9,4 @@
 #include "s3de/debug.h"
 #include "s3de/simd.h"
 #include "s3de/events.h"
+#include "s3de/states.h"
