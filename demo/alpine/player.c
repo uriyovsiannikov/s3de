@@ -12,7 +12,7 @@ void player_reset(Life *l,Camera *camera) {
     l->grounded=true;
     l->vertical=0;
     l->flying=l->first_person=false;
-    *camera=(Camera){.yaw=.17f,.pitch=-.205f};
+    *camera=(Camera){.yaw=.17f,.pitch=-.307f};
 }
 void player_step(Life *l,World *w,Camera *camera,Vec3 walk,bool jump,float dt) {
     figure_show(w,&l->player,!l->first_person && !l->flying);
@@ -47,6 +47,7 @@ void player_step(Life *l,World *w,Camera *camera,Vec3 walk,bool jump,float dt) {
     figure_walk(w,&l->player,l->grounded?speed:0,dt);
     camera->position=vadd(next,(Vec3){0,1.58f,0});
     if(!l->first_person) {
+        camera->position.y+=.46f;
         Vec3 back=rotate3(orientation(*camera),(Vec3){0,0,-1});
         float length=raycast(l->obstacles,camera->position,back,4.5f,&hit)?fmaxf(.1f,hit.distance-.18f):4.5f;
         camera->position=vadd(camera->position,vscale(back,length));
