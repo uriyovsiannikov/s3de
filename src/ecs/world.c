@@ -13,6 +13,7 @@ Entity spawn(World *w,Vec3 p) {
     if(i==CAPACITY) return (Entity){CAPACITY,0};
     w->head=w->next[i];
     w->position[i]=p;
+    w->mesh[i]=0;
     w->mask[i]=POSITION;
     return (Entity){i,++w->generation[i]};
 }

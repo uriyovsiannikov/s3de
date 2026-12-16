@@ -15,6 +15,8 @@ Jobs *jobs_create(Arena *, unsigned workers);
 void jobs_run(Jobs *, Task, void *context, unsigned count);
 void jobs_stop(Jobs *);
 
+#include "s3de/mesh.h"
+
 enum { CAPACITY=4096, MAX_LIGHTS=64, POSITION=1, BOX=2, LIGHT=4 };
 #include "s3de/camera.h"
 typedef struct { Vec3 color; float radius; } Light;
@@ -24,6 +26,7 @@ typedef struct {
     unsigned next[CAPACITY], generation[CAPACITY], mask[CAPACITY], head;
     Vec3 position[CAPACITY];
     Box box[CAPACITY];
+    unsigned mesh[CAPACITY];
     Light light[CAPACITY];
 } World;
 World *world_create(Arena *);
@@ -31,7 +34,7 @@ Entity spawn(World *, Vec3);
 bool alive(const World *, Entity);
 void despawn(World *, Entity);
 
-typedef struct Renderer Renderer;
+
 Renderer *renderer_create(Arena *, void *hwnd, unsigned width, unsigned height);
 bool renderer_resize(Renderer *, unsigned width, unsigned height);
 bool render_camera(Renderer *, World *, Jobs *, Camera);

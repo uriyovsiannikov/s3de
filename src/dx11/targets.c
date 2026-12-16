@@ -8,6 +8,10 @@ static void release_views(Renderer *r) {
 void renderer_destroy(Renderer *r) {
     if(!r) return;
     release_views(r);
+    for(unsigned i=0;i<r->mesh_count;i++) {
+        DROP(r->meshes[i].vertices);
+        DROP(r->meshes[i].indices);
+    }
     DROP(r->objects); DROP(r->instances); DROP(r->frame);
     DROP(r->vs); DROP(r->cs); DROP(r->ps); DROP(r->equal);
     DROP(r->swap); DROP(r->c); DROP(r->d);

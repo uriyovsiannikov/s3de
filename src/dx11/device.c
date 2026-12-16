@@ -4,6 +4,7 @@ Renderer *renderer_create(Arena *a,void *hwnd,unsigned w,unsigned h) {
     Renderer *r=TAKE(a,Renderer,1);
     if(!r) return NULL;
     memset(r,0,sizeof(*r));
+    r->mesh_count=1;
     D3D_FEATURE_LEVEL level=D3D_FEATURE_LEVEL_11_0;
     DXGI_SWAP_CHAIN_DESC sc={.BufferDesc={.Width=w,.Height=h,.Format=DXGI_FORMAT_R8G8B8A8_UNORM},
         .SampleDesc.Count=1,.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT,

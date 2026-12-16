@@ -12,7 +12,16 @@ typedef struct { float width,height,aspect; unsigned count; Lamp lights[MAX_LIGH
 typedef struct { Vec3 pos; float yaw; Vec3 extent; float pad; Vec3 color; float unused; } Instance;
 _Static_assert(sizeof(Frame)==2128 && sizeof(Instance)==48,"HLSL layout");
 
+typedef struct {
+    ID3D11ShaderResourceView *vertices;
+    ID3D11Buffer *indices;
+    unsigned count;
+    float radius;
+} Mesh;
+
 struct Renderer {
+    Mesh meshes[MAX_MESHES];
+    unsigned mesh_count;
     ID3D11Device *d;
     ID3D11DeviceContext *c;
     IDXGISwapChain *swap;
