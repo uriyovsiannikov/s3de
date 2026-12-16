@@ -2,8 +2,9 @@
 #include "../ui/ui.h"
 #include <string.h>
 static const char *names[]={"set","add","mul","wait","emit","await"};
-static const char *fields[]={"x","y","z","vx","vy","vz","emission","r0"};
-static const wchar_t *verbs[]={L"Set",L"Add",L"Multiply",L"Wait",L"Emit",L"Await"};
+static const char *fields[]={"x","y","z","vx","vy","vz","emission","r0","cam_x","cam_y","cam_z","yaw","pitch"};
+static const wchar_t *verbs[]={L"Set",L"Add",L"Multiply",L"Wait",L"Emit",L"Await",L"Camera",L"Load scene"};
+static const char *modes[]={"script","fly","walk"};
 void script_open(Editor *e,const wchar_t *file) {
     wchar_t path[260];
     if(!resource_path(path,e->scene.root,file)) return;
@@ -17,7 +18,7 @@ void script_open(Editor *e,const wchar_t *file) {
         if(strncmp(line,"# node ",7)) continue;
         NodeEdit node;
         if(n==STEPS || sscanf(line+7,"%u%u%f",&node.opcode,&node.field,&node.value)!=3 ||
-           node.opcode>=6 || node.field>=8 || !isfinite(node.value)) { visual=false; break; }
+           node.opcode>=8 || node.field>=13 || !isfinite(node.value)) { visual=false; break; }
         nodes[n++]=node;
     }
     fclose(f);
@@ -36,10 +37,19 @@ static void emit(FILE *f,NodeEdit node) {
     if(op<3) fprintf(f,"%s %s %.9g\n",names[op],fields[node.field],node.value);
     else if(op==3) fprintf(f,"wait %.9g\n",node.value);
     else if(op==4) fprintf(f,"emit %u %.9g\n",node.field+1,node.value);
-    else fprintf(f,"await %u\n",node.field+1);
+    else if(op==5) fprintf(f,"await %u\n",node.field+1);
+    else if(op==6) fprintf(f,"control %s\n",modes[node.field%3]);
+    else fprintf(f,"scene %.0f\n",node.value);
 }
 void script_save(Editor *e) {
     if(!e->node_count || e->running) return;
+    for(unsigned i=0;i<e->node_count;i++) if(e->nodes[i].opcode==7) {
+        float scene=e->nodes[i].value;
+        if(!isfinite(scene) || scene<1 || scene>e->project.count || scene!=floorf(scene)) {
+            notice(e,L"Enter a scene number from the Maps list");
+            return;
+        }
+    }
     wchar_t path[260],tmp[260],name[80];
     if(*e->script) wcscpy(name,e->script);
     else {
@@ -81,10 +91,12 @@ void script_panel(Editor *e,Area a) {
         button(e,(Area){left+4,top+3,101,23},verbs[n.opcode],EDIT_STEP,i,true);
         button(e,(Area){left+106,top+3,24,23},L"×",DROP_STEP,i,false);
         wchar_t key[30];
-        if(n.opcode>=4) swprintf(key,30,L"Event %u",n.field+1);
+        if(n.opcode==6) swprintf(key,30,L"%hs",modes[n.field%3]);
+        else if(n.opcode==7) wcscpy(key,L"Scene number");
+        else if(n.opcode>=4) swprintf(key,30,L"Event %u",n.field+1);
         else swprintf(key,30,L"%hs",n.opcode==3?"seconds":fields[n.field]);
         button(e,(Area){left+5,top+27,123,23},key,EDIT_STEP,100+i,false);
-        if(n.opcode!=5) numeric_field(e,(Area){left+7,top+52,120,23},50+i,n.value,ACCENT);
+        if(n.opcode!=5 && n.opcode!=6) numeric_field(e,(Area){left+7,top+52,120,23},50+i,n.value,ACCENT);
         if(i+1<e->node_count) icon(e,RIGHT_ICON,left+143,top+41,DIM);
     }
 }

@@ -17,8 +17,11 @@ static void script_command(Editor *e,int cmd,int value) {
     }
     if(cmd==EDIT_STEP && (unsigned)(value%100)<e->node_count) {
         NodeEdit *n=e->nodes+value%100;
-        if(value>=100) n->field=(n->field+1)%8;
-        else n->opcode=(n->opcode+1)%6;
+        if(value>=100) n->field=(n->field+1)%(n->opcode==6?3:13);
+        else {
+            n->opcode=(n->opcode+1)%8;
+            if(n->opcode==7) n->value=1;
+        }
     }
     if(cmd==SAVE_SCRIPT) script_save(e);
 }
