@@ -33,15 +33,18 @@ bool selected(Placement obj,ClusterBound node) {
 bool visibleSphere(Placement obj,float4 sphere) {
     float3 world=obj.pos+turn(sphere.xyz,obj.yaw)*obj.size;
     float radius=sphere.w*obj.size+(isFoliage()?wind*1.05:0);
-    if(compact & 0x40000000u) {
+    bool visible=true;
+    if((compact & 0x40000000u)!=0) {
         float3 p=lightSpace(world,useHiZ);
         float extent=useHiZ==0?32:useHiZ==1?112:448;
-        return max(abs(p.x),abs(p.y))<=1+radius/extent;
+        visible=max(abs(p.x),abs(p.y))<=1+radius/extent;
+    } else {
+        float3 c=mul(float4(world,1),view).xyz;
+        visible=c.z+radius>=.1 && abs(c.y)<=c.z+1.414214*radius &&
+                abs(c.x)<=aspect*c.z+sqrt(1+aspect*aspect)*radius;
+        if(visible && useHiZ) visible=!hidden(c,radius);
     }
-    float3 c=mul(float4(world,1),view).xyz;
-    if(c.z+radius<.1 || abs(c.y)>c.z+1.414214*radius ||
-       abs(c.x)>aspect*c.z+sqrt(1+aspect*aspect)*radius) return false;
-    return !useHiZ || !hidden(c,radius);
+    return visible;
 }
 [numthreads(64,1,1)]
 void meshletCS(uint id:SV_DispatchThreadID) {
