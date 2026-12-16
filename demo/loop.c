@@ -4,13 +4,13 @@
 #include "input.h"
 #include "snapshot.h"
 
-int run_demo(HWND win,int show,World *w,Renderer *r,Jobs *jobs,
+int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
              const unsigned ids[LAMPS],Camera cam,unsigned width,unsigned height) {
     LARGE_INTEGER freq,last,now;
     QueryPerformanceFrequency(&freq);
     QueryPerformanceCounter(&last);
     ShowWindow(win,show);
-    float t=0;
+    float t=0,accumulator=0;
     bool paused=false;
     for(;;) {
         MSG m;
@@ -23,6 +23,8 @@ int run_demo(HWND win,int show,World *w,Renderer *r,Jobs *jobs,
                     if(!snapshot(w,&cam,save)) {
                         MessageBoxW(win,L"Cannot save or load quick.s3scene",L"S3DE",MB_ICONWARNING);
                     } else if(!save) {
+                        if(!physics_sync(physics)) return 1;
+                        accumulator=0;
                         paused=true;
                         t=w->box[ids[0]].yaw/.7f;
                     }
@@ -44,6 +46,11 @@ int run_demo(HWND win,int show,World *w,Renderer *r,Jobs *jobs,
         last=now;
         if(GetForegroundWindow()==win) fly(&cam,dt);
         if(!paused) {
+            accumulator+=dt;
+            while(accumulator>=PHYSICS_DT) {
+                physics_step(physics,(Vec3){0,-12,0});
+                accumulator-=PHYSICS_DT;
+            }
             t+=dt;
             animate(w,ids,t);
         }

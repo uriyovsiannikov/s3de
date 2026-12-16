@@ -25,7 +25,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
         WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,1280,720,NULL,NULL,app,NULL);
     if(!win || !input_init(win)) return 1;
     Arena a;
-    if(!arena_init(&a,2*1024*1024)) return 1;
+    if(!arena_init(&a,3*1024*1024)) return 1;
     World *w=world_create(&a);
     Jobs *jobs=jobs_create(&a,4);
     unsigned width=1280,height=720;
@@ -34,10 +34,13 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     if(!r || !w || !jobs) goto end;
     unsigned ids[LAMPS];
     if(!scene(r,w,ids)) goto end;
+    Physics *physics=physics_create(&a,w);
+    if(!physics) goto end;
     Camera cam={{0,5,-6},0,-.23f};
     if(smoke) {
         for(unsigned i=0;i<4;i++) {
             if(i==2 && !renderer_resize(r,801,449)) goto end;
+            for(unsigned tick=0;tick<24;tick++) physics_step(physics,(Vec3){0,-12,0});
             animate(w,ids,i*.2f);
             cam.yaw+=.15f;
             if(!render_camera(r,w,jobs,cam) || !renderer_stats(r).visible) goto end;
@@ -45,7 +48,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
         status=0;
         goto end;
     }
-    status=run_demo(win,show,w,r,jobs,ids,cam,width,height);
+    status=run_demo(win,show,physics,w,r,jobs,ids,cam,width,height);
 end:
     if(status && !smoke) MessageBoxW(win,L"Check Direct3D 11, shader files and the assets folder next to S3DE.exe.",L"S3DE",MB_ICONERROR);
     renderer_destroy(r);
