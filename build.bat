@@ -12,7 +12,7 @@ if /i "%~1"=="bench" (
     set "ENGINE=stress"
     set "CFLAGS=%CFLAGS% -DS3_CAPACITY=32768"
 )
-set "LIBS=out\%ENGINE%.lib -ld3d11 -ldxguid -ld3dcompiler_47 -luser32 -lole32 -lwindowscodecs -luuid -lcrypt32"
+set "LIBS=out\%ENGINE%.lib -ld3d11 -ldxguid -ld3dcompiler_47 -luser32 -lole32 -lwindowscodecs -luuid -lcrypt32 -lxinput9_1_0"
 set "MODULES=game\states game\timers game\prefab game\levels game\saves game\controls game\events"
 set "MODULES=%MODULES% gltf\gltf gltf\access gltf\primitive gltf\buffer gltf\document gltf\json gltf\fields"
 set "MODULES=%MODULES% resources\pump resources\refs resources\decode resources\worker"
