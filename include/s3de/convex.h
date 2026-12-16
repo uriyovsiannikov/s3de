@@ -20,3 +20,5 @@ Vec3 convex_support(const Convex *,Vec3 direction);
 
 // Normal points from A towards B. Move A by -normal * depth to separate.
 bool convex_contact(const Convex *a,const Convex *b,Contact *);
+// Sweep A by delta relative to B with fixed orientations. Fraction is in [0,1].
+bool convex_sweep(const Convex *a,const Convex *b,Vec3 delta,float *fraction,Contact *);
