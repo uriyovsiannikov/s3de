@@ -12,7 +12,7 @@ bool shaders(Renderer *r) {
     ID3DBlob *code=NULL,*errors=NULL;
     for(int i=0;i<3;i++) {
         const D3D_SHADER_MACRO macros[]={{"COMPUTE",i==1?"1":"0"},{NULL,NULL}};
-        HRESULT hr=D3DCompileFromFile(path,macros,NULL,entry[i],profile[i],
+        HRESULT hr=D3DCompileFromFile(path,macros,D3D_COMPILE_STANDARD_FILE_INCLUDE,entry[i],profile[i],
             D3DCOMPILE_OPTIMIZATION_LEVEL3,0,&code,&errors);
         if(errors) fprintf(stderr,"%s\n",(char*)ID3D10Blob_GetBufferPointer(errors));
         DROP(errors);

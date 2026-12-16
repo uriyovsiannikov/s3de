@@ -1,0 +1,22 @@
+struct Lamp { float4 posRadius; float4 rgb; };
+struct Instance { float4 posYaw; float4 extent; float4 rgb; };
+cbuffer Frame : register(b0) {
+    float2 resolution;
+    float aspect;
+    uint lightCount;
+    Lamp lights[64];
+};
+StructuredBuffer<Instance> objects : register(t0);
+Texture2D<float> depthTex : register(t1);
+RWTexture2D<uint2> outputMask : register(u0);
+Texture2D<uint2> tileMask : register(t2);
+
+struct Vertex {
+    float4 clip : SV_Position;
+    float3 pos : POSITION;
+    float3 normal : NORMAL;
+    float3 color : COLOR;
+};
+#include "geometry.hlsli"
+#include "tiles.hlsli"
+#include "lighting.hlsli"
