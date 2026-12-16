@@ -1,0 +1,41 @@
+#include "s3de.h"
+#include <stdio.h>
+#undef NDEBUG
+#include <assert.h>
+
+void test_growth(Renderer *r,Jobs *jobs) {
+    ArenaStats before=arena_stats();
+    Arena a;
+    assert(arena_init(&a,65536));
+    World *w=world_create_limit(&a,8193);
+    Physics *p=physics_create(&a,w);
+    assert(p && arena_budget(arena_stats().bytes));
+    Transform *base=w->local;
+    assert(!world_reserve(w,8193) && arena_budget(0));
+    Entity parent=ENTITY_NONE;
+    for(unsigned i=0;i<8193;i++) {
+        Entity e=spawn(w,(Vec3){i==8192?0:100+i,0,4});
+        assert(e.id==i);
+        if(i==4096) parent=e;
+        w->mask[i]|=BOX|COLLIDER;
+    }
+    assert(w->local==base && spawn(w,(Vec3){0}).id==UINT32_MAX);
+    assert(set_parent(w,(Entity){1,w->generation[1]},parent));
+    Camera c={0};
+    const wchar_t *path=L"out\\wide.s3scene";
+    assert(scene_save(path,w,c));
+    World *copy=world_create(&a);
+    assert(copy && scene_load(path,copy,&c,NULL));
+    assert(copy->parent[1].id==4096 && alive(copy,copy->parent[1]));
+    assert(physics_sync(p));
+    RayHit hit;
+    assert(raycast(p,(Vec3){0},(Vec3){0,0,1},10,&hit) && hit.entity.id==8192);
+    renderer_gpu_culling(r,true);
+    assert(render_camera(r,copy,jobs,c));
+    FrameStats stats=renderer_stats(r);
+    assert(stats.submitted==8193 && stats.visible==1 && stats.indirect==2);
+    renderer_gpu_culling(r,false);
+    arena_free(&a);
+    assert(arena_stats().bytes==before.bytes && arena_stats().live==before.live);
+    puts("8193 entities, scene, BVH, DX11 staging and arena recovery OK");
+}

@@ -29,6 +29,7 @@ void test_particles(Renderer *,World *);
 void test_animation(Renderer *,World *);
 void test_ui(Renderer *,World *);
 void test_game(World *);
+void test_growth(Renderer *,Jobs *);
 int main(void) {
     test_math();
     Arena a;
@@ -86,6 +87,7 @@ int main(void) {
     test_animation(r,w);
     test_outdoor(r,w,j);
     test_ui(r,w);
+    test_growth(r,j);
     renderer_destroy(r);
     jobs_stop(j);
     arena_free(&a);
