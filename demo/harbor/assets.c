@@ -30,6 +30,7 @@ bool harbor_forest(Harbor *h) {
     if(!harbor_path(path,L"pine.s3geo")) return false;
     geometry_close(h->stream);
     h->stream=NULL;
+    h->streams.used=0;
     GlobalPoint base=regions_origin(h->land);
     unsigned seed=493,n=0;
     for(int z=-64;z<128;z++) for(int x=-64;x<128;x++) {
@@ -45,8 +46,10 @@ bool harbor_forest(Harbor *h) {
 ready:
     population_clear(h->gpu,0);
     h->levels=0;
-    h->stream=geometry_open(h->arena,path,h->trees,n,10);
-    return h->stream!=NULL;
+    h->stream=geometry_open(&h->streams,path,h->trees,n,10);
+    Vec3 origin=regions_local(h->land,(GlobalPoint){22,1,22});
+    h->grid=probes_create(&h->streams,(ProbeGrid){origin,4,5,4,8});
+    return h->stream && h->grid;
 }
 void harbor_destroy(Harbor *h) {
     geometry_close(h->stream);

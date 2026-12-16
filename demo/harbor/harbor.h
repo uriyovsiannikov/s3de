@@ -3,7 +3,7 @@
 
 enum { PINE_COUNT=4096, FLOATS=12 };
 typedef struct {
-    Arena *arena;
+    Arena *arena,streams;
     Renderer *gpu;
     World *world;
     Jobs *jobs;
@@ -14,13 +14,13 @@ typedef struct {
     Probes *grid;
     Placement *trees;
     GeometryStream *stream;
-    unsigned wood,levels,frame,bulb,beacon;
+    unsigned wood,levels,frame,beacon;
     Entity boats[FLOATS];
     RigidBody hulls[FLOATS];
     Script *script;
     Fiber *pulse;
     Camera camera;
-    float time,accumulator,phase;
+    float time,accumulator;
     bool night;
 } Harbor;
 

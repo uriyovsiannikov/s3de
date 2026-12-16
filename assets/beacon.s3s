@@ -1,0 +1,11 @@
+# Flash twice and pause
+label cycle
+set emission 12
+wait .24
+set emission 1
+wait .17
+set emission 9
+wait .25
+set emission .6
+wait 1.6
+jump cycle
