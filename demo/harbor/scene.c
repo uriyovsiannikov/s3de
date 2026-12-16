@@ -17,7 +17,9 @@ bool harbor_create(Harbor *h,Arena *arena,Renderer *gpu,World *world,Jobs *jobs)
     if(!storage || !h->land || !h->script || !refresh(h)) return false;
     h->streams=(Arena){.data=storage,.capacity=65536};
     if(!regions_tick(h->land,gpu,world,(GlobalPoint){30,4,23}) ||
-       !harbor_assets(h) || !harbor_build(h) || !harbor_banks(h)) return false;
+       !harbor_assets(h)) return false;
+    h->first_authored=world->head;
+    if(!harbor_build(h) || !harbor_banks(h)) return false;
     h->physics=physics_create(arena,world);
     Entity lamp={h->beacon,world->generation[h->beacon]};
     h->pulse=script_start(arena,h->script,world,lamp,NULL);
@@ -47,7 +49,7 @@ static bool stream(Harbor *h) {
     if(poll) refresh(h);
     return true;
 }
-bool harbor_frame(Harbor *h,float dt) {
+bool harbor_update(Harbor *h,float dt) {
     if(!stream(h) || !harbor_motion(h,dt)) return false;
     Environment e={.sun={-.46f,h->night?-.35f:.32f,.81f},.time=h->time,.clouds=.39f,
         .water=true,.taa=true,.reflections=true,.auto_exposure=true,.fog=.012f,
@@ -66,5 +68,8 @@ bool harbor_frame(Harbor *h,float dt) {
         h->last_emission=emission;
     }
     h->frame++;
-    return render_camera(h->gpu,h->world,h->jobs,h->camera);
+    return true;
+}
+bool harbor_frame(Harbor *h,float dt) {
+    return harbor_update(h,dt) && render_camera(h->gpu,h->world,h->jobs,h->camera);
 }

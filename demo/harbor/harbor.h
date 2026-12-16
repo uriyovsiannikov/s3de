@@ -15,7 +15,7 @@ typedef struct {
     Probes *grid;
     Placement *trees;
     GeometryStream *stream;
-    unsigned wood,levels,frame,beacon;
+    unsigned wood,levels,frame,beacon,first_authored;
     Entity boats[FLOATS];
     RigidBody hulls[FLOATS];
     Script *script;
@@ -37,3 +37,4 @@ bool harbor_create(Harbor *,Arena *,Renderer *,World *,Jobs *);
 bool harbor_frame(Harbor *,float);
 void harbor_destroy(Harbor *);
 Camera harbor_view(void);
+bool harbor_update(Harbor *,float);
