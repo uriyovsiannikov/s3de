@@ -12,7 +12,9 @@ static void reference_pairs(void) {
         b.center=(Vec3){1.64f*sinf(t),1.24f*cosf(t*1.63f),.8f*sinf(t*3.1f)};
         float length=sqrtf(dot3(b.center,b.center));
         a.type=b.type=SHAPE_SPHERE;
-        assert(convex_contact(&a,&b,&c)==(length<1.5f));
+        bool contact=convex_contact(&a,&b,&c);
+        if(contact!=(length<1.5f)) fprintf(stderr,"Sphere case %u distance %g\n",i,length);
+        assert(contact==(length<1.5f));
         if(length<1.5f && length>.4f) assert(fabsf(c.depth-(1.5f-length))<.003f);
         a.type=b.type=SHAPE_BOX;
         b.center=vscale(b.center,1.56f);
