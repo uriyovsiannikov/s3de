@@ -42,7 +42,7 @@ typedef struct {
     Layout layout;
     Hit hits[HITS],pressed,editing;
     int hit_count,scroll[PANEL_COUNT],sx,sy,axis,tool,drag;
-    bool running,paused,game,dirty,changed,smoke,quit;
+    bool running,paused,game,dirty,changed,smoke,window_test,quit;
     bool selected[OBJECTS],collapsed[OBJECTS],colliders,bvh,nav;
     unsigned primary,debug,brush;
     wchar_t exe[260],file[260],filter[64],status[160],log[LOGS][160];
@@ -101,3 +101,4 @@ void paint(Editor *,HDC);
 void viewport_overlay(UI *,void *,float,float);
 bool draw_view(Editor *,float);
 bool editor_smoke(Editor *);
+bool window_test(Editor *);

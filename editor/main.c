@@ -3,6 +3,7 @@
 #include "ui/ui.h"
 
 static int run(Editor *e,int show) {
+    if(e->window_test) return window_test(e)?0:1;
     if(e->smoke) return editor_smoke(e)?0:1;
     ShowWindow(e->window,show==SW_SHOWNORMAL?SW_SHOWMAXIMIZED:show);
     LARGE_INTEGER last,now,hz;
@@ -35,11 +36,12 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     static Editor editor;
     Editor *e=&editor;
-    e->smoke=strstr(args,"--smoke")!=NULL;
+    e->window_test=strstr(args,"--window-test")!=NULL;
+    e->smoke=e->window_test || strstr(args,"--smoke")!=NULL;
     wchar_t exe[260];
     if(!GetModuleFileNameW(NULL,exe,260) || !file_root(e->exe,exe) ||
        !arena_init(&e->memory,24*1024*1024) || !open_window(e,app)) return 1;
-    Renderer *gpu=renderer_create(&e->memory,e->smoke?NULL:e->view,e->viewport.w,e->viewport.h);
+    Renderer *gpu=renderer_create(&e->memory,e->smoke && !e->window_test?NULL:e->view,e->viewport.w,e->viewport.h);
     int status=1;
     if(gpu && editor_init(e,gpu) && file_join(e->scene.root,e->exe,L"Workspace")) {
         CreateDirectoryW(e->scene.root,NULL);

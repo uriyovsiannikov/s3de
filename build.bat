@@ -141,6 +141,8 @@ for %%D in (core ui panels viewport gizmos assets commands project icons tools t
 "%ZIG%" cc %CFLAGS% %SHARED% %STUDIO% %LIBS% -lpsapi -lgdi32 -lshell32 -lcomdlg32 -s -Wl,--subsystem,windows -o "out\S3DE Editor.exe" || exit /b 1
 if /i "%~1"=="editor-test" (
     start "" /wait "out\S3DE Editor.exe" --smoke
-    exit /b
+    if errorlevel 1 exit /b 1
+    start "" /wait "out\S3DE Editor.exe" --window-test
+    if errorlevel 1 exit /b 1
 )
 exit /b 0
