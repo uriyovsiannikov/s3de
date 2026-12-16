@@ -16,3 +16,6 @@ unsigned resource_revision(Resources *,Resource);
 
 Resources *resources_create(Renderer *,unsigned capacity,size_t scratch_bytes);
 unsigned resources_destroy(Resources *);
+
+bool resources_pump(Resources *,bool check_changes);
+bool resources_wait(Resources *,Resource,unsigned timeout_ms);

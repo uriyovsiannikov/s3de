@@ -1,0 +1,68 @@
+#include "internal.h"
+
+static bool publish(Renderer *r,Asset *a,const Decoded *decoded) {
+    if(a->type==ASSET_TEXTURE) {
+        if(a->slot) {
+            CTX(UpdateSubresource,(ID3D11Resource*)r->atlas,a->slot,NULL,
+                decoded->pixels,TEX_SIZE*4,0);
+        } else {
+            unsigned id=texture_upload(r,decoded->pixels);
+            if(id==MAX_TEXTURES) return false;
+            a->slot=id;
+        }
+    } else {
+        MeshData m=decoded->mesh;
+        unsigned id=mesh_upload(r,m.vertices,m.nv,m.indices,m.ni);
+        if(id==MAX_MESHES) return false;
+        if(a->slot) {
+            Mesh old=r->meshes[a->slot];
+            r->meshes[a->slot]=r->meshes[id];
+            r->meshes[id]=old;
+            release_slot(r,true,id);
+        } else a->slot=id;
+    }
+    a->revision++;
+    return true;
+}
+bool resources_pump(Resources *r,bool check) {
+    if(r->busy) {
+        if(WaitForSingleObject(r->done,0)!=WAIT_OBJECT_0) return true;
+        TaskData *t=&r->task;
+        Asset *a=lookup(r,t->handle);
+        if(a) {
+            a->stamp=t->request.stamp;
+            a->pending=false;
+            a->failed=!t->success || !publish(r->renderer,a,&t->decoded);
+        }
+        finish_task(t);
+        r->busy=false;
+    }
+    for(unsigned n=0;n<r->capacity;n++) {
+        unsigned i=r->cursor++;
+        if(r->cursor==r->capacity) r->cursor=0;
+        Asset *a=&r->entries[i];
+        if(!a->refs) continue;
+        if(!a->pending && check) {
+            FILETIME stamp=file_stamp(a->path);
+            a->pending=CompareFileTime(&stamp,&a->stamp)!=0;
+        }
+        if(!a->pending) continue;
+        r->task.request=*a;
+        r->task.handle=(Resource){i,a->generation};
+        r->busy=true;
+        SetEvent(r->wake);
+        break;
+    }
+    return r->busy;
+}
+bool resources_wait(Resources *r,Resource h,unsigned timeout) {
+    ULONGLONG start=GetTickCount64();
+    while(resource_state(r,h)==ASSET_LOADING) {
+        resources_pump(r,false);
+        if(resource_state(r,h)!=ASSET_LOADING) break;
+        ULONGLONG elapsed=GetTickCount64()-start;
+        if(elapsed>=timeout) return false;
+        Sleep(1);
+    }
+    return resource_state(r,h)==ASSET_READY;
+}
