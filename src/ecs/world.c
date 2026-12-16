@@ -20,6 +20,7 @@ Entity spawn(World *w,Vec3 p) {
     unsigned i=w->head;
     if(i==CAPACITY) return (Entity){CAPACITY,0};
     w->head=w->next[i];
+    w->cached[i]=0;
     w->local[i]=transform_at(p);
     w->parent[i]=(Entity){CAPACITY,0};
     w->box[i]=(Box){{1,1,1},0,{1,1,1}};

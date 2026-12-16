@@ -38,6 +38,9 @@ void test_game(World *w) {
     nodes[0].local=nodes[1].local=transform_at((Vec3){0});
     assert(instantiate(w,nodes,2,(Vec3){1,2,3},ids) && update_transforms(w));
     assert(w->global[ids[1].id].position.y==2 && archetype(w,POSITION|LIGHT).count==1);
+    assert(update_transforms(w) && !w->recomputed);
+    w->local[ids[0].id].position.y=7;
+    assert(update_transforms(w) && w->recomputed==2 && w->global[ids[1].id].position.y==7);
     w->mask[ids[1].id]=POSITION;
     assert(world_sync(w) && archetype(w,POSITION).count==2 && !w->groups.light_count);
     Scenes s={0};

@@ -22,7 +22,10 @@ typedef struct { const unsigned *ids; unsigned count; } EntityRange;
 typedef struct {
     Archetypes groups;
     unsigned next[CAPACITY], generation[CAPACITY], mask[CAPACITY], head;
-    Transform local[CAPACITY];
+    Transform local[CAPACITY],cached_local[CAPACITY];
+    Entity cached_parent[CAPACITY];
+    unsigned char cached[CAPACITY];
+    unsigned recomputed;
     Entity parent[CAPACITY];
     Affine global[CAPACITY];
     Box box[CAPACITY];
