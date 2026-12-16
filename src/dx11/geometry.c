@@ -6,6 +6,7 @@ struct GeometryStream {
     GeoDirectory dir;
     wchar_t path[MAX_PATH];
     Arena storage;
+    unsigned char *data;
     const Placement *items;
     unsigned count,levels,bytes,total;
     float pixels;
@@ -39,8 +40,10 @@ static bool directory(GeometryStream *s) {
            (i+1==h.count?p.error!=0:p.error<=0) || (i && p.error>=s->dir.pages[i-1].error)) return false;
         total+=p.vertices;
     }
-    return total<=GEO_LIMIT*3 && h.bytes==sizeof(s->dir)+total*sizeof(MeshVertex) &&
-           arena_init(&s->storage,total*sizeof(MeshVertex));
+    if(total>GEO_LIMIT*3 || h.bytes!=sizeof(s->dir)+total*sizeof(MeshVertex) ||
+       !arena_init(&s->storage,1)) return false;
+    s->data=arena_column(&s->storage,total*sizeof(MeshVertex));
+    return s->data!=NULL;
 }
 static bool upload(GeometryStream *s,Renderer *r,unsigned slot) {
     unsigned clusters=0;
@@ -51,7 +54,7 @@ static bool upload(GeometryStream *s,Renderer *r,unsigned slot) {
     ClusterBound *bounds=TAKE(&a,ClusterBound,clusters);
     MeshVertex *flat=TAKE(&a,MeshVertex,GEO_WIDTH*clusters);
     if(!bounds || !flat) { arena_free(&a); return false; }
-    const MeshVertex *src=(const MeshVertex*)s->storage.data;
+    const MeshVertex *src=(const MeshVertex*)s->data;
     unsigned k=0;
     for(unsigned i=0;i<=s->levels;i++) {
         GeoPage p=s->dir.pages[i];
@@ -78,7 +81,7 @@ int geometry_pump(GeometryStream *s,Renderer *r,unsigned slot,unsigned target) {
         if(!s->storage.data) {
             if(!directory(s)) goto fail;
         } else {
-            if(geo_hash(s->storage.data+s->total,s->bytes)!=s->dir.pages[s->levels].hash ||
+            if(geo_hash(s->data+s->total,s->bytes)!=s->dir.pages[s->levels].hash ||
                !upload(s,r,slot)) goto fail;
             s->total+=s->bytes;
             s->levels++;
@@ -87,8 +90,9 @@ int geometry_pump(GeometryStream *s,Renderer *r,unsigned slot,unsigned target) {
     }
     if(s->levels<target && s->levels<s->header.count) {
         s->bytes=s->dir.pages[s->levels].vertices*sizeof(MeshVertex);
+        if(!column_commit(s->data,s->total+s->bytes)) goto fail;
         if(!io_read(s->io,s->path,sizeof(Header)+sizeof(GeoDirectory)+s->total,
-                    s->storage.data+s->total,s->bytes)) goto fail;
+                    s->data+s->total,s->bytes)) goto fail;
     }
     return s->levels;
 fail:
