@@ -46,7 +46,7 @@ bool sim_step(Simulation *s,float dt) {
     s->accumulator+=fminf(.1f,dt);
     while(s->accumulator>=PHYSICS_DT) {
         for(unsigned i=0;i<OBJECTS;i++) if(s->fibers[i]) {
-            if(!project_mounted() && s->tick && s->tick%120==0) reload(s,i);
+            if(!s->stage->disable_reload && !project_mounted() && s->tick && s->tick%120==0) reload(s,i);
             if(script_tick(s->fibers[i],PHYSICS_DT,256)==VM_ERROR) return false;
         }
         GameEvent ev;

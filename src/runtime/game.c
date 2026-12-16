@@ -20,8 +20,10 @@ bool game_begin(Simulation *sim,Stage *s,const Document *d,const Project *p,unsi
 }
 static bool change_scene(Simulation *sim) {
     const Project *p=sim->project;
-    unsigned index=sim->host.next_scene-1;
     Stage *s=sim->stage;
+    unsigned index=sim->host.next_scene-1;
+    if(index>=MAPS) return false;
+    if(s->scene_numbers) index=s->scene_numbers[index]-1;
     wchar_t file[260];
     Arena level;
     if(!p || index>=p->count || !map_path(file,s->root,p->maps[index]) ||

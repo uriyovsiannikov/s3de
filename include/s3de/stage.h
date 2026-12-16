@@ -16,6 +16,8 @@ typedef struct {
     const World *base;
     unsigned first,end;
     Jobs *jobs;
+    const unsigned *scene_numbers;
+    bool disable_reload;
 } Stage;
 bool stage_apply(Stage *,const Document *);
 bool stage_bind(Stage *,const Object *,unsigned);
