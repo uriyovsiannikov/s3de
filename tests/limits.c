@@ -3,6 +3,23 @@
 #include <assert.h>
 
 void test_limits(Renderer *r) {
+    unsigned position[PASS_COUNT]={0};
+    for(unsigned i=0;i<PASS_COUNT;i++) {
+        unsigned pass=r->execution[i];
+        assert(pass<PASS_COUNT && !position[pass]);
+        position[pass]=i+1;
+    }
+    assert(position[PASS_DEPTH]<position[PASS_LIGHTS]);
+    assert(position[PASS_LIGHTS]<position[PASS_SHADING]);
+    assert(position[PASS_SHADOW]<position[PASS_SHADING]);
+    assert(position[PASS_SHADING]<position[PASS_POST]);
+    assert(renderer_resize(r,131,97));
+    ID3D11RenderTargetView *ao=r->post.ao.rt,*glow=r->post.glow.rt;
+    ID3D11RenderTargetView_AddRef(ao);
+    ID3D11RenderTargetView_AddRef(glow);
+    assert(renderer_resize(r,132,98));
+    assert(ao==r->post.ao.rt && glow==r->post.glow.rt);
+    DROP(ao); DROP(glow);
     AssetMemory before=renderer_memory(r);
     unsigned meshes[80],textures[80];
     uint32_t pixels[TEX_SIZE*TEX_SIZE]={0};
