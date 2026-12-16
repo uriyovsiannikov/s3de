@@ -15,14 +15,16 @@ static void console(Editor *e,const wchar_t *s) {
 void edit_begin(Editor *e,Hit h) {
     if(e->input || (h.action==RENAME && !current(e))) return;
     Area a=h.rect;
+    HWND owner=panel_owner(e,&a.x);
+    int dpi=GetDpiForWindow(owner);
     wchar_t text[160]={0};
     if(h.action==RENAME) wcscpy(text,current(e)->name);
     if(h.action==SEARCH) wcscpy(text,e->filter);
     if(h.action==FIELD) swprintf(text,160,L"%.7g",read_field(e,h.value));
     e->editing=h;
     e->input=CreateWindowExW(0,L"EDIT",text,WS_CHILD|WS_VISIBLE|ES_AUTOHSCROLL|WS_BORDER,
-        MulDiv(a.x,e->dpi,96),MulDiv(a.y,e->dpi,96),MulDiv(a.w,e->dpi,96),MulDiv(a.h,e->dpi,96),
-        e->window,NULL,GetModuleHandleW(NULL),NULL);
+        MulDiv(a.x,dpi,96),MulDiv(a.y,dpi,96),MulDiv(a.w,dpi,96),MulDiv(a.h,dpi,96),
+        owner,NULL,GetModuleHandleW(NULL),NULL);
     SendMessageW(e->input,WM_SETFONT,(WPARAM)e->font,1);
     SendMessageW(e->input,EM_SETLIMITTEXT,h.action==RENAME?39:63,0);
     SendMessageW(e->input,EM_SETSEL,0,-1);

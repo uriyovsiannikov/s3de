@@ -29,9 +29,11 @@ void menu(Editor *e,int kind,int x,int y) {
     const Choice *choices=lists[kind];
     HMENU popup=CreatePopupMenu();
     for(unsigned i=0;choices[i].title;i++) AppendMenuW(popup,MF_STRING,i+1,choices[i].title);
-    POINT p={MulDiv(x,e->dpi,96),MulDiv(y,e->dpi,96)};
-    ClientToScreen(e->window,&p);
-    int id=TrackPopupMenu(popup,TPM_RETURNCMD|TPM_RIGHTBUTTON,p.x,p.y,0,e->window,NULL);
+    HWND owner=panel_owner(e,&x);
+    int dpi=GetDpiForWindow(owner);
+    POINT p={MulDiv(x,dpi,96),MulDiv(y,dpi,96)};
+    ClientToScreen(owner,&p);
+    int id=TrackPopupMenu(popup,TPM_RETURNCMD|TPM_RIGHTBUTTON,p.x,p.y,0,owner,NULL);
     DestroyMenu(popup);
     if(id) action(e,choices[id-1].action,choices[id-1].value);
 }

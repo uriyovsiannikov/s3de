@@ -17,6 +17,20 @@ static LRESULT CALLBACK proc(HWND win,UINT msg,WPARAM key,LPARAM data) {
     }
     if(!e || !e->window) return DefWindowProcW(win,msg,key,data);
     if(msg==WM_ERASEBKGND) return 1;
+    if(win!=e->window && win!=e->view) for(int i=0;i<PANEL_COUNT;i++) if(e->floating[i]==win) {
+        if(msg==WM_CLOSE) { dock_tab(e,i,min(2,i)); return 0; }
+        if(msg==WM_PAINT) { ValidateRect(win,NULL); InvalidateRect(e->window,NULL,FALSE); return 0; }
+        if(msg==WM_SIZE) { InvalidateRect(e->window,NULL,FALSE); return 0; }
+        if(msg==WM_GETMINMAXINFO) {
+            ((MINMAXINFO*)data)->ptMinTrackSize=(POINT){340,235};
+            return 0;
+        }
+        if(msg==WM_DPICHANGED) {
+            RECT *r=(RECT*)data;
+            SetWindowPos(win,NULL,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOZORDER|SWP_NOACTIVATE);
+            return 0;
+        }
+    }
     if(msg==WM_CLOSE) { if(confirm_discard(e)) e->quit=true; return 0; }
     if(msg==WM_GETMINMAXINFO && win==e->window) {
         ((MINMAXINFO*)data)->ptMinTrackSize=(POINT){MulDiv(995,e->dpi,96),MulDiv(700,e->dpi,96)};

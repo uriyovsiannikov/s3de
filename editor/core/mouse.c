@@ -30,7 +30,7 @@ static void press(Editor *e,int x,int y,bool right) {
             menu(e,1,x,y);
         } else menu(e,8,x,y);
     } else if(e->pressed.action) e->drag=1;
-    if(e->drag) SetCapture(e->window);
+    if(e->drag) SetCapture(panel_owner(e,&x));
 }
 static void motion(Editor *e,int x,int y) {
     Hit h=e->pressed;
@@ -51,13 +51,19 @@ static void motion(Editor *e,int x,int y) {
 static void release(Editor *e,int x,int y) {
     int drag=e->drag;
     e->drag=0; e->axis=-1;
-    if(GetCapture()==e->window) ReleaseCapture();
+    if(drag && GetCapture()) ReleaseCapture();
     if(drag==5) select_region(e,marquee(e,x,y),(GetKeyState(VK_CONTROL)&0x8000)!=0);
     if(drag==3 || drag==4) checkpoint(e);
     if(drag!=1) return;
     Hit h=e->pressed,t=target(e,x,y);
     bool moved=abs(x-e->sx)+abs(y-e->sy)>5;
     if(h.action==PANEL_TAB && moved) {
+        if(x>=SPACE) return;
+        if(!inside((Area){0,0,e->width,e->height},x,y)) {
+            POINT at; GetCursorPos(&at);
+            detach(e,h.value,(RECT){at.x-50,at.y-15,at.x+520,at.y+435});
+            return;
+        }
         for(int i=0;i<3;i++) if(inside(e->docks[i],x,y)) { dock_tab(e,h.value,i); return; }
         dock_tab(e,h.value,x<e->width/4?0:x>3*e->width/4?1:2);
     } else if(h.action==SELECT_ROW && moved && !e->running) {
@@ -80,7 +86,8 @@ static void wheel(Editor *e,int x,int y,int step) {
         e->camera.position=vadd(e->camera.position,vscale(dir,-step*.7f));
         return;
     }
-    for(int k=0;k<3;k++) if(inside(e->docks[k],x,y)) {
+    int start=x>=SPACE?x/SPACE+2:0;
+    for(int k=start;k<(start?start+1:3) && k<3+PANEL_COUNT;k++) if(inside(e->docks[k],x%SPACE,y)) {
         int p=e->layout.active[k];
         if(p<0) return;
         int maxrow=p==PROJECT?max(0,(e->file_count-1)/max(1,(e->docks[k].w-12)/119)):
@@ -91,9 +98,8 @@ static void wheel(Editor *e,int x,int y,int step) {
 }
 void mouse(Editor *e,HWND win,UINT msg,WPARAM key,LPARAM data) {
     POINT p={GET_X_LPARAM(data),GET_Y_LPARAM(data)};
-    if(msg==WM_MOUSEWHEEL) ScreenToClient(e->window,&p);
-    else if(win!=e->window) MapWindowPoints(win,e->window,&p,1);
-    int x=MulDiv(p.x,96,e->dpi),y=MulDiv(p.y,96,e->dpi);
+    mouse_point(e,win,msg,&p);
+    int x=p.x,y=p.y;
     if(msg==WM_MOUSEMOVE) motion(e,x,y);
     e->mx=x; e->my=y;
     if(msg==WM_LBUTTONDOWN || msg==WM_RBUTTONDOWN) {
@@ -104,6 +110,13 @@ void mouse(Editor *e,HWND win,UINT msg,WPARAM key,LPARAM data) {
     if(msg==WM_LBUTTONUP || msg==WM_RBUTTONUP) release(e,x,y);
     if(msg==WM_LBUTTONDBLCLK) {
         Hit h=target(e,x,y);
+        if(h.action==PANEL_TAB) {
+            if(e->floating[h.value]) dock_tab(e,h.value,min(2,h.value));
+            else {
+                POINT at; GetCursorPos(&at);
+                detach(e,h.value,(RECT){at.x-55,at.y-25,at.x+515,at.y+425});
+            }
+        }
         if(h.action==ASSET) attach_asset(e,h.value);
         if(h.action==SELECT_ROW) focus_object(e);
     }
