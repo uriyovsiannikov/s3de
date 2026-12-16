@@ -17,3 +17,6 @@ typedef struct { Vec3 normal,point; float depth; } Contact;
 
 bool convex_valid(const Convex *);
 Vec3 convex_support(const Convex *,Vec3 direction);
+
+// Normal points from A towards B. Move A by -normal * depth to separate.
+bool convex_contact(const Convex *a,const Convex *b,Contact *);
