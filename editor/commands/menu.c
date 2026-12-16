@@ -3,6 +3,7 @@ typedef struct { const wchar_t *title; int action,value; } Choice;
 #define ITEM(n,a) {L##n,a,0}
 #define ARG(n,a,v) {L##n,a,v}
 void menu(Editor *e,int kind,int x,int y) {
+    if(kind==9) { maps_menu(e,x,y); return; }
     static const Choice file[]={ITEM("Projects...",HOME_PAGE),ITEM("New project",NEW_PROJECT),ITEM("Open...",OPEN_PROJECT),
         ITEM("Save",SAVE_PROJECT),ITEM("Save as...",SAVE_AS),ITEM("Import...",IMPORT_ASSET),ITEM("Exit",QUIT),{0}};
     static const Choice edit[]={ITEM("Preferences...",PREFERENCES),ITEM("Undo",UNDO),ITEM("Redo",REDO),ITEM("Copy",COPY_OBJECT),

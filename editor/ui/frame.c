@@ -1,16 +1,16 @@
 #include "ui.h"
 static void top(Editor *e) {
-    const wchar_t *menus[]={L"File",L"Edit",L"View",L"Scene",L"Build",L"Tools",L"Help"};
+    const wchar_t *menus[]={L"File",L"Edit",L"View",L"Scene",L"Build",L"Tools",L"Help",L"Maps"};
     fill(e,(Area){0,0,e->width,35},0x15181e);
     icon(e,LOGO_ICON,22,17,0x93d4ff);
     wordmark(e,42,10);
     int x=114;
-    for(int i=0;i<7;i++) {
+    for(int i=0;i<8;i++) {
         int width=i==3?62:51;
         Area item={x,2,width,31};
         if(inside(item,e->mx,e->my)) round_box(e,item,HOVER,4);
         label(e,item,menus[i],TEXT,e->font,DT_CENTER);
-        hit(e,item,MAIN_MENU,i);
+        hit(e,item,MAIN_MENU,i==7?9:i);
         x+=width;
     }
     wchar_t name[280];
