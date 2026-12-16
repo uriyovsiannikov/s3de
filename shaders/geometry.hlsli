@@ -13,8 +13,8 @@ Vertex vsMain(uint v:SV_VertexID,uint i:SV_InstanceID) {
     float3 n=normalize(input.normal/max(obj.extent.xyz,0.00001));
     Vertex o;
     o.pos=rotateY(p,obj.posYaw.w)+obj.posYaw.xyz;
-    o.shadow=lightSpace(o.pos);
     o.worldNormal=rotateY(n,obj.posYaw.w);
+    o.shadow=lightSpace(o.pos+o.worldNormal*.065);
     o.pos=mul(float4(o.pos,1),view).xyz;
     o.normal=mul(rotateY(n,obj.posYaw.w),(float3x3)view);
     o.material=float4(input.uv*obj.repeatUV,obj.layer,obj.emission);
@@ -25,5 +25,7 @@ Vertex vsMain(uint v:SV_VertexID,uint i:SV_InstanceID) {
 }
 
 float4 shadowMain(uint v:SV_VertexID,uint i:SV_InstanceID):SV_Position {
-    return float4(vsMain(v,i).shadow,1);
+    Instance obj=objects[i+offset];
+    float3 p=vertices[v].pos*obj.extent.xyz;
+    return float4(lightSpace(rotateY(p,obj.posYaw.w)+obj.posYaw.xyz),1);
 }
