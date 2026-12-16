@@ -22,7 +22,9 @@ if not exist out\assets mkdir out\assets
 out\s3pack.exe mesh assets\lantern.obj out\assets\lantern.s3mesh || exit /b 1
 out\s3pack.exe texture assets\paving.bmp out\assets\paving.s3tex || exit /b 1
 if /i "%~1"=="test" goto test
-"%ZIG%" cc %CFLAGS% demo\main.c demo\loop.c demo\scene.c demo\assets.c demo\input.c %LIBS% -Wl,--subsystem,windows -s -o out\S3DE.exe || exit /b 1
+set "DEMO=S3DE"
+if /i "%~1"=="preview" set "DEMO=S3DE-preview"
+"%ZIG%" cc %CFLAGS% demo\main.c demo\loop.c demo\scene.c demo\assets.c demo\input.c %LIBS% -Wl,--subsystem,windows -s -o out\%DEMO%.exe || exit /b 1
 exit /b 0
 :test
 "%ZIG%" cc %CFLAGS% tests\test.c tests\physics.c tests\character.c tests\scene.c tests\hierarchy.c tests\math.c tests\graphics.c tests\assets.c tests\binary.c %LIBS% -o out\test.exe || exit /b 1
