@@ -40,6 +40,7 @@ typedef struct {
 typedef struct {
     HWND window,view,input;
     HDC dc;
+    struct Canvas *canvas,*main_canvas;
     HFONT font,bold,small,title;
     int dpi,width,height,mx,my;
     Area docks[3],viewport;
