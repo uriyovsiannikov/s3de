@@ -16,6 +16,7 @@
 #include "layout.h"
 enum { SHADOW_SIZE=1024 };
 struct Renderer {
+    bool (*before_ui)(Renderer *,void *);
     UI *ui;
     Overlay overlay;
     void *ui_context;

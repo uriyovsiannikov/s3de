@@ -53,6 +53,7 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     D3D11_BOX range={0,0,0,n*sizeof(Instance),1,1};
     if(n) CTX(UpdateSubresource,(ID3D11Resource*)r->instances,0,&range,r->data,0,0);
     Sample *record=graph_execute(r);
+    if(r->before_ui && !r->before_ui(r,r->ui_context)) return false;
     if(r->overlay && !ui_draw(r)) return false;
     double submitted=cpu_ms();
     r->stats.submit_ms=submitted-gathered;
