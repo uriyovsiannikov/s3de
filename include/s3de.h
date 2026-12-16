@@ -15,3 +15,4 @@
 #include "s3de/controls.h"
 #include "s3de/module.h"
 #include "s3de/ui.h"
+#include "s3de/widgets.h"
