@@ -2,49 +2,6 @@
 #include <windows.h>
 #include "s3de.h"
 
-bool arena_init(Arena *a,size_t n) {
-    *a=(Arena){VirtualAlloc(NULL,n,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE),0,n};
-    return a->data!=NULL;
-}
-void *arena_take(Arena *a,size_t n,size_t align) {
-    if(!a->data || !align || (align&(align-1))) return NULL;
-    size_t pad=(-(uintptr_t)(a->data+a->used))&(align-1);
-    size_t left=a->capacity-a->used;
-    if(pad>left || n>left-pad) return NULL;
-    a->used+=pad+n;
-    return a->data+a->used-n;
-}
-void arena_free(Arena *a) {
-    if(a->data) VirtualFree(a->data,0,MEM_RELEASE);
-    *a=(Arena){0};
-}
-
-World *world_create(Arena *a) {
-    World *w=TAKE(a,World,1);
-    if(w) {
-        *w=(World){0};
-        for(unsigned i=0;i<CAPACITY;i++) w->next[i]=i+1;
-    }
-    return w;
-}
-Entity spawn(World *w,Vec3 p) {
-    unsigned i=w->head;
-    if(i==CAPACITY) return (Entity){CAPACITY,0};
-    w->head=w->next[i];
-    w->position[i]=p;
-    w->mask[i]=POSITION;
-    return (Entity){i,++w->generation[i]};
-}
-bool alive(const World *w,Entity e) {
-    return e.id<CAPACITY && w->mask[e.id] && w->generation[e.id]==e.generation;
-}
-void despawn(World *w,Entity e) {
-    if(!alive(w,e)) return;
-    w->mask[e.id]=0;
-    w->next[e.id]=w->head;
-    w->head=e.id;
-}
-
 struct Jobs {
     HANDLE threads[16];
     SRWLOCK lock;
