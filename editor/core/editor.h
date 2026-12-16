@@ -53,6 +53,8 @@ typedef struct {
     float fps,ms;
     Arena memory;
     Jobs *jobs;
+    struct SelectionPass *pass;
+    float ortho;
     Stage scene,play;
     Document *doc;
     History history;
@@ -106,3 +108,5 @@ void viewport_overlay(UI *,void *,float,float);
 bool draw_view(Editor *,float);
 bool editor_smoke(Editor *);
 bool window_test(Editor *);
+void pass_free(Editor *);
+bool pass_init(Editor *);
