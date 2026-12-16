@@ -12,6 +12,7 @@ static bool store(Editor *e,Document *d,const wchar_t *path) {
     d->sun=e->doc->sun;
     for(unsigned i=0;i<OBJECTS;i++) if(belongs(e->doc,i,root)) {
         d->items[i]=e->doc->items[i];
+        d->items[i].source=0;
         if(d->items[i].terrain) return false;
     }
     d->items[root].parent=NO_ID;

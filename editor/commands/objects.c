@@ -16,6 +16,7 @@ static void duplicate(Editor *e) {
         unsigned id=map[i]=vacant(e->doc);
         if(id==NO_ID) { restore(e); notice(e,L"Object limit reached"); return; }
         e->doc->items[id]=e->doc->items[i];
+        e->doc->items[id].source=0;
         }
     for(unsigned i=0;i<OBJECTS;i++) if(copy[i]) {
         Object *o=e->doc->items+map[i];
@@ -42,7 +43,7 @@ void edit_objects(Editor *e,int cmd,int arg) {
             item.transform.position=(Vec3){0,.32f,0};
             item.box.color=(Vec3){.17f,.44f,.24f};
         }
-        if(cmd==PASTE_OBJECT) { item=e->clipboard; item.parent=NO_ID; item.transform.position.x+=1; }
+        if(cmd==PASTE_OBJECT) { item=e->clipboard; item.source=0; item.parent=NO_ID; item.transform.position.x+=1; }
         e->doc->items[id]=item;
         select_item(e,id,false);
         e->scroll[TREE]=0;
