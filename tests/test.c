@@ -34,8 +34,10 @@ void test_tasks(Jobs *);
 void test_iocp(void);
 void test_convex(void);
 void test_rigid(Jobs *);
+void test_motion(void);
 int main(void) {
     test_math();
+    test_motion();
     test_convex();
     test_iocp();
     Arena a;
