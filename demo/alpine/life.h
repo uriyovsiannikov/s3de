@@ -33,3 +33,6 @@ typedef struct {
 bool figure_build(World *,Figure *,bool deer);
 void figure_show(World *,Figure *,bool visible);
 void figure_walk(World *,Figure *,float speed,float dt);
+
+bool herd_create(Life *,Arena *,World *);
+void herd_step(Life *,World *,float dt);

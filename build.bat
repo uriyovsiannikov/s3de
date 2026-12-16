@@ -14,7 +14,7 @@ if /i "%~1"=="bench" (
     set "ENGINE=stress"
     set "CFLAGS=%CFLAGS% -DS3_CAPACITY=32768"
 )
-set "ALPINE=demo\alpine\figures.c demo\alpine\valley.c demo\alpine\height.c demo\alpine\forest.c demo\alpine\village.c"
+set "ALPINE=demo\alpine\herd.c demo\alpine\figures.c demo\alpine\valley.c demo\alpine\height.c demo\alpine\forest.c demo\alpine\village.c"
 set "LIBS=out\%ENGINE%.lib -ld3d11 -ldxguid -ld3dcompiler_47 -luser32 -lole32 -lwindowscodecs -luuid -lcrypt32 -ld2d1 -ldwrite -lxinput9_1_0"
 set "MODULES=animation\pack animation\unpack game\states game\timers game\prefab game\levels game\saves game\controls game\module ui\widgets effects\particles game\events"
 set "MODULES=%MODULES% animation\instance animation\track gltf\nodes gltf\clips gltf\skin animation\pose gltf\animated gltf\gltf gltf\access gltf\primitive gltf\buffer gltf\document gltf\json gltf\fields"
