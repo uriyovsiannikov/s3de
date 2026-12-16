@@ -86,3 +86,8 @@ Sample *graph_execute(Renderer *);
 bool ui_draw(Renderer *);
 void ui_release(Renderer *,bool shutdown);
 unsigned stream_mesh(Renderer *,const MeshVertex *,unsigned,const unsigned *,unsigned);
+
+enum { ATLAS_MIPS=7, LAYER_BYTES=(4*TEX_SIZE*TEX_SIZE-1)/3*4 };
+bool texture_replace(Renderer *,unsigned,const uint32_t *);
+unsigned texture_reserve(Renderer *);
+bool generate_layer(Renderer *,unsigned);

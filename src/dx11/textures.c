@@ -3,11 +3,11 @@
 static bool resize_atlas(Renderer *r,unsigned n) {
     ID3D11Texture2D *atlas=NULL;
     ID3D11ShaderResourceView *view=NULL;
-    D3D11_TEXTURE2D_DESC t={.Width=TEX_SIZE,.Height=TEX_SIZE,.MipLevels=1,.ArraySize=n,
-        .Format=DXGI_FORMAT_R8G8B8A8_UNORM,.SampleDesc.Count=1,.BindFlags=D3D11_BIND_SHADER_RESOURCE};
+    D3D11_TEXTURE2D_DESC t={.Width=TEX_SIZE,.Height=TEX_SIZE,.MipLevels=ATLAS_MIPS,.ArraySize=n,
+        .Format=DXGI_FORMAT_R8G8B8A8_UNORM,.SampleDesc.Count=1,.BindFlags=D3D11_BIND_SHADER_RESOURCE|D3D11_BIND_RENDER_TARGET,.MiscFlags=D3D11_RESOURCE_MISC_GENERATE_MIPS};
     CHECK(DEV(CreateTexture2D,&t,NULL,&atlas));
     CHECK(DEV(CreateShaderResourceView,(ID3D11Resource*)atlas,NULL,&view));
-    for(unsigned i=0;i<r->layers;i++)
+    for(unsigned i=0;i<r->layers*ATLAS_MIPS;i++)
         CTX(CopySubresourceRegion,(ID3D11Resource*)atlas,i,0,0,0,(ID3D11Resource*)r->atlas,i,NULL);
     DROP(r->textures); DROP(r->atlas);
     r->atlas=atlas;
@@ -18,18 +18,38 @@ fail:
     DROP(atlas);
     return false;
 }
+bool generate_layer(Renderer *r,unsigned id) {
+    ID3D11ShaderResourceView *view=NULL;
+    D3D11_SHADER_RESOURCE_VIEW_DESC d={.Format=DXGI_FORMAT_R8G8B8A8_UNORM,
+        .ViewDimension=D3D11_SRV_DIMENSION_TEXTURE2DARRAY,.Texture2DArray={0,ATLAS_MIPS,id,1}};
+    CHECK(DEV(CreateShaderResourceView,(ID3D11Resource*)r->atlas,&d,&view));
+    CTX(GenerateMips,view);
+    DROP(view);
+    return true;
+fail:
+    return false;
+}
+bool texture_replace(Renderer *r,unsigned id,const uint32_t *pixels) {
+    CTX(UpdateSubresource,(ID3D11Resource*)r->atlas,id*ATLAS_MIPS,NULL,pixels,TEX_SIZE*4,0);
+    return generate_layer(r,id);
+}
 unsigned texture_upload(Renderer *r,const uint32_t *rgba) {
-    unsigned id=0;
-    while(id<r->layers && r->occupied[id]) id++;
-    if(!rgba || id>=MAX_TEXTURES) return MAX_TEXTURES;
-    if(id==r->allocated_layers && !resize_atlas(r,id?2*id:4)) return MAX_TEXTURES;
-    CTX(UpdateSubresource,(ID3D11Resource*)r->atlas,id,NULL,rgba,TEX_SIZE*4,0);
+    if(!rgba) return MAX_TEXTURES;
+    unsigned id=texture_reserve(r);
+    if(id==MAX_TEXTURES || !texture_replace(r,id,rgba)) return MAX_TEXTURES;
     r->occupied[id]=true;
     if(id==r->layers) r->layers++;
     return id;
 }
+unsigned texture_reserve(Renderer *r) {
+    unsigned id=0;
+    while(id<r->layers && r->occupied[id]) id++;
+    if(id>=MAX_TEXTURES) return MAX_TEXTURES;
+    if(id==r->allocated_layers && !resize_atlas(r,id?2*id:4)) return MAX_TEXTURES;
+    return id;
+}
 bool create_textures(Renderer *r) {
-    D3D11_SAMPLER_DESC s={.Filter=D3D11_FILTER_MIN_MAG_LINEAR_MIP_POINT,
+    D3D11_SAMPLER_DESC s={.Filter=D3D11_FILTER_MIN_MAG_MIP_LINEAR,.MaxLOD=ATLAS_MIPS-1,
         .AddressU=D3D11_TEXTURE_ADDRESS_WRAP,.AddressV=D3D11_TEXTURE_ADDRESS_WRAP,
         .AddressW=D3D11_TEXTURE_ADDRESS_WRAP,.MaxAnisotropy=1,.ComparisonFunc=D3D11_COMPARISON_NEVER};
     CHECK(DEV(CreateSamplerState,&s,&r->wrap));

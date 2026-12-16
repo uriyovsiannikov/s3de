@@ -3,8 +3,7 @@
 static bool publish(Renderer *r,Asset *a,const Decoded *decoded) {
     if(a->type==ASSET_TEXTURE) {
         if(a->slot) {
-            CTX(UpdateSubresource,(ID3D11Resource*)r->atlas,a->slot,NULL,
-                decoded->pixels,TEX_SIZE*4,0);
+            if(!texture_replace(r,a->slot,decoded->pixels)) return false;
         } else {
             unsigned id=texture_upload(r,decoded->pixels);
             if(id==MAX_TEXTURES) return false;

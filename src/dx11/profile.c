@@ -11,7 +11,7 @@ FrameStats renderer_stats(const Renderer *r) {
 }
 
 AssetMemory renderer_memory(const Renderer *r) {
-    AssetMemory s={.atlas_bytes=r->allocated_layers*TEX_SIZE*TEX_SIZE*4};
+    AssetMemory s={.atlas_bytes=r->allocated_layers*LAYER_BYTES};
     for(unsigned i=0;i<r->mesh_count;i++) {
         if(r->meshes[i].vertices) s.meshes++;
         s.mesh_bytes+=r->meshes[i].bytes;
