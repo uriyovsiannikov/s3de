@@ -36,6 +36,14 @@ static Contact witness(Face f,Support *v) {
 }
 bool convex_contact(const Convex *a,const Convex *b,Contact *hit) {
     if(!hit || !convex_valid(a) || !convex_valid(b)) return false;
+    if(a->type==SHAPE_SPHERE && b->type==SHAPE_SPHERE) {
+        Vec3 delta=diff(b->center,a->center);
+        float distance=sqrtf(len2(delta)),depth=a->radius+b->radius-distance;
+        if(depth<=0) return false;
+        Vec3 normal=distance>0?unit3(delta):(Vec3){1,0,0};
+        *hit=(Contact){normal,vadd(a->center,vscale(normal,a->radius-.5f*depth)),depth};
+        return true;
+    }
     Support v[POINTS];
     Vec3 axis;
     if(!gjk(a,b,v,&axis)) return false;
