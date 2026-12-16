@@ -52,11 +52,6 @@ bool draw_view(Editor *e,float dt) {
     }
     move_camera(e,dt);
     if(!e->game) {
-        if(e->layout.grid) for(int i=-12;i<=12;i++) {
-            Vec3 c={.28f,.38f,.46f};
-            debug_line(gpu,(Vec3){i,.29f,-12},(Vec3){i,.29f,12},c);
-            debug_line(gpu,(Vec3){-12,.29f,i},(Vec3){12,.29f,i},c);
-        }
         if(e->colliders || e->bvh) debug_physics(gpu,e->running?e->sim.physics:e->physics,e->colliders,e->bvh);
         if(e->nav) nav_overlay(e);
     }

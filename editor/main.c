@@ -44,7 +44,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
        !arena_init(&e->memory,24*1024*1024) || !open_window(e,app)) return 1;
     Renderer *gpu=renderer_create(&e->memory,e->smoke && !e->window_test?NULL:e->view,e->viewport.w,e->viewport.h);
     int status=1;
-    if(gpu && editor_init(e,gpu) && file_join(e->scene.root,e->exe,L"Workspace")) {
+    if(gpu && editor_init(e,gpu) && pass_init(e) && file_join(e->scene.root,e->exe,L"Workspace")) {
         CreateDirectoryW(e->scene.root,NULL);
         refresh_files(e);
         status=run(e,show);
@@ -52,6 +52,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     if(status && !e->smoke) MessageBoxW(e->window,L"Could not initialize or render the scene.",L"S3DE Editor",MB_ICONERROR);
     sim_end(&e->sim);
     jobs_stop(e->jobs);
+    pass_free(e);
     renderer_destroy(gpu);
     fonts(e,false);
     DestroyWindow(e->window);

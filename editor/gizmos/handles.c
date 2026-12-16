@@ -6,20 +6,6 @@ static float distance_to(Pixel a,Pixel b,float x,float y) {
     float f=fmaxf(0,fminf(1,((x-a.x)*u+(y-a.y)*v)/fmaxf(.001f,u*u+v*v)));
     return hypotf(x-a.x-f*u,y-a.y-f*v);
 }
-static void outline(Editor *e,UI *ui,unsigned i) {
-    Object *o=e->doc->items+i;
-    if(!(o->mask&BOX)) return;
-    Affine a=e->scene.world->global[e->scene.ids[i].id];
-    Pixel p[8]; bool valid[8];
-    Vec3 b=o->terrain?(Vec3){8,.1f,8}:o->box.size;
-    for(int j=0;j<8;j++) {
-        Vec3 local={j&1?b.x:-b.x,j&2?b.y:-b.y,j&4?b.z:-b.z};
-        local=rotate3(axis_angle((Vec3){0,1,0},o->box.yaw),local);
-        valid[j]=project(e,vadd(a.position,affine_vector(a,local)),p+j);
-        for(int k=1;k<=4;k*=2) if((j&k) && valid[j] && valid[j-k])
-            ui_line(ui,p[j].x,p[j].y,p[j-k].x,p[j-k].y,0xffffb647,1.5f);
-    }
-}
 static int geometry(Editor *e,UI *ui,int x,int y) {
     if(!current(e) || e->running || e->game) return -1;
     Pixel p;
@@ -67,6 +53,5 @@ static int geometry(Editor *e,UI *ui,int x,int y) {
 }
 int pick_axis(Editor *e,int x,int y) { return geometry(e,NULL,x,y); }
 void handles(Editor *e,UI *ui) {
-    if(!e->running) for(unsigned i=0;i<OBJECTS;i++) if(e->selected[i]) outline(e,ui,i);
     geometry(e,ui,0,0);
 }
