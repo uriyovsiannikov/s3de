@@ -31,9 +31,13 @@ static bool stream(Harbor *h) {
     GlobalPoint next=regions_origin(h->land);
     if(next.x!=base.x || next.z!=base.z) {
         h->camera.position=regions_local(h->land,global);
-        population_clear(h->gpu,1);
-        population_clear(h->gpu,2);
-        if(!harbor_forest(h) || (!next.x && !next.z && !harbor_banks(h))) return false;
+        if(!harbor_forest(h)) return false;
+        if(fabs(next.x)<=128 && fabs(next.z)<=128) {
+            if(!harbor_banks(h)) return false;
+        } else {
+            population_clear(h->gpu,1);
+            population_clear(h->gpu,2);
+        }
     }
     int levels=geometry_pump(h->stream,h->gpu,0,10);
     if(levels<0) return false;

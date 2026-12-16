@@ -1,9 +1,10 @@
 #pragma once
 #include "s3de.h"
 
-enum { PINE_COUNT=4096, FLOATS=12 };
+enum { PINE_COUNT=36*113, FLOATS=12 };
 typedef struct {
     Arena *arena,streams;
+    size_t probe_mark;
     Renderer *gpu;
     World *world;
     Jobs *jobs;

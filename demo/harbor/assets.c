@@ -28,25 +28,30 @@ static float random01(unsigned *state) {
 bool harbor_forest(Harbor *h) {
     wchar_t path[MAX_PATH];
     if(!harbor_path(path,L"pine.s3geo")) return false;
-    geometry_close(h->stream);
-    h->stream=NULL;
-    h->streams.used=0;
     GlobalPoint base=regions_origin(h->land);
-    unsigned seed=493,n=0;
-    for(int z=-64;z<128;z++) for(int x=-64;x<128;x++) {
-        double a=base.x+x*2+2*random01(&seed),b=base.z+z*2+2*random01(&seed);
-        if(a>14 && a<44 && b>18 && b<60) continue;
-        LandSample s=regions_sample(h->land,a,b);
-        if(s.height<2 || s.road>.08f || random01(&seed)>.145f) continue;
-        float size=.45f+random01(&seed)*.88f,shade=.5f+.65f*random01(&seed);
-        Vec3 pos=regions_local(h->land,(GlobalPoint){a,s.height-.75,b});
-        h->trees[n++]=(Placement){pos,size,vscale((Vec3){.043f,.211f,.141f},shade),6.28f*random01(&seed)};
-        if(n==PINE_COUNT) goto ready;
+    unsigned n=0;
+    // The nine districts contain 36 stable, independently seeded 64 m tiles.
+    for(int z=-2;z<4;z++) for(int x=-2;x<4;x++) {
+        double left=base.x+x*64,top=base.z+z*64;
+        unsigned seed=(unsigned)(int64_t)(left/64)*73856093u ^
+                      (unsigned)(int64_t)(top/64)*19349663u ^ 493u;
+        unsigned end=n+PINE_COUNT/36;
+        for(int attempt=0;n<end && attempt<4096;attempt++) {
+            double a=left+64*random01(&seed),b=top+64*random01(&seed);
+            if(a>14 && a<44 && b>18 && b<60) continue;
+            LandSample s=regions_sample(h->land,a,b);
+            if(s.height<2 || s.road>.08f) continue;
+            float size=.45f+random01(&seed)*.88f,shade=.5f+.65f*random01(&seed);
+            Vec3 pos=regions_local(h->land,(GlobalPoint){a,s.height-.75,b});
+            h->trees[n++]=(Placement){pos,size,vscale((Vec3){.043f,.211f,.141f},shade),6.28f*random01(&seed)};
+        }
+        if(n!=end) return false;
     }
-ready:
-    population_clear(h->gpu,0);
-    h->levels=0;
-    h->stream=geometry_open(&h->streams,path,h->trees,n,10);
+    if(!h->stream) {
+        h->stream=geometry_open(&h->streams,path,h->trees,n,10);
+        h->probe_mark=h->streams.used;
+    } else if(h->levels && !population_place(h->gpu,0,h->trees,n)) return false;
+    h->streams.used=h->probe_mark;
     Vec3 origin=regions_local(h->land,(GlobalPoint){22,1,22});
     h->bounces=5;
     h->grid=probes_create(&h->streams,(ProbeGrid){origin,4,5,4,8});

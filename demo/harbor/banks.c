@@ -17,6 +17,10 @@ bool harbor_banks(Harbor *h) {
         if(m<2400 && s.height>0) grass[m++]=(Placement){{x,s.height-.36f,z},size,
             vscale((Vec3){.27f,.34f,.09f},.4f+.9f*noise(&seed)),noise(&seed)*6.28f};
     }
+    GlobalPoint base=regions_origin(h->land);
+    Vec3 shift={-(float)base.x,0,-(float)base.z};
+    for(unsigned i=0;i<n;i++) stones[i].position=vadd(stones[i].position,shift);
+    for(unsigned i=0;i<m;i++) grass[i].position=vadd(grass[i].position,shift);
     MeshVertex stone[]={{{0,.73f,0},{0,1,0},1,0},{{-1,0,0},{-1,0,0},1,0},
         {{0,0,-.8f},{0,0,-1},1,0},{{1,0,0},{1,0,0},1,0},{{0,0,.8f},{0,0,1},1,0},
         {{0,-.86f,0},{0,-1,0},1,0}};
