@@ -1,11 +1,28 @@
 #include "internal.h"
-#include <stdlib.h>
 #include <string.h>
 
-static int compare_key(const void *a,const void *b) {
-    const Split *x=a,*y=b;
-    if(x->key==y->key) return (int)x->id-(int)y->id;
-    return x->key<y->key?-1:1;
+static bool less(Split a,Split b) {
+    return a.key==b.key?a.id<b.id:a.key<b.key;
+}
+static void median(Split *a,unsigned n) {
+    unsigned lo=0,hi=n,mid=n/2;
+    while(hi-lo>1) {
+        unsigned pivot=lo+(hi-lo)/2;
+        Split value=a[pivot];
+        a[pivot]=a[hi-1];
+        unsigned cut=lo;
+        for(unsigned i=lo;i+1<hi;i++) {
+            if(!less(a[i],value)) continue;
+            Split tmp=a[cut];
+            a[cut++]=a[i];
+            a[i]=tmp;
+        }
+        a[hi-1]=a[cut];
+        a[cut]=value;
+        if(cut==mid) break;
+        if(cut<mid) lo=cut+1;
+        else hi=cut;
+    }
 }
 // Index zero is the null link. The root is always one for nonempty trees.
 static unsigned build(Physics *p,Split *items,unsigned n,unsigned parent) {
@@ -30,7 +47,7 @@ static unsigned build(Physics *p,Split *items,unsigned n,unsigned parent) {
     unsigned axis=span.y>span.x?1:0;
     if(span.z>component(span,axis)) axis=2;
     for(unsigned i=0;i<n;i++) items[i].key=component(w->global[items[i].id].position,axis);
-    qsort(items,n,sizeof(*items),compare_key);
+    median(items,n);
     node->left=build(p,items,n/2,index);
     node->right=build(p,items+n/2,n-n/2,index);
     node->bounds=merge_bounds(p->nodes[node->left].bounds,p->nodes[node->right].bounds);
