@@ -3,6 +3,7 @@
 void test_material(Renderer *,World *,unsigned);
 void test_probes(Renderer *,World *);
 void test_regions(Renderer *,World *);
+void test_lens(Renderer *,World *);
 void test_surface(Renderer *r,World *w) {
     world_reset(w);
     Camera camera={0};
@@ -54,5 +55,6 @@ void test_surface(Renderer *r,World *w) {
     test_material(r,w,map);
     test_probes(r,w);
     test_regions(r,w);
+    test_lens(r,w);
     assert(renderer_settings(r,render_defaults()));
 }
