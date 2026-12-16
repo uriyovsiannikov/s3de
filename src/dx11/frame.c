@@ -4,6 +4,8 @@ bool render(Renderer *r,World *w,Jobs *jobs,Vec3 camera) {
     return render_camera(r,w,jobs,(Camera){.position=camera});
 }
 bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
+    double start=cpu_ms();
+    r->stats=(FrameStats){0};
     r->world=w;
     r->view=view_matrix(camera);
     unsigned n=collect(r,jobs);
@@ -13,6 +15,11 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
         Light l=w->light[i];
         if(l.radius>0) f.lights[f.count++]=(Lamp){transform_point(&r->view,w->position[i]),l.radius,l.color,0};
     }
+    double gathered=cpu_ms();
+    r->stats.gather_ms=gathered-start;
+    r->stats.submitted=n;
+    r->stats.lights=f.count;
+    for(unsigned i=0;i<r->mesh_count;i++) r->stats.visible+=r->visible_end[i]-r->start[i];
     CTX(UpdateSubresource,(ID3D11Resource*)r->frame,0,NULL,&f,0,0);
     D3D11_BOX range={0,0,0,n*sizeof(Instance),1,1};
     if(n) CTX(UpdateSubresource,(ID3D11Resource*)r->instances,0,&range,r->data,0,0);
@@ -51,5 +58,9 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     CTX(PSSetSamplers,0,1,&r->wrap);
     CTX(PSSetShader,r->ps,NULL,0);
     draw_batches(r,false);
-    return !r->swap || SUCCEEDED(IDXGISwapChain_Present(r->swap,1,0));
+    double submitted=cpu_ms();
+    r->stats.submit_ms=submitted-gathered;
+    bool ok=!r->swap || SUCCEEDED(IDXGISwapChain_Present(r->swap,1,0));
+    r->stats.present_ms=cpu_ms()-submitted;
+    return ok;
 }

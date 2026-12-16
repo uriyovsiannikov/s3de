@@ -16,6 +16,7 @@ void jobs_run(Jobs *, Task, void *context, unsigned count);
 void jobs_stop(Jobs *);
 
 #include "s3de/material.h"
+#include "s3de/profile.h"
 
 enum { CAPACITY=4096, MAX_LIGHTS=64, POSITION=1, BOX=2, LIGHT=4 };
 #include "s3de/camera.h"

@@ -53,6 +53,8 @@ void draw_batches(Renderer *r,bool shadows) {
         CTX(UpdateSubresource,(ID3D11Resource*)r->batch,0,NULL,offset,0,0);
         CTX(VSSetShaderResources,3,1,&mesh->vertices);
         CTX(IASetIndexBuffer,mesh->indices,DXGI_FORMAT_R32_UINT,0);
+        r->stats.draws++;
+        r->stats.triangles+=count*(mesh->count/3);
         CTX(DrawIndexedInstanced,mesh->count,count,0,0,0);
     }
 }

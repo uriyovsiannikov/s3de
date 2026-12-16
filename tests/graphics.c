@@ -20,6 +20,9 @@ void test_graphics(Renderer *r,World *w) {
     w->position[1]=(Vec3){1.5f,3,-.75f};
     w->box[1]=(Box){{.24f,.24f,.24f},0,{1,1,1}};
     unsigned shade=sample(r,w,top)&255;
+    FrameStats stats=renderer_stats(r);
+    assert(stats.visible==1 && stats.submitted==2 && stats.draws==3);
+    assert(stats.triangles==48 && stats.present_ms>=0);
     printf("Sun %u, shadow %u\n",lit,shade);
     assert(lit>140 && shade<90 && shade>60);
 

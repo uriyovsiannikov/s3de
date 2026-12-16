@@ -21,6 +21,7 @@ typedef struct {
 
 enum { SHADOW_SIZE=1024 };
 struct Renderer {
+    FrameStats stats;
     ID3D11DepthStencilView *shadow_depth;
     ID3D11ShaderResourceView *shadow_map;
     ID3D11SamplerState *compare;
@@ -67,3 +68,5 @@ void draw_batches(Renderer *,bool shadows);
 bool create_textures(Renderer *);
 bool create_shadow(Renderer *);
 void shadow_pass(Renderer *);
+
+double cpu_ms(void);
