@@ -1,9 +1,9 @@
 #pragma once
 #include "arena.h"
-#include "transform.h"
+#include "body.h"
 #include "material.h"
 
-enum { CAPACITY=4096, MAX_LIGHTS=64, POSITION=1, BOX=2, LIGHT=4 };
+enum { CAPACITY=4096, MAX_LIGHTS=64, POSITION=1, BOX=2, LIGHT=4, COLLIDER=8 };
 typedef struct { Vec3 color; float radius; } Light;
 typedef struct { Vec3 size; float yaw; Vec3 color; } Box;
 typedef struct { unsigned id, generation; } Entity;
@@ -15,6 +15,7 @@ typedef struct {
     Box box[CAPACITY];
     unsigned mesh[CAPACITY];
     Material material[CAPACITY];
+    Body body[CAPACITY];
     Light light[CAPACITY];
 } World;
 void world_reset(World *);

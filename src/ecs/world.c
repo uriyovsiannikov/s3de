@@ -23,6 +23,7 @@ Entity spawn(World *w,Vec3 p) {
     w->local[i]=transform_at(p);
     w->parent[i]=(Entity){CAPACITY,0};
     w->box[i]=(Box){{1,1,1},0,{1,1,1}};
+    w->body[i]=(Body){.half={1,1,1}};
     w->light[i]=(Light){0};
     w->mesh[i]=0;
     w->material[i]=(Material){0,1,0};
