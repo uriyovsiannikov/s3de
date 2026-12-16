@@ -18,9 +18,11 @@ float3 encodeSRGB(float3 c) {
 }
 #include "bloom.hlsli"
 #include "inspect.hlsli"
+#include "lens.hlsli"
 float4 tonePS(Screen s):SV_Target {
     float3 hdr=sourceImage.Load(int3(s.pos.xy,0)).rgb;
     if(debugMode!=0) return float4(inspect(s,hdr),1);
+    if(outdoors && (blurPixels>0 || shutterFraction>0)) hdr=lensColor(s,sourceImage.Load(int3(s.pos.xy,0)));
     if(bloomStrength>0) hdr+=glow.SampleLevel(clampUV,s.uv,0).rgb*bloomStrength;
     if(autoExposure) hdr*=metering.Load(int3(0,0,0));
     return float4(encodeSRGB(filmic(hdr)),1);

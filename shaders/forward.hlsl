@@ -19,6 +19,7 @@ cbuffer Frame : register(b0) {
     row_major float4x4 previousView;
     float4 jitter;
     float contactDistance,scattering,waveHeight,wind;
+    float focus,blurPixels,shutterFraction,moonPhase;
 };
 StructuredBuffer<Instance> objects : register(t0);
 Texture2D<float> depthTex : register(t1);

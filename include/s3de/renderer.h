@@ -39,3 +39,7 @@ typedef struct { float minimum,maximum,target_ms; } ResolutionPolicy;
 // Requires outdoor temporal resolve. Pass NULL for native resolution.
 bool renderer_resolution(Renderer *,const ResolutionPolicy *);
 float renderer_scale(const Renderer *);
+
+typedef struct { float focus,blur_pixels,shutter_fraction,moon_phase; } Lens;
+bool renderer_lens(Renderer *,Lens);
+float photographic_exposure(float f_number,float shutter_seconds,float iso,float compensation_ev);

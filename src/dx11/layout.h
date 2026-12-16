@@ -17,6 +17,7 @@ typedef struct {
     Mat4 previous;
     float jitter[4];
     float contact_distance,scattering,wave_height,wind;
+    Lens lens;
 } Frame;
 typedef struct {
     Affine model;
@@ -26,7 +27,7 @@ typedef struct {
     float reserved;
     Surface surface;
 } Instance;
-_Static_assert(sizeof(Frame)==2704 && sizeof(Instance)==96,"HLSL layout");
+_Static_assert(sizeof(Frame)==2720 && sizeof(Instance)==96,"HLSL layout");
 
 typedef struct {
     ID3D11ShaderResourceView *vertices;

@@ -72,6 +72,7 @@ struct Renderer {
     ID3D11DepthStencilView *z,*read_z;
     ID3D11Texture2D *color,*probe;
     unsigned width,height,output_w,output_h;
+    Lens lens;
     ResolutionPolicy resolution;
     float scale;
     uint64_t scale_frame;

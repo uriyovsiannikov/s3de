@@ -35,6 +35,7 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     f.scattering=e.scattering;
     f.wave_height=e.wave_height;
     f.wind=e.wind;
+    f.lens=r->lens;
     f.options[0]=e.water; f.options[1]=e.taa;
     f.options[2]=e.auto_exposure; f.options[3]=e.reflections;
     for(unsigned k=0;k<w->groups.light_count && f.count<MAX_LIGHTS;k++) {

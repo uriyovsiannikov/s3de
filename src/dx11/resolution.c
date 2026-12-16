@@ -28,3 +28,15 @@ bool resolution_tick(Renderer *r) {
     r->scale=scale;
     return true;
 }
+
+bool renderer_lens(Renderer *r,Lens l) {
+    if(!r || !(l.focus>=0 && l.focus<=100000 && l.blur_pixels>=0 && l.blur_pixels<=32 &&
+        l.shutter_fraction>=0 && l.shutter_fraction<=1 && l.moon_phase>=0 && l.moon_phase<=1)) return false;
+    r->lens=l;
+    return true;
+}
+float photographic_exposure(float aperture,float seconds,float iso,float ev) {
+    if(!(aperture>0 && seconds>0 && iso>0 && fabsf(ev)<=32)) return 0;
+    float gain=exp2f(ev)*seconds*iso/(120*aperture*aperture);
+    return isfinite(gain)?gain:0;
+}
