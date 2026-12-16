@@ -28,6 +28,7 @@ set "MODULES=%MODULES% ui\draw dx11\box dx11\timing dx11\profile dx11\shadow dx1
 set "MODULES=%MODULES% assets\dds"
 set "MODULES=%MODULES% dx11\dds"
 set "MODULES=%MODULES% resources\budget"
+set "MODULES=%MODULES% dx11\population"
 set "OBJECTS="
 set /a INDEX=0
 for %%M in (%MODULES%) do (

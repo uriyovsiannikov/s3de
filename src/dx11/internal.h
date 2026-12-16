@@ -11,6 +11,7 @@
 #include "timing.h"
 #include "lines.h"
 #include "sparks.h"
+#include "population.h"
 
 #include "layout.h"
 enum { SHADOW_SIZE=1024 };
@@ -23,6 +24,7 @@ struct Renderer {
     FrameStats stats;
     Lines lines;
     Sparks sparks;
+    Populations populations;
     unsigned execution[PASS_COUNT];
     Timer timer;
     Post post;

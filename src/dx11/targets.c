@@ -15,6 +15,8 @@ void renderer_destroy(Renderer *r) {
         DROP(r->meshes[i].vertices);
         DROP(r->meshes[i].indices);
     }
+    for(unsigned i=0;i<POPULATIONS;i++) population_clear(r,i);
+    DROP(r->populations.filter); DROP(r->populations.vs); DROP(r->populations.shadow);
     sparks_destroy(&r->sparks);
     lines_destroy(&r->lines);
     timer_destroy(&r->timer);

@@ -18,3 +18,4 @@
 #include "s3de/widgets.h"
 #include "s3de/animation.h"
 #include "s3de/particles.h"
+#include "s3de/population.h"
