@@ -23,7 +23,10 @@ static void gather(void *ctx,unsigned group) {
         r->keys[first+n]=w->mesh[i];
         Material mat=w->material[i];
         if(mat.texture>=r->layers) mat.texture=0;
-        r->scratch[first+n++]=(Instance){model,b.color,0,mat,0};
+        Surface surface=w->surface[i];
+        if(!valid_surface(surface)) surface=default_surface();
+        if(surface.normal_map>=r->layers) surface.normal_map=0;
+        r->scratch[first+n++]=(Instance){model,b.color,0,mat,0,surface};
     }
     r->counts[group]=n;
 }

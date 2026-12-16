@@ -26,6 +26,7 @@ Entity spawn(World *w,Vec3 p) {
     w->body[i]=(Body){.half={1,1,1}};
     w->light[i]=(Light){0};
     w->mesh[i]=0;
+    w->surface[i]=default_surface();
     w->material[i]=(Material){0,1,0};
     w->mask[i]=POSITION;
     return (Entity){i,++w->generation[i]};

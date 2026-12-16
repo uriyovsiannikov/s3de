@@ -5,6 +5,19 @@
 
 enum { TEX_SIZE=64, MAX_TEXTURES=32 };
 typedef struct { unsigned texture; float repeat,emission; } Material;
+typedef struct {
+    float metallic,roughness;
+    unsigned normal_map;
+    float normal_scale;
+} Surface;
+
+static inline Surface default_surface(void) {
+    return (Surface){0,.65f,0,1};
+}
+static inline bool valid_surface(Surface s) {
+    return s.metallic>=0 && s.metallic<=1 && s.roughness>=0 && s.roughness<=1 &&
+           s.normal_map<MAX_TEXTURES && isfinite(s.normal_scale) && s.normal_scale>=0;
+}
 // Row-major RGBA8. Slot 0 is white. Failure returns MAX_TEXTURES.
 unsigned texture_upload(Renderer *,const uint32_t rgba[TEX_SIZE*TEX_SIZE]);
 unsigned texture_load(Renderer *,const wchar_t *path);

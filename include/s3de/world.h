@@ -14,6 +14,7 @@ typedef struct {
     Affine global[CAPACITY];
     Box box[CAPACITY];
     unsigned mesh[CAPACITY];
+    Surface surface[CAPACITY];
     Material material[CAPACITY];
     Body body[CAPACITY];
     Light light[CAPACITY];

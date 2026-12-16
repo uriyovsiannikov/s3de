@@ -1,5 +1,7 @@
 struct Lamp { float4 posRadius; float4 rgb; };
-struct Instance { float3 x,y,z,origin; float4 rgb; uint layer; float repeatUV,emission,pad; };
+struct Instance { float3 x,y,z,origin; float4 rgb; uint layer; float repeatUV,emission,pad;
+    float metallic,roughness; uint normalMap; float normalScale;
+};
 cbuffer Frame : register(b0) {
     float2 resolution;
     float aspect;
@@ -18,6 +20,7 @@ struct Vertex {
     float3 normal : NORMAL;
     float3 color : COLOR;
     float4 material : TEXCOORD0;
+    nointerpolation float4 surface : TEXCOORD3;
     float3 shadow : TEXCOORD1;
     float3 worldNormal : TEXCOORD2;
 };

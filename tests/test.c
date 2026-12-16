@@ -14,7 +14,7 @@ void test_math(void);
 int main(void) {
     test_math();
     Arena a;
-    assert(arena_init(&a,2*1024*1024));
+    assert(arena_init(&a,3*1024*1024));
     assert(arena_take(&a,3,1));
     assert((uintptr_t)arena_take(&a,8,64)%64==0);
     assert(!arena_take(&a,SIZE_MAX,8));
