@@ -4,6 +4,7 @@
 #include "input.h"
 #include "scene.h"
 #include "stats.h"
+#include "snapshot.h"
 
 static LRESULT CALLBACK window_proc(HWND window,UINT msg,WPARAM key,LPARAM param) {
     input_event(window,msg,param);
@@ -55,7 +56,18 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
         MSG m;
         while(PeekMessageW(&m,NULL,0,0,PM_REMOVE)) {
             if(m.message==WM_QUIT) { status=0; goto end; }
-            if(m.message==WM_KEYDOWN && m.wParam==VK_SPACE && !(m.lParam&(1L<<30))) paused=!paused;
+            if(m.message==WM_KEYDOWN && !(m.lParam&(1L<<30))) {
+                if(m.wParam==VK_SPACE) paused=!paused;
+                if(m.wParam==VK_F5 || m.wParam==VK_F9) {
+                    bool save=m.wParam==VK_F5;
+                    if(!snapshot(w,&cam,save)) {
+                        MessageBoxW(win,L"Cannot save or load quick.s3scene",L"S3DE",MB_ICONWARNING);
+                    } else if(!save) {
+                        paused=true;
+                        t=w->box[ids[0]].yaw/.7f;
+                    }
+                }
+            }
             TranslateMessage(&m);
             DispatchMessageW(&m);
         }
@@ -71,8 +83,10 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
         float dt=fminf(.05f,(float)elapsed);
         last=now;
         if(GetForegroundWindow()==win) fly(&cam,dt);
-        if(!paused) t+=dt;
-        animate(w,ids,t);
+        if(!paused) {
+            t+=dt;
+            animate(w,ids,t);
+        }
         if(!render_camera(r,w,jobs,cam)) goto end;
         update_title(win,renderer_stats(r),elapsed);
     }
