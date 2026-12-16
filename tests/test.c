@@ -31,8 +31,10 @@ void test_ui(Renderer *,World *);
 void test_game(World *);
 void test_growth(Renderer *,Jobs *);
 void test_tasks(Jobs *);
+void test_iocp(void);
 int main(void) {
     test_math();
+    test_iocp();
     Arena a;
     assert(arena_init(&a,3*1024*1024));
     assert(arena_take(&a,3,1));
