@@ -18,11 +18,14 @@ void ui_overlay(Renderer *r,Overlay fn,void *context,unsigned dpi) {
 void ui_release(Renderer *r,bool shutdown) {
     UI *u=r->ui;
     if(!u) return;
-    DROP(u->brush);
-    DROP(u->target);
+    if(u->brush) IUnknown_Release((IUnknown*)u->brush);
+    if(u->target) IUnknown_Release((IUnknown*)u->target);
+    u->brush=NULL;
+    u->target=NULL;
     if(!shutdown) return;
     DROP(u->fonts[0]); DROP(u->fonts[1]);
-    DROP(u->write); DROP(u->factory);
+    DROP(u->write);
+    if(u->factory) IUnknown_Release((IUnknown*)u->factory);
     HeapFree(GetProcessHeap(),0,u);
     r->ui=NULL;
 }
