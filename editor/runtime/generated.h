@@ -7,7 +7,7 @@
 #include "../../demo/player.h"
 
 typedef struct Generated {
-    unsigned kind,first;
+    unsigned kind,first,end;
     Arena arena;
     World *base;
     Camera camera;

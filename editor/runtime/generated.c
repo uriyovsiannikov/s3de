@@ -55,12 +55,20 @@ bool generate(Stage *s,unsigned kind) {
         g->camera=g->harbor.camera;
         g->first=g->harbor.first_authored;
     }
+    if(ok && kind==HARBOR) {
+        g->end=w->head;
+        while(ok && regions_busy(g->harbor.land)) {
+            Sleep(1);
+            ok=regions_tick(g->harbor.land,r,w,(GlobalPoint){30,4,23});
+        }
+    }
     if(kind==MERIDIAN) {
         ok=scene(r,w,g->lamps);
         g->camera=(Camera){{0,2.25f,-4},0,.11f};
     }
     for(unsigned i=1;i<MAX_MESHES;i++) g->meshes[i]&=r->meshes[i].vertices!=NULL;
     for(unsigned i=1;i<MAX_TEXTURES;i++) g->textures[i]&=r->occupied[i];
+    if(!g->end) g->end=w->head;
     g->base=world_create_limit(&g->arena,w->limit);
     if(ok && g->base && world_copy(g->base,w)) return true;
     generated_close(s);

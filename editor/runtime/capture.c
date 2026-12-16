@@ -11,7 +11,7 @@ bool generated_capture(Stage *s,unsigned kind,Document *d) {
     d->camera=g->camera;
     d->sun=(Vec3){.5f,.8f,-.2f};
     unsigned n=0;
-    for(unsigned i=g->first;i<w->capacity;i++) if(w->mask[i]) {
+    for(unsigned i=g->first;i<g->end && i<w->capacity;i++) if(w->mask[i]) {
         if(i>=OBJECTS) return false;
         Object *o=d->items+i;
         *o=object_default(L"Object",w->local[i].position);
@@ -49,7 +49,7 @@ bool generated_reset(Stage *s,const Document *d) {
     World *w=s->world;
     if(g->valley.terrain) terrain_clear(g->valley.terrain,s->gpu,w);
     if(!world_copy(w,g->base)) return false;
-    for(unsigned i=g->first;i<w->capacity;i++) if(w->mask[i]) {
+    for(unsigned i=g->first;i<g->end && i<w->capacity;i++) if(w->mask[i]) {
         w->mask[i]=POSITION;
         w->parent[i]=ENTITY_NONE;
     }

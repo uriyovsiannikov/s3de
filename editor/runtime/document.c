@@ -51,7 +51,7 @@ bool stage_apply(Stage *s,const Document *d) {
         Entity e;
         if(o->source && s->generated) {
             unsigned k=o->source-1;
-            if(k>=OBJECTS || k<s->generated->first || k>=w->capacity || !w->mask[k] || used[k]) return false;
+            if(k>=OBJECTS || k<s->generated->first || k>=s->generated->end || k>=w->capacity || !w->mask[k] || used[k]) return false;
             used[k]=true;
             e=(Entity){k,w->generation[k]};
         } else e=spawn(w,o->transform.position);
