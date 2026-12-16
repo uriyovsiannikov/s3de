@@ -1,5 +1,7 @@
 #include "internal.h"
 
+#include "s3de/frustum.h"
+
 enum { CHUNK=CAPACITY/16 };
 static void gather(void *ctx,unsigned group) {
     Renderer *r=ctx;
@@ -8,6 +10,10 @@ static void gather(void *ctx,unsigned group) {
     for(unsigned i=first;i<first+CHUNK;i++) {
         if(!(w->mask[i]&BOX) || w->mesh[i]>=r->mesh_count) continue;
         Box b=w->box[i];
+        Vec3 center=transform_point(&r->view,w->position[i]);
+        float scale=fmaxf(b.size.x,fmaxf(b.size.y,b.size.z));
+        float radius=scale*r->meshes[w->mesh[i]].radius;
+        r->visible[first+n]=in_frustum(center,radius,(float)r->width/r->height);
         r->keys[first+n]=w->mesh[i];
         r->scratch[first+n++]=(Instance){w->position[i],b.yaw,b.size,0,b.color,0};
     }
@@ -19,22 +25,26 @@ unsigned collect(Renderer *r,Jobs *jobs) {
     unsigned totals[MAX_MESHES]={0},n=0;
     for(unsigned g=0;g<16;g++)
         for(unsigned j=0;j<r->counts[g];j++) totals[r->keys[g*CHUNK+j]]++;
+    unsigned tail[MAX_MESHES];
     for(unsigned m=0;m<r->mesh_count;m++) {
-        r->start[m]=r->end[m]=n;
+        r->start[m]=r->visible_end[m]=n;
         n+=totals[m];
+        tail[m]=r->end[m]=n;
     }
     for(unsigned g=0;g<16;g++) {
         for(unsigned j=0;j<r->counts[g];j++) {
             unsigned i=g*CHUNK+j;
-            r->data[r->end[r->keys[i]]++]=r->scratch[i];
+            unsigned m=r->keys[i];
+            unsigned slot=r->visible[i]?r->visible_end[m]++:--tail[m];
+            r->data[slot]=r->scratch[i];
         }
     }
     return n;
 }
-void draw_batches(Renderer *r) {
+void draw_batches(Renderer *r,bool shadows) {
     CTX(VSSetConstantBuffers,1,1,&r->batch);
     for(unsigned i=0;i<r->mesh_count;i++) {
-        unsigned count=r->end[i]-r->start[i];
+        unsigned count=(shadows?r->end[i]:r->visible_end[i])-r->start[i];
         if(!count) continue;
         Mesh *mesh=&r->meshes[i];
         unsigned offset[4]={r->start[i]};

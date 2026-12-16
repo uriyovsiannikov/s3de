@@ -26,7 +26,7 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     CTX(OMSetDepthStencilState,NULL,0);
     CTX(OMSetRenderTargets,0,NULL,r->z);
     CTX(ClearDepthStencilView,r->z,D3D11_CLEAR_DEPTH,1,0);
-    draw_batches(r);
+    draw_batches(r,false);
     CTX(OMSetRenderTargets,0,NULL,NULL);
 
     ID3D11ShaderResourceView *none=NULL;
@@ -47,6 +47,6 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     CTX(PSSetConstantBuffers,0,1,&r->frame);
     CTX(PSSetShaderResources,2,1,&r->mask);
     CTX(PSSetShader,r->ps,NULL,0);
-    draw_batches(r);
+    draw_batches(r,false);
     return !r->swap || SUCCEEDED(IDXGISwapChain_Present(r->swap,1,0));
 }

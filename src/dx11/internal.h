@@ -41,7 +41,8 @@ struct Renderer {
     Instance data[CAPACITY],scratch[CAPACITY];
     unsigned keys[CAPACITY],start[MAX_MESHES],end[MAX_MESHES];
     ID3D11Buffer *batch;
-    unsigned counts[16];
+    unsigned counts[16],visible_end[MAX_MESHES];
+    bool visible[CAPACITY];
 };
 #define DROP(x) do { if(x) { (x)->lpVtbl->Release(x); (x)=NULL; } } while(0)
 #define CHECK(expr) do { HRESULT hr_=(expr); if(FAILED(hr_)) { \
@@ -53,4 +54,4 @@ struct Renderer {
 bool shaders(Renderer *r);
 bool create_box(Renderer *r);
 unsigned collect(Renderer *,Jobs *);
-void draw_batches(Renderer *);
+void draw_batches(Renderer *,bool shadows);
