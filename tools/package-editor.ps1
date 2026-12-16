@@ -11,6 +11,12 @@ Copy-Item -Path 'out\S3DE Editor.exe','out\Player.exe','out\*.hlsl*','out\*.s3c'
 foreach ($file in 'lantern.obj','moth.gltf','paving.bmp','beacon.s3s') {
     Copy-Item -LiteralPath "assets\$file" -Destination "$base\Workspace"
 }
+New-Item -ItemType Directory -Path "$base\assets" | Out-Null
+foreach ($file in 'demo.s3pak','pine.s3geo','beacon.s3s') {
+    Copy-Item -LiteralPath "out\assets\$file" -Destination "$base\assets"
+}
+$sample = Start-Process -FilePath "$base\S3DE Editor.exe" -ArgumentList '--samples' -WindowStyle Hidden -Wait -PassThru
+if ($sample.ExitCode -ne 0) { throw 'Failed to generate example maps' }
 if ((Get-Item "$base\S3DE Editor.exe").Length -gt 5MB) { throw 'Editor exceeds 5 MiB' }
 [IO.Compression.ZipFile]::CreateFromDirectory($base,"$base.zip")
 [IO.Compression.ZipFile]::ExtractToDirectory("$base.zip",$check)
@@ -24,4 +30,11 @@ Invoke-EditorCheck "$check\S3DE Editor.exe" '--window-test'
 $game = Get-ChildItem -Path "$check\EditorTest-*\Builds\Game-*\Game.exe" -File
 if (@($game).Count -ne 1) { throw 'Expected one exported game' }
 Invoke-EditorCheck $game.FullName '--smoke'
+Invoke-EditorCheck "$check\S3DE Editor.exe" '--maps-test'
+$levels = Get-ChildItem -Path "$check\MapTest-*\Builds\Game-*\Game.exe" -File
+if (@($levels).Count -ne 1) { throw 'Expected a single six-scene build' }
+Invoke-EditorCheck $levels.FullName '--smoke'
+foreach ($i in 1..6) {
+    Invoke-EditorCheck $levels.FullName "--smoke --scene=$i"
+}
 Get-Item "$base.zip" | Format-List FullName,Length
