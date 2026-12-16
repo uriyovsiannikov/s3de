@@ -19,7 +19,11 @@ void test_nature(Renderer *r,World *w) {
     assert(r->post.mist.width==65 && r->post.mist.height==50);
     e.scattering=1;
     unsigned lit=pixel(r,w,e,c);
-    assert((lit&255)>(dim&255)+15);
+    w->box[id].size=(Vec3){.5f,.5f,1};
+    unsigned clear=pixel(r,w,e,c);
+    printf("Mist ambient / shadow / sun: %u %u %u\n",dim&255,lit&255,clear&255);
+    fflush(stdout);
+    assert((clear&255)>(dim&255)+15 && (clear&255)>(lit&255)+10);
     e.sun=(Vec3){0,-1,0};
     unsigned dark=pixel(r,w,e,c);
     unsigned lamp=spawn(w,(Vec3){0,0,5}).id;
