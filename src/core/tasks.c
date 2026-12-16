@@ -29,7 +29,7 @@ TaskGraph *tasks_create(Arena *a,unsigned nodes,unsigned edges) {
 unsigned tasks_add(TaskGraph *g,Task task,void *ctx,unsigned index) {
     if(!g || !task || g->count==g->capacity) return UINT32_MAX;
     g->validated=false;
-    g->nodes[g->count]=(Node){task,ctx,index,UINT32_MAX};
+    g->nodes[g->count]=(Node){task,ctx,index,UINT32_MAX,0,0};
     return g->count++;
 }
 bool tasks_after(TaskGraph *g,unsigned node,unsigned input) {
