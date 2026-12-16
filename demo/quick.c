@@ -1,29 +1,5 @@
 #include "s3de/document.h"
-#include <wchar.h>
 
-// Runtime IDs are stable for the authored Meridian controller and animation tracks.
-static bool capture(World *w,Camera camera,Document *d) {
-    d->camera=camera;
-    d->sun=(Vec3){.5f,.8f,-.2f};
-    d->generator=MERIDIAN;
-    for(unsigned i=0;i<w->capacity;i++) if(w->mask[i]) {
-        if(i>=OBJECTS) return false;
-        Object *o=d->items+i;
-        *o=object_default(L"Entity",w->local[i].position);
-        swprintf(o->name,40,L"Entity %u",i);
-        o->mask=w->mask[i];
-        o->parent=w->parent[i].id==UINT32_MAX?NO_ID:w->parent[i].id;
-        o->source=i+1;
-        o->transform=w->local[i];
-        o->box=w->box[i];
-        o->light=w->light[i];
-        o->material=w->material[i];
-        o->surface=w->surface[i];
-        o->material.texture=o->surface.normal_map=0;
-        o->body=w->body[i];
-    }
-    return document_valid(d);
-}
 static bool apply(World *w,Camera *camera,const Document *d,Arena *a) {
     if(d->generator!=MERIDIAN) return false;
     World *next=world_create_limit(a,w->limit);
@@ -55,7 +31,7 @@ bool meridian_snapshot(const wchar_t *path,World *w,Camera *camera,bool save) {
     Arena a;
     if(!arena_init(&a,sizeof(Document)+sizeof(World)+64)) return false;
     Document *d=TAKE(&a,Document,1);
-    bool ok=save?(capture(w,*camera,d) && stage_write(path,d)):
+    bool ok=save?(document_capture(d,w,*camera,MERIDIAN,0,w->capacity) && stage_write(path,d)):
         (stage_read(path,d) && apply(w,camera,d,&a));
     arena_free(&a);
     return ok;

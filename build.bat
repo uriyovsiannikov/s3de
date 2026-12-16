@@ -39,7 +39,7 @@ set "MODULES=%MODULES% physics\overlay physics\bounds physics\bvh physics\raycas
 set "MODULES=%MODULES% physics\character physics\support physics\gjk physics\epa physics\sweep_convex physics\mass"
 set "MODULES=%MODULES% physics\fracture physics\vehicle physics\soft physics\manifold physics\contact physics\joint physics\pairs physics\rigid_move physics\rigid_step physics\ragdoll"
 set "MODULES=%MODULES% resources\pump resources\refs resources\decode resources\worker resources\budget resources\pressure"
-set "MODULES=%MODULES% script\compiler script\vm script\reload scene\probes scene\document scene\legacy scene\paths scene\project scene\files scene\save scene\load"
+set "MODULES=%MODULES% script\compiler script\vm script\reload scene\probes scene\document scene\capture scene\legacy scene\paths scene\project scene\files scene\save scene\load"
 set "MODULES=%MODULES% terrain\regions terrain\district terrain\land terrain\grid terrain\stream terrain\async"
 set "MODULES=%MODULES% ui\widgets ui\draw"
 set "OBJECTS="
@@ -129,13 +129,13 @@ exit /b %errorlevel%
 
 :studio
 set "CFLAGS=%CFLAGS% -DUNICODE -D_UNICODE"
-set "SHARED=demo\quick.c %HARBOR% %ALPINE% demo\scene.c demo\hall.c demo\assets.c demo\surfaces.c demo\flight.c editor\runtime\controllers.c editor\runtime\capture.c editor\runtime\generated.c editor\runtime\document.c editor\runtime\bind.c editor\runtime\terrain.c editor\runtime\play.c"
+set "SHARED=%HARBOR% %ALPINE% demo\scene.c demo\hall.c demo\assets.c demo\surfaces.c demo\flight.c editor\runtime\controllers.c editor\runtime\capture.c editor\runtime\generated.c editor\runtime\document.c editor\runtime\bind.c editor\runtime\terrain.c editor\runtime\play.c"
 "%ZIG%" cc %CFLAGS% %SHARED% editor\runtime\player.c %LIBS% -s -Wl,--subsystem,windows -o out\Player.exe || exit /b 1
 if /i "%~1"=="player" exit /b 0
 if not exist out\Workspace mkdir out\Workspace
 for %%F in (lantern.obj paving.bmp beacon.s3s moth.gltf) do if not exist out\Workspace\%%F copy /y assets\%%F out\Workspace\ >nul
 copy /y editor\viewport\*.fx out\ >nul || exit /b 1
-set "STUDIO=editor\main.c"
+set "STUDIO=editor\main.c demo\quick.c"
 for %%D in (core ui panels viewport gizmos assets commands project icons tools tests) do (
     for %%F in (editor\%%D\*.c) do call set "STUDIO=%%STUDIO%% %%F"
 )

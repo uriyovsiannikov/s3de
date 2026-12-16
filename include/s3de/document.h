@@ -26,6 +26,7 @@ typedef struct {
     Object items[OBJECTS];
 } Document;
 Object object_default(const wchar_t *,Vec3);
+bool document_capture(Document *,const World *,Camera,unsigned kind,unsigned first,unsigned end);
 bool document_valid(const Document *);
 bool stage_read(const wchar_t *,Document *);
 bool stage_write(const wchar_t *,const Document *);
