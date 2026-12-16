@@ -2,6 +2,7 @@
 #include "s3de.h"
 
 enum { OBJECTS=512, NO_ID=OBJECTS, STEPS=12, TILE_SIDE=17 };
+enum { CUSTOM, ALPINE, HARBOR, MERIDIAN };
 typedef struct {
     unsigned mask,parent;
     wchar_t name[40],model[80],texture[80],script[80];
@@ -13,13 +14,15 @@ typedef struct {
     Body body;
     Light light;
     unsigned terrain;
+    wchar_t prefab[80];
+    unsigned source;
 } Object;
 typedef struct {
     Camera camera;
     Vec3 sun;
     float heights[TILE_SIDE*TILE_SIDE];
+    unsigned generator;
     Object items[OBJECTS];
-    wchar_t prefab[OBJECTS][80];
 } Document;
 typedef struct {
     World *world;

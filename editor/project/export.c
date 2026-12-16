@@ -33,7 +33,7 @@ bool export_game(Editor *e,wchar_t *dir) {
     if(!arena_init(&scratch,sizeof(Document))) return false;
     Document *baked=TAKE(&scratch,Document,1);
     *baked=*e->doc;
-    memset(baked->prefab,0,sizeof(baked->prefab));
+    for(unsigned i=0;i<OBJECTS;i++) *baked->items[i].prefab=0;
     bool ok=stage_write(target,baked);
     arena_free(&scratch);
     return ok;

@@ -21,7 +21,7 @@ static void rows(Editor *e,Area a,unsigned parent,int depth,int *line) {
                     hit(e,(Area){x-8,y,17,25},FOLD_ROW,i);
                 }
                 int glyph=o->terrain?LAND_ICON:o->mask&LIGHT?BULB:o->mask&BOX?CUBE:FOLDER_ICON;
-                icon(e,glyph,x+19,y+13,*e->doc->prefab[i]?0x68dcd8:glyph==BULB?AMBER:glyph==FOLDER_ICON?ACCENT:DIM);
+                icon(e,glyph,x+19,y+13,*e->doc->items[i].prefab?0x68dcd8:glyph==BULB?AMBER:glyph==FOLDER_ICON?ACCENT:DIM);
                 text_at(e,x+34,y,a.x+a.w-x-44,o->name,e->selected[i]?0xc9e6ff:TEXT);
             }
         }

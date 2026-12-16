@@ -30,7 +30,8 @@ void home(Editor *e,int cmd,int value) {
         Arena a;
         if(!arena_init(&a,sizeof(Document))) return;
         Document *d=TAKE(&a,Document,1);
-        *d=(Document){.camera={{0,3,-7},0,-.25f},.sun={.5f,.8f,-.2f}};
+        d->camera=(Camera){{0,3,-7},0,-.25f};
+        d->sun=(Vec3){.5f,.8f,-.2f};
         d->items[0]=object_default(L"Cube",(Vec3){0,1,0});
         bool ok=stage_write(file,d);
         arena_free(&a);
