@@ -7,8 +7,11 @@ static void gather(void *ctx,unsigned group) {
     Renderer *r=ctx;
     World *w=r->world;
     unsigned first=group*CHUNK,n=0;
-    for(unsigned i=first;i<first+CHUNK;i++) {
-        if(!(w->mask[i]&BOX) || w->mesh[i]>=r->mesh_count || !r->meshes[w->mesh[i]].vertices) continue;
+    unsigned begin=group*w->groups.render_count/16;
+    unsigned end=(group+1)*w->groups.render_count/16;
+    for(unsigned row=begin;row<end;row++) {
+        unsigned i=w->groups.render_ids[row];
+        if( w->mesh[i]>=r->mesh_count || !r->meshes[w->mesh[i]].vertices) continue;
         Box b=w->box[i];
         Transform shape=transform_at((Vec3){0});
         shape.rotation=axis_angle((Vec3){0,1,0},b.yaw);

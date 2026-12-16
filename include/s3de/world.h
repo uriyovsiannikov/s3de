@@ -11,7 +11,16 @@ enum { CAPACITY=S3_CAPACITY, MAX_LIGHTS=64, POSITION=1, BOX=2, LIGHT=4, COLLIDER
 typedef struct { Vec3 color; float radius; } Light;
 typedef struct { Vec3 size; float yaw; Vec3 color; } Box;
 typedef struct { unsigned id, generation; } Entity;
+enum { ARCHETYPES=16 };
 typedef struct {
+    unsigned signatures[CAPACITY],entities[CAPACITY];
+    unsigned begin[ARCHETYPES+1];
+    unsigned render_ids[CAPACITY],render_count;
+    unsigned light_ids[CAPACITY],light_count;
+} Archetypes;
+typedef struct { const unsigned *ids; unsigned count; } EntityRange;
+typedef struct {
+    Archetypes groups;
     unsigned next[CAPACITY], generation[CAPACITY], mask[CAPACITY], head;
     Transform local[CAPACITY];
     Entity parent[CAPACITY];
@@ -32,3 +41,6 @@ void despawn(World *, Entity);
 #define ENTITY_NONE ((Entity){CAPACITY,0})
 bool set_parent(World *,Entity child,Entity parent);
 bool update_transforms(World *);
+
+bool world_sync(World *);
+EntityRange archetype(const World *,unsigned exact_mask);

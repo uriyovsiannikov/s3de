@@ -12,11 +12,13 @@ bool set_parent(World *w,Entity child,Entity parent) {
 }
 
 bool update_transforms(World *w) {
+    if(!world_sync(w)) return false;
     enum { UNSEEN, VISITING, DONE };
     unsigned char state[CAPACITY]={0};
     unsigned path[CAPACITY];
-    for(unsigned i=0;i<CAPACITY;i++) {
-        if(!w->mask[i] || state[i]==DONE) continue;
+    for(unsigned row=0;row<w->groups.begin[ARCHETYPES];row++) {
+        unsigned i=w->groups.entities[row];
+        if(state[i]==DONE) continue;
         unsigned node=i,depth=0;
         while(state[node]!=DONE) {
             if(state[node]==VISITING) return false;

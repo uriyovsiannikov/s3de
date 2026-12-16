@@ -11,8 +11,8 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     r->view=view_matrix(camera);
     unsigned n=collect(r,jobs);
     Frame f={.mode={r->mode,r->cull.enabled},.settings=r->settings,.view=r->view,.width=r->width,.height=r->height,.aspect=(float)r->width/r->height};
-    for(unsigned i=0;i<CAPACITY && f.count<MAX_LIGHTS;i++) {
-        if(!(w->mask[i]&LIGHT)) continue;
+    for(unsigned k=0;k<w->groups.light_count && f.count<MAX_LIGHTS;k++) {
+        unsigned i=w->groups.light_ids[k];
         Light l=w->light[i];
         if(l.radius>0) f.lights[f.count++]=(Lamp){transform_point(&r->view,w->global[i].position),l.radius,l.color,0};
     }
