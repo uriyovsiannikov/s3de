@@ -75,7 +75,7 @@ set "TESTS=%TESTS% demo\console.c demo\input.c tests\ui.c tests\game.c tests\tes
 set "TESTS=%TESTS% tests\character.c tests\ai.c tests\audio.c tests\motion.c tests\pairs.c tests\rigid.c tests\convex.c"
 set "TESTS=%TESTS% tests\iocp.c tests\tasks.c tests\growth.c tests\scene.c tests\hierarchy.c tests\math.c"
 set "TESTS=%TESTS% tests\graphics.c tests\limits.c tests\debug.c tests\culling.c tests\gltf.c tests\reload.c"
-set "TESTS=%TESTS% tests\catalog.c tests\resources.c tests\hdr.c tests\probes.c tests\material.c tests\surface.c tests\assets.c tests\binary.c"
+set "TESTS=%TESTS% tests\catalog.c tests\resources.c tests\hdr.c tests\regions.c tests\probes.c tests\material.c tests\surface.c tests\assets.c tests\binary.c"
 "%ZIG%" cc %CFLAGS% %TESTS% %LIBS% -o out\test.exe || exit /b 1
 out\test.exe
 exit /b %errorlevel%
