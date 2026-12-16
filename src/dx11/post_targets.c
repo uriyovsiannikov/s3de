@@ -23,7 +23,10 @@ fail:
     return false;
 }
 bool post_resize(Renderer *r,unsigned w,unsigned h) {
-    return image_create(r,&r->post.hdr,w,h,DXGI_FORMAT_R16G16B16A16_FLOAT);
+    DXGI_FORMAT hdr=DXGI_FORMAT_R16G16B16A16_FLOAT;
+    return image_create(r,&r->post.hdr,w,h,hdr) &&
+           image_create(r,&r->post.glow,(w+3)/4,(h+3)/4,hdr) &&
+           image_create(r,&r->post.scratch,(w+3)/4,(h+3)/4,hdr);
 }
 static void release_image(Image *image) {
     DROP(image->srv);
@@ -31,8 +34,11 @@ static void release_image(Image *image) {
 }
 void post_release_views(Post *p) {
     release_image(&p->hdr);
+    release_image(&p->glow);
+    release_image(&p->scratch);
 }
 void post_destroy(Post *p) {
+    DROP(p->bright); DROP(p->blur_x); DROP(p->blur_y);
     DROP(p->tone);
     DROP(p->fullscreen);
     DROP(p->clamp);

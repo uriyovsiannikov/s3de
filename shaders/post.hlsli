@@ -15,7 +15,9 @@ float3 filmic(float3 linearRGB) {
 float3 encodeSRGB(float3 c) {
     return lerp(12.92*c,1.055*pow(c,1.0/2.4)-.055,step(.0031308,c));
 }
+#include "bloom.hlsli"
 float4 tonePS(Screen s):SV_Target {
     float3 hdr=sourceImage.Load(int3(s.pos.xy,0)).rgb;
+    if(bloomStrength>0) hdr+=glow.SampleLevel(clampUV,s.uv,0).rgb*bloomStrength;
     return float4(encodeSRGB(filmic(hdr)),1);
 }

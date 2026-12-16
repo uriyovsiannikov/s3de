@@ -6,7 +6,8 @@ typedef struct {
 } Image;
 
 typedef struct {
-    Image hdr;
+    Image hdr,glow,scratch;
+    ID3D11PixelShader *bright,*blur_x,*blur_y;
     ID3D11SamplerState *clamp;
     ID3D11VertexShader *fullscreen;
     ID3D11PixelShader *tone;

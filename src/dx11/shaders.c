@@ -40,6 +40,9 @@ bool shaders(Renderer *r) {
         {"psMain",.ps=&r->ps},
         {"shadowMain",.vs=&r->shadow_vs},
         {"fullVS",.vs=&r->post.fullscreen},
+        {"brightPS",.ps=&r->post.bright},
+        {"blurX",.ps=&r->post.blur_x},
+        {"blurY",.ps=&r->post.blur_y},
         {"tonePS",.ps=&r->post.tone},
     };
     for(unsigned i=0;i<sizeof(programs)/sizeof(*programs);i++)

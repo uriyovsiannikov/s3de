@@ -19,5 +19,14 @@ static void fullscreen(Renderer *r,ID3D11PixelShader *shader,ID3D11RenderTargetV
 }
 void post_finish(Renderer *r) {
     Post *p=&r->post;
+    if(r->settings.bloom>0) {
+        unsigned w=(r->width+3)/4,h=(r->height+3)/4;
+        fullscreen(r,p->bright,p->glow.rt,p->hdr.srv,w,h);
+        fullscreen(r,p->blur_x,p->scratch.rt,p->glow.srv,w,h);
+        fullscreen(r,p->blur_y,p->glow.rt,p->scratch.srv,w,h);
+        CTX(PSSetShaderResources,7,1,&p->glow.srv);
+    }
     fullscreen(r,p->tone,r->target,p->hdr.srv,r->width,r->height);
+    ID3D11ShaderResourceView *none=NULL;
+    CTX(PSSetShaderResources,7,1,&none);
 }
