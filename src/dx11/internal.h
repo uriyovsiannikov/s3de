@@ -14,6 +14,10 @@
 #include "layout.h"
 enum { SHADOW_SIZE=1024 };
 struct Renderer {
+    UI *ui;
+    Overlay overlay;
+    void *ui_context;
+    unsigned dpi;
     unsigned shader_hash,mode;
     FrameStats stats;
     Lines lines;
@@ -77,3 +81,5 @@ double cpu_ms(void);
 void release_slot(Renderer *,bool mesh,unsigned slot);
 bool graph_compile(Renderer *);
 Sample *graph_execute(Renderer *);
+bool ui_draw(Renderer *);
+void ui_release(Renderer *,bool shutdown);

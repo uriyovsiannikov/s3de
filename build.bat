@@ -13,7 +13,7 @@ if /i "%~1"=="bench" (
     set "ENGINE=stress"
     set "CFLAGS=%CFLAGS% -DS3_CAPACITY=32768"
 )
-set "LIBS=out\%ENGINE%.lib -ld3d11 -ldxguid -ld3dcompiler_47 -luser32 -lole32 -lwindowscodecs -luuid -lcrypt32 -lxinput9_1_0"
+set "LIBS=out\%ENGINE%.lib -ld3d11 -ldxguid -ld3dcompiler_47 -luser32 -lole32 -lwindowscodecs -luuid -lcrypt32 -ld2d1 -ldwrite -lxinput9_1_0"
 set "MODULES=game\states game\timers game\prefab game\levels game\saves game\controls game\module game\events"
 set "MODULES=%MODULES% gltf\gltf gltf\access gltf\primitive gltf\buffer gltf\document gltf\json gltf\fields"
 set "MODULES=%MODULES% resources\pump resources\refs resources\decode resources\worker"
@@ -23,7 +23,7 @@ set "MODULES=%MODULES% io\archive io\bundle io\map io\write"
 set "MODULES=%MODULES% assets\obj assets\obj_faces assets\obj_tokens assets\file assets\binary assets\pack assets\import assets\image"
 set "MODULES=%MODULES% core\simd core\accounting core\arena core\jobs core\worker"
 set "MODULES=%MODULES% ecs\groups ecs\world ecs\hierarchy"
-set "MODULES=%MODULES% dx11\box dx11\timing dx11\profile dx11\shadow dx11\textures dx11\mesh dx11\post dx11\post_targets dx11\device dx11\targets dx11\cull_buffers dx11\cache dx11\shaders dx11\hiz dx11\draw dx11\batches dx11\lines dx11\tiles dx11\graph dx11\frame dx11\readback"
+set "MODULES=%MODULES% ui\draw dx11\box dx11\timing dx11\profile dx11\shadow dx11\textures dx11\mesh dx11\post dx11\post_targets dx11\device dx11\targets dx11\cull_buffers dx11\cache dx11\shaders dx11\hiz dx11\draw dx11\batches dx11\lines dx11\tiles dx11\graph dx11\frame dx11\readback"
 set "OBJECTS="
 set /a INDEX=0
 for %%M in (%MODULES%) do (

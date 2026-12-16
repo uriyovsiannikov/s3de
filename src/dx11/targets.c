@@ -1,6 +1,7 @@
 #include "internal.h"
 
 static void release_views(Renderer *r) {
+    ui_release(r,false);
     if(r->c) ID3D11DeviceContext_ClearState(r->c);
     hiz_free(&r->cull.z);
     DROP(r->target); DROP(r->color); DROP(r->z); DROP(r->depth);
@@ -9,6 +10,7 @@ static void release_views(Renderer *r) {
 void renderer_destroy(Renderer *r) {
     if(!r) return;
     release_views(r);
+    ui_release(r,true);
     for(unsigned i=0;i<r->mesh_count;i++) {
         DROP(r->meshes[i].vertices);
         DROP(r->meshes[i].indices);
