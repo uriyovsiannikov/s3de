@@ -10,12 +10,14 @@ cbuffer Frame : register(b0) {
     Lamp lights[64];
     row_major float4x4 view;
     float exposure,bloomStrength,aoStrength,shadowSoftness;
-    uint debugMode,gpuVisibility; uint projectionCount,unusedFrame;
+    uint debugMode,gpuVisibility; uint projectionCount,sequence;
     float3 camera; float outdoors;
     float3 sun; float clockTime;
     float fogDensity,clouds,rain,waterLevel;
     uint waterEnabled,taaEnabled,autoExposure,reflections;
     Projection projections[8];
+    row_major float4x4 previousView;
+    float4 jitter;
 };
 StructuredBuffer<Instance> objects : register(t0);
 Texture2D<float> depthTex : register(t1);
@@ -46,3 +48,4 @@ struct Vertex {
 #include "sparks.hlsli"
 #include "population.hlsli"
 #include "outdoor.hlsli"
+#include "temporal.hlsli"

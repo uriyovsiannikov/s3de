@@ -14,6 +14,16 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     unsigned n=collect(r,jobs);
     Frame f={.mode={r->mode,r->cull.enabled},.settings=r->settings,.view=r->view,.width=r->width,.height=r->height,.aspect=(float)r->width/r->height};
     Environment e=r->env;
+    static const float pattern[4][2]={{-.375f,.125f},{.125f,.375f},{.375f,-.125f},{-.125f,-.375f}};
+    Post *p=&r->post;
+    if(r->mode || !r->outdoors) p->sequence=0;
+    f.previous=p->previous;
+    f.mode[3]=p->sequence;
+    for(unsigned i=0;i<2;i++) {
+        f.jitter[i+2]=p->shift[i];
+        p->shift[i]=f.jitter[i]=e.taa && !r->mode?pattern[p->sequence%4][i]:0;
+    }
+    p->previous=r->view;
     f.mode[2]=r->projection_count;
     memcpy(f.projections,r->projections,r->projection_count*sizeof(Projection));
     f.camera=camera.position;
@@ -52,6 +62,7 @@ bool renderer_environment(Renderer *r,const Environment *e) {
         !isfinite(e->time+e->water_level+e->fog) || e->fog<0 ||
         !(e->clouds>=0 && e->clouds<=1 && e->rain>=0 && e->rain<=1))) return false;
     if(e && !sky_prepare(r)) return false;
+    if(!e || e->taa!=r->env.taa || e->auto_exposure!=r->env.auto_exposure) r->post.sequence=0;
     r->env=e?*e:(Environment){0};
     r->outdoors=e!=NULL;
     return true;

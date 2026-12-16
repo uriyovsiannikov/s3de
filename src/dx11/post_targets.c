@@ -44,6 +44,7 @@ static void release_image(Image *image) {
 void post_release_views(Post *p) {
     release_image(&p->ao);
     release_image(&p->sky);
+    for(int i=0;i<2;i++) { release_image(p->history+i); release_image(p->meter+i); }
     release_image(&p->scene);
     release_image(&p->hdr);
     release_image(&p->glow);
@@ -52,12 +53,18 @@ void post_release_views(Post *p) {
 void post_destroy(Post *p) {
     DROP(p->bright); DROP(p->blur_x); DROP(p->blur_y);
     DROP(p->occlusion);
+    DROP(p->resolve); DROP(p->expose);
     DROP(p->tone); DROP(p->atmosphere); DROP(p->outdoor);
     DROP(p->fullscreen);
     DROP(p->clamp);
 }
 
 bool sky_prepare(Renderer *r) {
+    if(r->width!=r->post.scene.width || r->height!=r->post.scene.height) r->post.sequence=0;
+    for(unsigned i=0;i<2;i++) {
+        if(!image_create(r,r->post.history+i,r->width,r->height,DXGI_FORMAT_R16G16B16A16_FLOAT) ||
+           !image_create(r,r->post.meter+i,1,1,DXGI_FORMAT_R16_FLOAT)) return false;
+    }
     return image_create(r,&r->post.scene,r->width,r->height,DXGI_FORMAT_R16G16B16A16_FLOAT) &&
         image_create(r,&r->post.sky,256,128,DXGI_FORMAT_R16G16B16A16_FLOAT);
 }

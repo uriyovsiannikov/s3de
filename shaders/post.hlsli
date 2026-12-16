@@ -1,3 +1,4 @@
+Texture2D<float> metering:register(t19);
 Texture2D<float4> sourceImage : register(t6);
 SamplerState clampUV : register(s2);
 struct Screen { float4 pos : SV_Position; float2 uv : TEXCOORD0; };
@@ -21,6 +22,7 @@ float4 tonePS(Screen s):SV_Target {
     float3 hdr=sourceImage.Load(int3(s.pos.xy,0)).rgb;
     if(debugMode!=0) return float4(inspect(s,hdr),1);
     if(bloomStrength>0) hdr+=glow.SampleLevel(clampUV,s.uv,0).rgb*bloomStrength;
+    if(autoExposure) hdr*=metering.Load(int3(0,0,0));
     return float4(encodeSRGB(filmic(hdr)),1);
 }
 float4 decodeBC(Screen s):SV_Target { return sourceImage.SampleLevel(clampUV,s.uv,0); }

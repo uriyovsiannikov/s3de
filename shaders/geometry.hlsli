@@ -25,6 +25,7 @@ Vertex vsMain(uint v:SV_VertexID,uint i:SV_InstanceID) {
     o.color=obj.rgb.xyz;
     // Infinite far plane, near = 0.1, vertical field of view = 90 degrees.
     o.clip=float4(o.pos.x/aspect,o.pos.y,o.pos.z-0.1,o.pos.z);
+    o.clip.xy+=jitter.xy*float2(2,-2)/resolution*o.clip.w;
     return o;
 }
 

@@ -1,5 +1,5 @@
 float3 worldRay(float2 uv) {
-    return mul((float3x3)view,float3((uv*2-1)*float2(aspect,-1),1));
+    return mul((float3x3)view,float3(((uv-jitter.xy/resolution)*2-1)*float2(aspect,-1),1));
 }
 float sceneDepth(float2 uv) {
     return .1/max(.000001,1-depthTex.SampleLevel(clampUV,uv,0));

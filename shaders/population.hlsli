@@ -38,6 +38,7 @@ Vertex patchVS(uint v:SV_VertexID,uint i:SV_InstanceID) {
     o.surface=float4(0,.84,0,0);
     o.color=p.color;
     o.clip=float4(o.pos.x/aspect,o.pos.y,o.pos.z-.1,o.pos.z);
+    o.clip.xy+=jitter.xy*float2(2,-2)/resolution*o.clip.w;
     return o;
 }
 float4 patchShadow(uint v:SV_VertexID,uint id:SV_InstanceID):SV_Position {

@@ -35,6 +35,19 @@ void post_finish(Renderer *r) {
         CTX(PSSetShaderResources,1,1,&r->depth);
         fullscreen(r,p->outdoor,p->scene.rt,source,r->width,r->height);
         source=p->scene.srv;
+        unsigned next=p->sequence++%2;
+        ID3D11ShaderResourceView *none=NULL;
+        if(r->env.taa) {
+            CTX(PSSetShaderResources,18,1,&p->history[1-next].srv);
+            fullscreen(r,p->resolve,p->history[next].rt,source,r->width,r->height);
+            CTX(PSSetShaderResources,18,1,&none);
+            source=p->history[next].srv;
+        }
+        if(r->env.auto_exposure) {
+            CTX(PSSetShaderResources,19,1,&p->meter[1-next].srv);
+            fullscreen(r,p->expose,p->meter[next].rt,source,1,1);
+            CTX(PSSetShaderResources,19,1,&p->meter[next].srv);
+        }
     }
     if(r->settings.bloom>0) {
         unsigned w=(r->width+3)/4,h=(r->height+3)/4;
@@ -47,6 +60,7 @@ void post_finish(Renderer *r) {
     CTX(PSSetShaderResources,10,1,&r->cull.z.all);
     fullscreen(r,p->tone,r->target,source,r->width,r->height);
     ID3D11ShaderResourceView *none=NULL;
+    CTX(PSSetShaderResources,19,1,&none);
     CTX(PSSetShaderResources,7,1,&none);
     CTX(PSSetShaderResources,1,1,&none);
     CTX(PSSetShaderResources,10,1,&none);
