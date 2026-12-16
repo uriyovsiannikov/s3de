@@ -23,6 +23,7 @@ void test_hierarchy(World *);
 void test_assets(Renderer *,World *,Arena *);
 void test_graphics(Renderer *,World *);
 void test_math(void);
+void test_ui(Renderer *,World *);
 void test_game(World *);
 int main(void) {
     test_math();
@@ -76,6 +77,7 @@ int main(void) {
     test_culling(r,w);
     test_debug(r,w);
     test_limits(r);
+    test_ui(r,w);
     renderer_destroy(r);
     jobs_stop(j);
     arena_free(&a);
