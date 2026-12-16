@@ -1,9 +1,8 @@
 #include "pass.h"
 
-static void draw_shape(Editor *e,Renderer *r,unsigned i) {
+static void draw_shape(Editor *e,Renderer *r,unsigned k,unsigned i) {
     Stage *s=shown(e);
     World *w=s->world;
-    unsigned k=s->ids[i].id;
     Box b=w->box[k];
     Mesh *mesh=r->meshes+w->mesh[k];
     if(!mesh->vertices) return;
@@ -13,7 +12,7 @@ static void draw_shape(Editor *e,Renderer *r,unsigned i) {
     Affine local;
     if(!affine_local(t,&local)) return;
     Affine a=affine_join(w->global[k],local);
-    unsigned code=i+1;
+    unsigned code=i==NO_ID?0:i+1;
     if(!e->running) for(unsigned j=i;j<OBJECTS;j=e->doc->items[j].parent) {
         if(e->selected[j]) { code+=32768; break; }
     }
@@ -49,7 +48,16 @@ bool pass_draw(Renderer *r,void *context) {
     CTX(ClearDepthStencilView,p->depth,D3D11_CLEAR_DEPTH,1,0);
     CTX(VSSetShader,p->shape,NULL,0);
     CTX(PSSetShader,p->identify,NULL,0);
-    for(unsigned i=0;i<OBJECTS;i++) if(e->doc->items[i].mask&BOX) draw_shape(e,r,i);
+    Stage *s=shown(e);
+    bool drawn[OBJECTS]={0};
+    for(unsigned i=0;i<OBJECTS;i++) if(e->doc->items[i].mask&BOX) {
+        Entity id=s->ids[i];
+        if(!alive(s->world,id)) continue;
+        draw_shape(e,r,id.id,i);
+        drawn[id.id]=true;
+    }
+    if(s->generated) for(unsigned k=0;k<s->world->capacity;k++)
+        if(!drawn[k] && (s->world->mask[k]&BOX)) draw_shape(e,r,k,NO_ID);
     CTX(OMSetRenderTargets,1,&r->target,NULL);
     CTX(OMSetBlendState,p->blend,NULL,UINT_MAX);
     CTX(PSSetShaderResources,0,1,&p->ids);
