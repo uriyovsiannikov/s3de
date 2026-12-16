@@ -9,19 +9,32 @@ static unsigned cube(World *w,Vec3 p,Vec3 half,Vec3 color) {
     return e.id;
 }
 
+static unsigned solid(World *w,Vec3 p,Vec3 half,Vec3 color) {
+    unsigned id=cube(w,p,half,color);
+    w->mask[id]|=COLLIDER;
+    w->body[id].half=half;
+    return id;
+}
+
 bool scene(Renderer *r,World *w,unsigned ids[LAMPS]) {
     for(unsigned i=0;i<LAMPS;i++)
         ids[i]=cube(w,(Vec3){0},(Vec3){.16f,.16f,.16f},(Vec3){1,1,1});
-    unsigned floor_id=cube(w,(Vec3){0,-1,13},(Vec3){28,1,30},(Vec3){.32f,.38f,.51f});
+    unsigned floor_id=solid(w,(Vec3){0,-1,13},(Vec3){28,1,30},(Vec3){.32f,.38f,.51f});
     for(int z=0;z<20;z++) for(int x=-14;x<=14;x++) {
         float h=.22f+.16f*(1+cosf(x*.7f+z))+.09f*abs(x);
         if(abs(x)>3) h+=.17f*((x*x+z*13)%11);
-        cube(w,(Vec3){x*1.6f,h,z*1.6f},(Vec3){.69f,h,.69f},(Vec3){.57f,.68f,.84f});
+        solid(w,(Vec3){x*1.6f,h,z*1.6f},(Vec3){.69f,h,.69f},(Vec3){.57f,.68f,.84f});
     }
     for(unsigned i=0;i<LAMPS;i++) {
         Entity pivot=spawn(w,(Vec3){(i%3)*7.f-7,3.7f,i/3*4.f});
         Entity child={ids[i],w->generation[ids[i]]};
         if(!alive(w,pivot) || !set_parent(w,child,pivot)) return false;
+    }
+    for(int i=-1;i<=1;i++) {
+        unsigned id=solid(w,(Vec3){i*2.4f,5+2*i,-2},(Vec3){.36f,.36f,.36f},
+                          (Vec3){1,.55f,.15f});
+        w->body[id].inverse_mass=1;
+        w->body[id].restitution=.72f;
     }
     if(!demo_assets(r,w,ids,floor_id)) return false;
     animate(w,ids,0);
