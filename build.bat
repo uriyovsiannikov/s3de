@@ -69,9 +69,9 @@ out\shaders.exe || exit /b 1
 if /i "%~1"=="editor" goto studio
 if /i "%~1"=="editor-test" goto studio
 if /i "%~1"=="player" goto studio
+if /i not "%~1"=="diagnostics" goto studio
 call :game || exit /b 1
-set "DEMO=S3DE"
-if /i "%~1"=="preview" set "DEMO=S3DE-preview"
+set "DEMO=S3DE-diagnostics"
 "%ZIG%" cc %CFLAGS% demo\main.c demo\quick.c demo\harbor\run.c %HARBOR% demo\alpine\run.c demo\loop.c demo\session.c demo\console.c demo\diagnostics.c demo\scene.c demo\hall.c %ALPINE% demo\flight.c demo\hud.c demo\assets.c demo\surfaces.c demo\input.c %LIBS% -Wl,--subsystem,windows -s -o out\%DEMO%.exe || exit /b 1
 exit /b 0
 :test
@@ -130,13 +130,23 @@ exit /b %errorlevel%
 :studio
 set "CFLAGS=%CFLAGS% -DUNICODE -D_UNICODE"
 set "SHARED=%HARBOR% %ALPINE% demo\scene.c demo\hall.c demo\assets.c demo\surfaces.c demo\flight.c demo\runtime\controllers.c demo\runtime\capture.c demo\runtime\generated.c demo\runtime\driver.c"
+set "EXAMPLES=demo\runtime\starter.c demo\runtime\examples.c demo\quick.c"
+if /i "%~1"=="editor" goto players
+if /i "%~1"=="editor-test" goto players
+if /i "%~1"=="player" goto players
+set "DEMO=S3DE"
+if /i "%~1"=="preview" set "DEMO=S3DE-preview"
+"%ZIG%" cc %CFLAGS% -DS3_SAMPLES -DS3_LAUNCHER %SHARED% %EXAMPLES% player\main.c %LIBS% -s -Wl,--subsystem,windows -o out\%DEMO%.exe || exit /b 1
+"out\%DEMO%.exe" --samples || exit /b 1
+exit /b 0
+:players
 "%ZIG%" cc %CFLAGS% player\main.c %LIBS% -s -Wl,--subsystem,windows -o out\Player.exe || exit /b 1
 "%ZIG%" cc %CFLAGS% -DS3_SAMPLES %SHARED% player\main.c %LIBS% -s -Wl,--subsystem,windows -o out\SamplePlayer.exe || exit /b 1
 if /i "%~1"=="player" exit /b 0
 if not exist out\Workspace mkdir out\Workspace
 for %%F in (lantern.obj paving.bmp beacon.s3s moth.gltf) do if not exist out\Workspace\%%F copy /y assets\%%F out\Workspace\ >nul
 copy /y editor\viewport\*.fx out\ >nul || exit /b 1
-set "STUDIO=demo\runtime\starter.c editor\main.c demo\quick.c"
+set "STUDIO=%EXAMPLES% editor\main.c"
 for %%D in (core ui panels viewport gizmos assets commands project build icons tools tests) do (
     for %%F in (editor\%%D\*.c) do call set "STUDIO=%%STUDIO%% %%F"
 )

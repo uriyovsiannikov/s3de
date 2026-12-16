@@ -4,7 +4,9 @@
 #include "s3de/runtime.h"
 #include "s3de/launch.h"
 #include <stdio.h>
-#ifdef S3_SAMPLES
+#ifdef S3_LAUNCHER
+#include "../demo/launcher.h"
+#elif defined(S3_SAMPLES)
 extern const StageDriver sample_driver;
 #endif
 static LRESULT CALLBACK proc(HWND window,UINT msg,WPARAM key,LPARAM data) {
@@ -73,8 +75,18 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
         active=(unsigned)n-1;
     }
     int result=1;
-    if(!gpu || !stage.world || !file_join(file,stage.root,L"game.s3project") ||
-       !open_document(file,&project,&active,d) || (map && active+1!=strtoul(map+8,NULL,10)) || !game_begin(&sim,&stage,d,&project,active)) goto done;
+    bool paused=false;
+    if(!gpu || !stage.world || !stage.jobs || !d) goto done;
+#ifdef S3_LAUNCHER
+    if(strstr(args,"--samples")) {
+        result=sample_project(&stage,d,stage.root,L"Samples")?0:1;
+        goto done;
+    }
+    if(!launch_scene(&stage,args,file,&active)) goto done;
+#else
+    if(!file_join(file,stage.root,L"game.s3project")) goto done;
+#endif
+    if(!open_document(file,&project,&active,d) || (map && active+1!=strtoul(map+8,NULL,10)) || !game_begin(&sim,&stage,d,&project,active)) goto done;
     SetWindowLongPtrW(win,GWLP_USERDATA,(LONG_PTR)&sim);
     if(!test) ShowWindow(win,show);
     ULONGLONG last=GetTickCount64();
@@ -82,7 +94,12 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
         MSG m;
         while(PeekMessageW(&m,NULL,0,0,PM_REMOVE)) {
             if(m.message==WM_QUIT) { result=0; goto done; }
-            if(m.message==WM_KEYDOWN && !(m.lParam&(1L<<30))) generated_key(&stage,(unsigned)m.wParam);
+            if(m.message==WM_KEYDOWN && !(m.lParam&(1L<<30))) {
+#ifdef S3_LAUNCHER
+                launcher_key(win,&sim,(unsigned)m.wParam,&paused);
+#endif
+                generated_key(&stage,(unsigned)m.wParam);
+            }
             TranslateMessage(&m);
             DispatchMessageW(&m);
         }
@@ -92,7 +109,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
         ULONGLONG now=GetTickCount64();
         float dt=test?1.f/60:fminf(.05f,(now-last)*.001f);
         if(!renderer_resize(gpu,rect.right,rect.bottom) ||
-           !game_frame(&sim,d->camera,dt,!test && GetForegroundWindow()==win,true)) break;
+           !game_frame(&sim,d->camera,paused?0:dt,!test && GetForegroundWindow()==win,true)) break;
         last=now;
         if(test && sim.tick>=8) { result=0; break; }
     }

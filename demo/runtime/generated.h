@@ -28,3 +28,4 @@ bool generated_reset(Stage *,const Document *);
 bool generated_capture(Stage *,unsigned,Document *);
 void sample_key(Stage *,unsigned);
 void sample_close(Stage *);
+bool sample_project(Stage *,Document *,const wchar_t *,const wchar_t *);
