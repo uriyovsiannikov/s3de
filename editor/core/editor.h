@@ -27,7 +27,10 @@ typedef struct {
     int docks[PANEL_COUNT],active[3];
     bool grid,snap,local;
 } Layout;
-typedef struct { wchar_t name[80]; unsigned kind; } AssetFile;
+typedef struct { wchar_t name[80]; unsigned kind;
+    int decoded;
+    uint32_t thumb[32*32];
+} AssetFile;
 typedef struct { unsigned opcode,field; float value; } NodeEdit;
 typedef struct {
     Document *states[HISTORY];

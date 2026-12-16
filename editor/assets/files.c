@@ -30,6 +30,7 @@ static uint64_t scan(Editor *e,bool update) {
         if(update) {
             wcscpy(e->files[n].name,f.cFileName);
             e->files[n].kind=type;
+            e->files[n].decoded=0;
         }
         n++;
     } while(n<FILES_MAX && FindNextFileW(files,&f));

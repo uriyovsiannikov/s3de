@@ -35,7 +35,8 @@ void asset_panel(Editor *e,Area a) {
         Area item={x,y,111,88};
         round_box(e,item,e->asset==i?ACTIVE:inside(item,e->mx,e->my)?HOVER:RAISED,5);
         int k=f->kind;
-        icon(e,k==MODEL_FILE?LOGO_ICON:k==IMAGE_FILE?LAND_ICON:k==MATERIAL_FILE?BULB:PAGE_ICON,x+55,y+20,inks[k]);
+        if(k!=IMAGE_FILE || !thumbnail(e,f,x+39,y+5))
+            icon(e,k==MODEL_FILE?LOGO_ICON:k==IMAGE_FILE?LAND_ICON:k==MATERIAL_FILE?BULB:PAGE_ICON,x+55,y+20,inks[k]);
         label(e,(Area){x+5,y+36,101,24},f->name,TEXT,e->font,DT_CENTER);
         label(e,(Area){x+2,y+60,107,20},types[k],inks[k],e->small,DT_CENTER);
         hit(e,item,ASSET,i);
