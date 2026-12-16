@@ -38,7 +38,24 @@ bool test_maps(Editor *e) {
         play_end(e);
         CHECK_MAP(!e->quit && draw_view(e,0) && read_field(e,0)==x);
     }
-    CHECK_MAP(file_join(path,e->exe,L"migration-test.s3scene"));
+    wchar_t root[260],name[80];
+    swprintf(name,80,L"MapTest-%lu-%llu",GetCurrentProcessId(),GetTickCount64());
+    CHECK_MAP(file_join(root,e->exe,name) && CreateDirectoryW(root,NULL));
+    CHECK_MAP(file_join(file,root,L"Levels.s3project") && project_save(e,file));
+    CHECK_MAP(add_map(e,L"Copy.s3scene",true) && e->active_map==4);
+    CHECK_MAP(add_map(e,L"Empty.s3scene",false) && e->active_map==5);
+    CHECK_MAP(!add_map(e,L"Empty.s3scene",false) && !add_map(e,L"..\\Outside.s3scene",false));
+    CHECK_MAP(load_map(e,file,2));
+    select_item(e,e->scene.generated->harbor.beacon,false);
+    unsigned beacon=e->primary;
+    float x=read_field(e,0);
+    update_field(e,0,x+1);
+    checkpoint(e);
+    CHECK_MAP(project_save(e,file) && make_startup(e));
+    CHECK_MAP(project_load(e,file) && e->active_map==2 && e->doc->items[beacon].transform.position.x==x+1);
+    CHECK_MAP(export_game(e,path));
+    CHECK_MAP(load_map(e,file,3));
+    CHECK_MAP(file_join(path,root,L"migration-test.s3scene"));
     CHECK_MAP(scene_save(path,e->scene.world,e->camera) && project_load(e,path));
     CHECK_MAP(e->doc->generator==MERIDIAN && draw_view(e,0));
     fprintf(log,"OK\n");
