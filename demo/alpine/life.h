@@ -36,3 +36,6 @@ void figure_walk(World *,Figure *,float speed,float dt);
 
 bool herd_create(Life *,Arena *,World *);
 void herd_step(Life *,World *,float dt);
+
+void player_reset(Life *,Camera *);
+void player_step(Life *,World *,Camera *,Vec3 walk,bool jump,float dt);
