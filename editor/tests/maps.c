@@ -54,7 +54,9 @@ bool test_maps(Editor *e) {
     CHECK_MAP(project_save(e,file) && make_startup(e));
     CHECK_MAP(project_load(e,file) && e->active_map==2 && e->doc->items[beacon].transform.position.x==x+1);
     CHECK_MAP(export_game(e,path));
-    CHECK_MAP(load_map(e,file,3));
+    CHECK_MAP(project_load(e,e->file) && map_path(path,root,L"Meridian.s3scene"));
+    e->project=(Project){0};
+    CHECK_MAP(project_load(e,path) && e->active_map==3 && e->project.count==6);
     CHECK_MAP(file_join(path,root,L"migration-test.s3scene"));
     CHECK_MAP(scene_save(path,e->scene.world,e->camera) && project_load(e,path));
     CHECK_MAP(e->doc->generator==MERIDIAN && draw_view(e,0));
