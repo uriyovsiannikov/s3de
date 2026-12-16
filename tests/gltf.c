@@ -1,3 +1,4 @@
+#include "../src/assets/decode.h"
 #include "s3de.h"
 #include <stdio.h>
 #include <string.h>
@@ -46,6 +47,19 @@ void test_gltf(Renderer *r,Arena *scratch) {
             "AACAvwAAgL8AAAAAAACAPwAAgL8AAAAAAAAAAAAAgD8AAAAAAAABAAIA\"",36);
     assert(pack_mesh(scratch,L"out/triangle.gltf",L"out/triangle.s3mesh"));
     assert(mesh_load_binary(r,L"out/triangle.s3mesh")<MAX_MESHES);
+    FILE *f=fopen("out/uv.gltf","wb");
+    assert(f);
+    fputs("{\"asset\":{\"version\":\"2.0\"},\"buffers\":[{\"byteLength\":42,"
+        "\"uri\":\"triangle.bin\"}],\"bufferViews\":[{\"buffer\":0,\"byteLength\":36,"
+        "\"byteStride\":12},{\"buffer\":0,\"byteOffset\":36,\"byteLength\":6}],"
+        "\"accessors\":[{\"bufferView\":0,\"componentType\":5126,\"count\":3,\"type\":\"VEC3\"},"
+        "{\"bufferView\":1,\"componentType\":5121,\"normalized\":true,\"count\":3,\"type\":\"VEC2\"}],"
+        "\"meshes\":[{\"primitives\":[{\"attributes\":{\"POSITION\":0,\"TEXCOORD_0\":1}}]}]}",f);
+    assert(!fclose(f));
+    Arena temp=*scratch;
+    MeshData mesh;
+    assert(decode_gltf(&temp,L"out/uv.gltf",0,&mesh));
+    assert(mesh.nv==3 && mesh.vertices[1].u==2.f/255.f);
     fixture("",37);
     assert(mesh_load_gltf(r,scratch,L"out/triangle.glb",0)==MAX_MESHES);
     assert(before==scratch->used);
