@@ -30,6 +30,10 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     f.outdoors=r->outdoors;
     f.sun=r->outdoors?e.sun:(Vec3){.5f,1,-.25f};
     f.time=e.time; f.fog=e.fog; f.clouds=e.clouds; f.rain=e.rain; f.water=e.water_level;
+    f.contact_distance=e.contact_distance;
+    f.scattering=e.scattering;
+    f.wave_height=e.wave_height;
+    f.wind=e.wind;
     f.options[0]=e.water; f.options[1]=e.taa;
     f.options[2]=e.auto_exposure; f.options[3]=e.reflections;
     for(unsigned k=0;k<w->groups.light_count && f.count<MAX_LIGHTS;k++) {
@@ -60,6 +64,8 @@ bool renderer_environment(Renderer *r,const Environment *e) {
     if(!r) return false;
     if(e && (!finite3(e->sun) || dot3(e->sun,e->sun)<.0001f ||
         !isfinite(e->time+e->water_level+e->fog) || e->fog<0 ||
+        !(e->contact_distance>=0 && e->contact_distance<=3 && e->scattering>=0 && e->scattering<=4 &&
+          e->wave_height>=0 && e->wave_height<=.5f && e->wind>=0 && e->wind<=2) ||
         !(e->clouds>=0 && e->clouds<=1 && e->rain>=0 && e->rain<=1))) return false;
     if(e && !sky_prepare(r)) return false;
     if(!e || e->taa!=r->env.taa || e->auto_exposure!=r->env.auto_exposure) r->post.sequence=0;

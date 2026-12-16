@@ -23,6 +23,7 @@ typedef struct {
     Vec3 sun;
     float time,fog,clouds,rain,water_level;
     bool water,taa,auto_exposure,reflections;
+    float contact_distance,scattering,wave_height,wind;
 } Environment;
 bool renderer_environment(Renderer *,const Environment *);
 
