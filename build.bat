@@ -21,6 +21,7 @@ if not exist out\assets mkdir out\assets
 "%ZIG%" cc %CFLAGS% tools\pack.c %LIBS% -municode -s -o out\s3pack.exe || exit /b 1
 out\s3pack.exe mesh assets\lantern.obj out\assets\lantern.s3mesh || exit /b 1
 out\s3pack.exe texture assets\paving.bmp out\assets\paving.s3tex || exit /b 1
+if /i "%~1"=="capture" goto capture
 if /i "%~1"=="test" goto test
 set "DEMO=S3DE"
 if /i "%~1"=="preview" set "DEMO=S3DE-preview"
@@ -29,4 +30,8 @@ exit /b 0
 :test
 "%ZIG%" cc %CFLAGS% tests\test.c tests\physics.c tests\character.c tests\scene.c tests\hierarchy.c tests\math.c tests\graphics.c tests\hdr.c tests\surface.c tests\assets.c tests\binary.c %LIBS% -o out\test.exe || exit /b 1
 out\test.exe
+exit /b %errorlevel%
+:capture
+"%ZIG%" cc %CFLAGS% tests\capture.c demo\scene.c demo\assets.c demo\surfaces.c %LIBS% -o out\capture.exe || exit /b 1
+out\capture.exe
 exit /b %errorlevel%
