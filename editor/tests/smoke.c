@@ -1,6 +1,7 @@
 #include "../assets/assets.h"
 #include "../ui/ui.h"
 #include "../viewport/view.h"
+bool test_reload(Editor *);
 bool snapshot(Editor *,const wchar_t *);
 #define VERIFY(expr) do { if(!(expr)) { fprintf(log,"FAILED line %d: %s\n",__LINE__,#expr); fclose(log); return false; } } while(0)
 bool editor_smoke(Editor *e) {
@@ -30,6 +31,7 @@ bool editor_smoke(Editor *e) {
     select_item(e,6,false);
     for(int i=0;i<e->file_count;i++) if(!_wcsicmp(e->files[i].name,L"paving.bmp")) attach_asset(e,i);
     VERIFY(*current(e)->texture && project_save(e,file));
+    VERIFY(test_reload(e));
     action(e,NEW_SCRIPT,0);
     action(e,SAVE_SCRIPT,0);
     VERIFY(*current(e)->script);
