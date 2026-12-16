@@ -3,12 +3,16 @@
 #include "terrain.hlsli"
 Texture2DArray<float4> albedo : register(t4);
 SamplerState wrapUV : register(s0);
+#include "material.hlsli"
 #include "normals.hlsli"
 float4 psMain(Vertex v):SV_Target {
     uint2 bits=tileMask.Load(int3(uint2(v.clip.xy)/16,0));
-    float3 encoded=albedo.Sample(wrapUV,v.material.xyz).rgb;
+    Detail d=details[(uint)v.material.z];
+    float3 t=tangentAxis(v);
+    if(d.height>0 && d.worldScale==0) v.material.xy=parallaxUV(v,d,t);
+    float3 encoded=detailColor(v,d,t);
     float3 base=lerp(encoded/12.92,pow(saturate((encoded+.055)/1.055),2.4),step(.04045,encoded))*v.color;
-    if(outdoors && v.material.w<0)
+    if(outdoors && v.material.w<0 && !d.base)
         base=terrainColor(camera+mul((float3x3)view,v.pos),normalize(v.worldNormal));
     [loop] for(uint decal=0;decal<projectionCount;decal++) {
         Projection p=projections[decal];
@@ -19,7 +23,15 @@ float4 psMain(Vertex v):SV_Target {
         }
     }
     float3 orm=v.orm>0?albedo.Sample(wrapUV,float3(v.material.xy,v.orm)).rgb:1;
-    Shading s=prepareSurface(mappedNormal(v),v.pos,saturate(base),v.surface.xy*orm.bg);
+    if(d.orm) orm=hd.Sample(wrapUV,float3(v.material.xy,d.orm-1)).rgb;
+    float3 normal=mappedNormal(v);
+    if(d.normalMap) {
+        float3 map=hd.Sample(wrapUV,float3(v.material.xy,d.normalMap-1)).xyz*2-1;
+        normal=normalize(t*map.x+cross(normal,t)*map.y+normal*max(.001,map.z));
+    }
+    Shading s=prepareSurface(normal,v.pos,saturate(base),v.surface.xy*orm.bg);
+    s.t=t;
+    s.extra=float4(d.coat,d.rough,d.aniso,d.scatter);
     if(debugMode==1) return float4(s.n*.5+.5,1);
     float3 sunDir=mul(normalize(sun),(float3x3)view);
     float contact=contactVisibility(v.pos,normalize(v.normal),sunDir);
