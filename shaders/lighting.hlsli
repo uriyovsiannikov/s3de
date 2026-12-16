@@ -1,4 +1,5 @@
 #include "brdf.hlsli"
+#include "probes.hlsli"
 #include "contact.hlsli"
 #include "terrain.hlsli"
 Texture2DArray<float4> albedo : register(t4);
@@ -44,6 +45,7 @@ float4 psMain(Vertex v):SV_Target {
         float3 fresnel=s.f0+(1-s.f0)*pow(1-s.nv,5);
         sum+=orm.r*(skyLight(n,5)*s.base*(1-s.metal)*.34+skyLight(reflected,5*v.surface.y)*fresnel);
     }
+    sum+=orm.r*indirectProbe(s,camera+mul((float3x3)view,v.pos));
     if(aoStrength>0) sum*=ambientVisibility(v.clip.xy,v.pos.z);
     float sunVisibility=min(visibility(v.shadow),contact);
     if(v.foliage) {

@@ -50,7 +50,9 @@ struct Renderer {
     unsigned layers,allocated_layers;
     ID3D11ShaderResourceView *details,*hd_maps;
     ID3D11Buffer *detail_buffer;
-    unsigned hd_layers;
+    unsigned hd_layers,probe_capacity;
+    ID3D11Buffer *probe_data;
+    ID3D11ShaderResourceView *radiance;
     unsigned orm[MAX_TEXTURES];
     bool occupied[MAX_TEXTURES];
     struct { unsigned target; float below; } lod[MAX_MESHES];

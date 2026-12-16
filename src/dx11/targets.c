@@ -29,6 +29,7 @@ void renderer_destroy(Renderer *r) {
     }
     DROP(r->shadow_map); DROP(r->compare); DROP(r->shadow_vs);
     DROP(r->mip_view); DROP(r->mip_source);
+    DROP(r->radiance); DROP(r->probe_data);
     DROP(r->details); DROP(r->hd_maps); DROP(r->detail_buffer);
     DROP(r->textures); DROP(r->atlas); DROP(r->wrap);
     DROP(r->objects); DROP(r->instances); DROP(r->frame); DROP(r->batch);
