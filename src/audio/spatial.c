@@ -9,7 +9,7 @@ bool audio_move(Audio *m,unsigned id,Vec3 p,Vec3 velocity) {
     }
     return false;
 }
-void audio_listener(Audio *m,Listener listener,const Physics *world) {
+void audio_listener(Audio *m,AudioListener listener,const Physics *world) {
     if(!m || !finite3(listener.position) || !finite3(listener.velocity) || !finite3(listener.right)) return;
     Vec3 right=unit3(listener.right);
     for(unsigned i=0;i<m->count;i++) {
