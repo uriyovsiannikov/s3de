@@ -1,4 +1,5 @@
 #include "cache.h"
+#include "../io/container.h"
 #include "internal.h"
 
 typedef struct {
@@ -11,15 +12,19 @@ typedef struct {
 static bool compile(Renderer *r,const WCHAR *path,Program p,unsigned hash) {
     const char *profile=p.vs?"vs_5_0":p.cs?"cs_5_0":"ps_5_0";
     ID3DBlob *code=NULL;
-    if(!bytecode(path,p.entry,profile,hash,&code)) return false;
-    void *bytes=ID3D10Blob_GetBufferPointer(code);
-    SIZE_T size=ID3D10Blob_GetBufferSize(code);
+    const void *mapped=NULL;
+    if(!bytecode(path,p.entry,profile,hash,&code,&mapped)) return false;
+    const Header *h=mapped;
+    const void *bytes=h?(const void*)(h+1):ID3D10Blob_GetBufferPointer(code);
+    SIZE_T size=h?h->bytes:ID3D10Blob_GetBufferSize(code);
     if(p.vs) CHECK(DEV(CreateVertexShader,bytes,size,NULL,p.vs));
     if(p.ps) CHECK(DEV(CreatePixelShader,bytes,size,NULL,p.ps));
     if(p.cs) CHECK(DEV(CreateComputeShader,bytes,size,NULL,p.cs));
+    close_binary(h);
     DROP(code);
     return true;
 fail:
+    close_binary(h);
     DROP(code);
     return false;
 }

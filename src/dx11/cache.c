@@ -29,7 +29,7 @@ unsigned shader_digest(WCHAR path[MAX_PATH]) {
     wcscpy(leaf,L"forward.hlsl");
     return hash;
 }
-bool bytecode(const WCHAR *path,const char *entry,const char *profile,unsigned hash,ID3DBlob **out) {
+bool bytecode(const WCHAR *path,const char *entry,const char *profile,unsigned hash,ID3DBlob **out,const void **mapped) {
     WCHAR cache[MAX_PATH];
     wcscpy(cache,path);
     WCHAR *name=wcsrchr(cache,L'\\')+1;
@@ -37,9 +37,8 @@ bool bytecode(const WCHAR *path,const char *entry,const char *profile,unsigned h
     const Header *h=map_binary(cache,5);
     unsigned key=hash_block(hash,(Block){profile,strlen(profile)});
     key=hash_block(key,(Block){entry,strlen(entry)});
-    if(h && h->count==key && h->bytes && SUCCEEDED(D3DCreateBlob(h->bytes,out))) {
-        memcpy(ID3D10Blob_GetBufferPointer(*out),h+1,h->bytes);
-        close_binary(h);
+    if(h && h->count==key && h->bytes) {
+        *mapped=h;
         return true;
     }
     close_binary(h);
