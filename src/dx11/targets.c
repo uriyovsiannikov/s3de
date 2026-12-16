@@ -12,6 +12,7 @@ void renderer_destroy(Renderer *r) {
         DROP(r->meshes[i].vertices);
         DROP(r->meshes[i].indices);
     }
+    DROP(r->shadow_depth); DROP(r->shadow_map); DROP(r->compare); DROP(r->shadow_vs);
     DROP(r->textures); DROP(r->atlas); DROP(r->wrap);
     DROP(r->objects); DROP(r->instances); DROP(r->frame); DROP(r->batch);
     DROP(r->vs); DROP(r->cs); DROP(r->ps); DROP(r->equal);

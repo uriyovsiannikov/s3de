@@ -10,7 +10,7 @@ Renderer *renderer_create(Arena *a,void *hwnd,unsigned w,unsigned h) {
         .BufferCount=2,.OutputWindow=hwnd,.Windowed=TRUE,.SwapEffect=DXGI_SWAP_EFFECT_FLIP_DISCARD};
     CHECK(D3D11CreateDeviceAndSwapChain(NULL,hwnd?D3D_DRIVER_TYPE_HARDWARE:D3D_DRIVER_TYPE_WARP,
         NULL,0,&level,1,D3D11_SDK_VERSION,hwnd?&sc:NULL,hwnd?&r->swap:NULL,&r->d,NULL,&r->c));
-    if(!create_textures(r) || !create_box(r) || !shaders(r)) goto fail;
+    if(!create_shadow(r) || !create_textures(r) || !create_box(r) || !shaders(r)) goto fail;
     D3D11_DEPTH_STENCIL_DESC state={.DepthEnable=TRUE,.DepthFunc=D3D11_COMPARISON_EQUAL,
         .DepthWriteMask=D3D11_DEPTH_WRITE_MASK_ZERO};
     CHECK(DEV(CreateDepthStencilState,&state,&r->equal));

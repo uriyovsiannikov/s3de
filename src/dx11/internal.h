@@ -19,7 +19,12 @@ typedef struct {
     float radius;
 } Mesh;
 
+enum { SHADOW_SIZE=1024 };
 struct Renderer {
+    ID3D11DepthStencilView *shadow_depth;
+    ID3D11ShaderResourceView *shadow_map;
+    ID3D11SamplerState *compare;
+    ID3D11VertexShader *shadow_vs;
     ID3D11Texture2D *atlas;
     ID3D11ShaderResourceView *textures;
     ID3D11SamplerState *wrap;
@@ -60,3 +65,4 @@ bool create_box(Renderer *r);
 unsigned collect(Renderer *,Jobs *);
 void draw_batches(Renderer *,bool shadows);
 bool create_textures(Renderer *);
+bool create_shadow(Renderer *);
