@@ -1,7 +1,8 @@
 #include "record.h"
 #include <string.h>
 
-static bool restore(World *w,const Record *records,unsigned count,const Body *bodies,const SceneBindings *bindings) {
+static bool restore(World *w,const Record *records,unsigned count,const Body *bodies,
+                    const Surface *surfaces,const SceneBindings *bindings) {
     for(unsigned n=0;n<count;n++) {
         const Record *v=&records[n];
         if(!valid_record(v) || w->mask[v->id]) return false;
@@ -17,8 +18,13 @@ static bool restore(World *w,const Record *records,unsigned count,const Body *bo
         w->light[i]=v->light;
         w->box[i]=v->box;
         w->material[i]=v->material;
+        w->surface[i]=surfaces?surfaces[n]:default_surface();
+        if(!valid_surface(w->surface[i])) return false;
         w->mesh[i]=v->mesh;
         if(bindings && (v->mask&BOX)) {
+            unsigned normal=w->surface[i].normal_map;
+            if(normal) w->surface[i].normal_map=bindings->textures[normal];
+            if(!valid_surface(w->surface[i])) return false;
             w->mesh[i]=bindings->meshes[v->mesh];
             w->material[i].texture=bindings->textures[v->material.texture];
             if(w->mesh[i]>=MAX_MESHES || w->material[i].texture>=MAX_TEXTURES) return false;
@@ -43,14 +49,16 @@ bool scene_load(const wchar_t *path,World *w,Camera *camera,const SceneBindings 
     bool ok=false;
     Arena temp={0};
     const Camera *saved=(const Camera*)(h+1);
-    size_t stride=sizeof(Record)+(h->extra==WITH_BODIES?sizeof(Body):0);
-    if(h->extra>WITH_BODIES || h->count>CAPACITY || h->bytes!=sizeof(Camera)+h->count*stride ||
+    bool physics=h->extra&WITH_BODIES,surface=h->extra&WITH_SURFACES;
+    size_t stride=sizeof(Record)+(physics?sizeof(Body):0)+(surface?sizeof(Surface):0);
+    if(h->extra>(WITH_BODIES|WITH_SURFACES) || h->count>CAPACITY || h->bytes!=sizeof(Camera)+h->count*stride ||
        !valid_camera(*saved) || !arena_init(&temp,sizeof(World))) goto done;
     World *next=world_create(&temp);
     for(unsigned i=0;i<CAPACITY;i++) next->generation[i]=w->generation[i]+1;
     const Record *records=(const Record*)(saved+1);
-    const Body *bodies=h->extra?(const Body*)(records+h->count):NULL;
-    if(!restore(next,records,h->count,bodies,bindings)) goto done;
+    const Body *bodies=physics?(const Body*)(records+h->count):NULL;
+    const void *tail=physics?(const void*)(bodies+h->count):(const void*)(records+h->count);
+    if(!restore(next,records,h->count,bodies,surface?tail:NULL,bindings)) goto done;
     memcpy(w,next,sizeof(*w));
     *camera=*saved;
     ok=true;

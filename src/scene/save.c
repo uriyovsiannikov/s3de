@@ -3,15 +3,17 @@
 bool scene_save(const wchar_t *path,World *w,Camera camera) {
     if(!w || !valid_camera(camera) || !update_transforms(w)) return false;
     Arena temp;
-    if(!arena_init(&temp,CAPACITY*(sizeof(Record)+sizeof(Body)))) return false;
+    if(!arena_init(&temp,CAPACITY*(sizeof(Record)+sizeof(Body)+sizeof(Surface)))) return false;
     Record *records=TAKE(&temp,Record,CAPACITY);
-    bool physics=false;
+    bool physics=false,surfaces=false;
     unsigned n=0;
     bool ok=false;
     for(unsigned i=0;i<CAPACITY;i++) {
         if(!w->mask[i]) continue;
         Record v={.id=i,.parent=w->parent[i].id,.mask=w->mask[i],.transform=w->local[i]};
         if(v.mask&BOX) {
+            surfaces=true;
+            if(!valid_surface(w->surface[i])) goto done;
             v.mesh=w->mesh[i];
             v.box=w->box[i];
             v.material=w->material[i];
@@ -32,7 +34,14 @@ bool scene_save(const wchar_t *path,World *w,Camera camera) {
             bodies[j]=(records[j].mask&COLLIDER)?w->body[records[j].id]:(Body){0};
         bytes+=n*sizeof(Body);
     }
-    ok=write_binary(path,S3_SCENE,n,physics?WITH_BODIES:0,
+    if(surfaces) {
+        Surface *data=(Surface*)((unsigned char*)records+bytes);
+        for(unsigned j=0;j<n;j++)
+            data[j]=(records[j].mask&BOX)?w->surface[records[j].id]:default_surface();
+        bytes+=n*sizeof(Surface);
+    }
+    unsigned flags=(physics?WITH_BODIES:0)|(surfaces?WITH_SURFACES:0);
+    ok=write_binary(path,S3_SCENE,n,flags,
                     (Block){&camera,sizeof(camera)},(Block){records,bytes});
 done:
     arena_free(&temp);

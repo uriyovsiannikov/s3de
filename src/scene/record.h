@@ -11,7 +11,8 @@ typedef struct {
 } Record;
 _Static_assert(sizeof(Record)==112 && sizeof(Camera)==20,"Scene v1 layout");
 
-enum { WITH_BODIES=1 };
+enum { WITH_BODIES=1, WITH_SURFACES=2 };
+_Static_assert(sizeof(Surface)==16,"Scene surface extension");
 _Static_assert(sizeof(Body)==32,"Scene physics extension");
 
 static inline bool valid_camera(Camera c) {
