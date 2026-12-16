@@ -11,6 +11,11 @@ static bool save_options(HWND w,Editor *e) {
     p.debug=ComboBox_GetCurSel(GetDlgItem(w,PROFILE_FIELD))==1;
     p.console=IsDlgButtonChecked(w,LOG_FIELD)==BST_CHECKED;
     p.hot_reload=IsDlgButtonChecked(w,RELOAD_FIELD)==BST_CHECKED;
+    p.packed=IsDlgButtonChecked(w,PACK_FIELD)==BST_CHECKED;
+    p.compile_scripts=IsDlgButtonChecked(w,SCRIPTS_FIELD)==BST_CHECKED;
+    p.compile_shaders=IsDlgButtonChecked(w,SHADERS_FIELD)==BST_CHECKED;
+    p.prune=IsDlgButtonChecked(w,PRUNE_FIELD)==BST_CHECKED;
+    p.symbols=IsDlgButtonChecked(w,SYMBOLS_FIELD)==BST_CHECKED;
     unsigned start=ComboBox_GetCurSel(GetDlgItem(w,START_FIELD));
     for(unsigned i=0;i<e->project.count;i++)
         p.excluded[i]=ListBox_GetSel(GetDlgItem(w,LEVELS_FIELD),i)!=1;
@@ -42,7 +47,9 @@ static INT_PTR CALLBACK procedure(HWND w,UINT msg,WPARAM key,LPARAM data) {
             .lpstrFilter=L"Windows icon\0*.ico\0\0",.Flags=OFN_NOCHANGEDIR|OFN_FILEMUSTEXIST};
         if(GetOpenFileNameW(&dlg)) SetDlgItemTextW(w,ICON_FIELD,file);
     } else if(id==PROFILE_FIELD && HIWORD(key)==CBN_SELCHANGE) {
-        EnableWindow(GetDlgItem(w,RELOAD_FIELD),ComboBox_GetCurSel((HWND)data)==1);
+        build_switches(w,id);
+    } else if(id==PACK_FIELD || id==SCRIPTS_FIELD) {
+        build_switches(w,id);
     } else if(id==IDCANCEL) EndDialog(w,id);
     else if(id==IDOK || id==BUILD_NOW || id==BUILD_RUN) {
         if(save_options(w,e)) EndDialog(w,id);

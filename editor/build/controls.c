@@ -17,9 +17,29 @@ static void edit(HWND w,int id,const wchar_t *caption,const wchar_t *text,int y,
     HWND c=control(w,id,L"EDIT",text,WS_BORDER|ES_AUTOHSCROLL,128,y,id==ICON_FIELD?303:352,24);
     SendMessageW(c,EM_SETLIMITTEXT,limit,0);
 }
+void build_switches(HWND w,int change) {
+    if(change==PROFILE_FIELD) {
+        bool debug=ComboBox_GetCurSel(GetDlgItem(w,PROFILE_FIELD))==1;
+        CheckDlgButton(w,PACK_FIELD,!debug);
+        CheckDlgButton(w,SCRIPTS_FIELD,!debug);
+        CheckDlgButton(w,SHADERS_FIELD,!debug);
+        CheckDlgButton(w,SYMBOLS_FIELD,debug);
+        CheckDlgButton(w,RELOAD_FIELD,debug);
+    }
+    bool pack=IsDlgButtonChecked(w,PACK_FIELD)==BST_CHECKED;
+    if(pack) {
+        CheckDlgButton(w,SCRIPTS_FIELD,BST_CHECKED);
+        CheckDlgButton(w,SHADERS_FIELD,BST_CHECKED);
+    }
+    EnableWindow(GetDlgItem(w,SCRIPTS_FIELD),!pack);
+    EnableWindow(GetDlgItem(w,SHADERS_FIELD),!pack);
+    bool loose=IsDlgButtonChecked(w,SCRIPTS_FIELD)!=BST_CHECKED;
+    if(!loose) CheckDlgButton(w,RELOAD_FIELD,BST_UNCHECKED);
+    EnableWindow(GetDlgItem(w,RELOAD_FIELD),loose);
+}
 bool build_controls(HWND w,Editor *e,const Profile *p) {
     int dpi=GetDpiForWindow(w);
-    RECT r={0,0,MulDiv(500,dpi,96),MulDiv(532,dpi,96)},owner;
+    RECT r={0,0,MulDiv(500,dpi,96),MulDiv(564,dpi,96)},owner;
     AdjustWindowRectExForDpi(&r,GetWindowLongW(w,GWL_STYLE),FALSE,GetWindowLongW(w,GWL_EXSTYLE),dpi);
     GetWindowRect(e->window,&owner);
     int width=r.right-r.left,height=r.bottom-r.top;
@@ -33,8 +53,8 @@ bool build_controls(HWND w,Editor *e,const Profile *p) {
     control(w,ICON_BROWSE,L"BUTTON",L"...",BS_PUSHBUTTON,438,144,42,24);
     label(w,L"Configuration",20,182,108);
     HWND mode=control(w,PROFILE_FIELD,L"COMBOBOX",L"",CBS_DROPDOWNLIST,128,178,352,120);
-    ComboBox_AddString(mode,L"Release   /   Compiled assets and scripts, EXE + S3PAK");
-    ComboBox_AddString(mode,L"Debug   /   Loose files and script sources");
+    ComboBox_AddString(mode,L"Release");
+    ComboBox_AddString(mode,L"Debug");
     ComboBox_SetCurSel(mode,p->debug?1:0);
     label(w,L"Startup scene",20,216,108);
     HWND start=control(w,START_FIELD,L"COMBOBOX",L"",CBS_DROPDOWNLIST|WS_VSCROLL,128,212,352,220);
@@ -47,15 +67,17 @@ bool build_controls(HWND w,Editor *e,const Profile *p) {
         ListBox_SetSel(maps,!p->excluded[i],i);
     }
     ComboBox_SetCurSel(start,e->project.startup);
-    control(w,LOG_FIELD,L"BUTTON",L"Console",BS_AUTOCHECKBOX,20,408,142,24);
-    control(w,RELOAD_FIELD,L"BUTTON",L"Reload scripts in Debug",BS_AUTOCHECKBOX,175,408,290,24);
-    CheckDlgButton(w,LOG_FIELD,p->console?BST_CHECKED:BST_UNCHECKED);
-    CheckDlgButton(w,RELOAD_FIELD,p->hot_reload?BST_CHECKED:BST_UNCHECKED);
-    EnableWindow(GetDlgItem(w,RELOAD_FIELD),p->debug!=0);
-    label(w,L"Only referenced scene resources are exported.",20,442,460);
-    control(w,IDCANCEL,L"BUTTON",L"Cancel",0,20,480,88,32);
-    control(w,IDOK,L"BUTTON",L"Save",0,118,480,88,32);
-    control(w,BUILD_NOW,L"BUTTON",L"Build",0,245,480,88,32);
-    control(w,BUILD_RUN,L"BUTTON",L"Build && Run",BS_DEFPUSHBUTTON,343,480,137,32);
+    const wchar_t *names[]={L"Console",L"Hot reload scripts",L"Pack assets",L"Compile scripts",
+        L"Compile shaders",L"Strip unused assets",L"Script debug info"};
+    unsigned values[]={p->console,p->hot_reload,p->packed,p->compile_scripts,p->compile_shaders,p->prune,p->symbols};
+    for(int i=0;i<7;i++) {
+        control(w,LOG_FIELD+i,L"BUTTON",names[i],BS_AUTOCHECKBOX,20+i%3*156,402+i/3*29,155,25);
+        CheckDlgButton(w,LOG_FIELD+i,values[i]?BST_CHECKED:BST_UNCHECKED);
+    }
+    build_switches(w,0);
+    control(w,IDCANCEL,L"BUTTON",L"Cancel",0,20,510,88,32);
+    control(w,IDOK,L"BUTTON",L"Save",0,118,510,88,32);
+    control(w,BUILD_NOW,L"BUTTON",L"Build",0,245,510,88,32);
+    control(w,BUILD_RUN,L"BUTTON",L"Build && Run",BS_DEFPUSHBUTTON,343,510,137,32);
     return maps && start && mode;
 }
