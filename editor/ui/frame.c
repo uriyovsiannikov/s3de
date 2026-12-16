@@ -3,7 +3,7 @@ static void top(Editor *e) {
     const wchar_t *menus[]={L"File",L"Edit",L"View",L"Scene",L"Build",L"Tools",L"Help"};
     fill(e,(Area){0,0,e->width,35},0x15181e);
     icon(e,LOGO_ICON,22,17,0x93d4ff);
-    label(e,(Area){43,0,66,34},L"S3DE",TEXT,e->title,0);
+    wordmark(e,42,10);
     int x=114;
     for(int i=0;i<7;i++) {
         int width=i==3?62:51;
