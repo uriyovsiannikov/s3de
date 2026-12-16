@@ -1,44 +1,14 @@
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include "s3de/jobs.h"
+#include "pool.h"
 
-struct Jobs {
-    HANDLE threads[16];
-    SRWLOCK lock;
-    CONDITION_VARIABLE start,done;
-    unsigned workers,epoch,pending,count;
-    volatile LONG cursor;
-    bool stop;
-    Task task;
-    void *context;
-};
-static DWORD WINAPI worker(void *arg) {
-    Jobs *j=arg;
-    unsigned seen=0;
-    AcquireSRWLockExclusive(&j->lock);
-    for(;;) {
-        while(!j->stop && seen==j->epoch)
-            SleepConditionVariableSRW(&j->start,&j->lock,INFINITE,0);
-        if(j->stop) break;
-        seen=j->epoch;
-        ReleaseSRWLockExclusive(&j->lock);
-        for(;;) {
-            unsigned i=(unsigned)InterlockedIncrement(&j->cursor)-1;
-            if(i>=j->count) break;
-            j->task(j->context,i);
-        }
-        AcquireSRWLockExclusive(&j->lock);
-        if(!--j->pending) WakeConditionVariable(&j->done);
-    }
-    ReleaseSRWLockExclusive(&j->lock);
-    return 0;
-}
 Jobs *jobs_create(Arena *a,unsigned n) {
     Jobs *j=TAKE(a,Jobs,1);
     if(!j) return NULL;
     *j=(Jobs){0};
     while(j->workers<n && j->workers<16) {
-        HANDLE h=CreateThread(NULL,0,worker,j,0,NULL);
+        Lane *lane=&j->lanes[j->workers];
+        lane->id=j->workers;
+        lane->owner=j;
+        HANDLE h=CreateThread(NULL,0,worker,lane,0,NULL);
         if(!h) break;
         j->threads[j->workers++]=h;
     }
@@ -53,8 +23,11 @@ void jobs_run(Jobs *j,Task task,void *context,unsigned count) {
     AcquireSRWLockExclusive(&j->lock);
     j->context=context;
     j->task=task;
-    j->cursor=0;
-    j->count=count;
+    for(unsigned i=0;i<j->workers;i++) {
+        unsigned begin=(uint64_t)i*count/j->workers;
+        j->lanes[i].end=(uint64_t)(i+1)*count/j->workers;
+        atomic_store(&j->lanes[i].next,begin);
+    }
     j->pending=j->workers;
     ++j->epoch;
     WakeAllConditionVariable(&j->start);
@@ -71,4 +44,10 @@ void jobs_stop(Jobs *j) {
         WaitForSingleObject(j->threads[i],INFINITE);
         CloseHandle(j->threads[i]);
     }
+}
+
+unsigned jobs_stolen(const Jobs *j) {
+    unsigned total=0;
+    for(unsigned i=0;i<j->workers;i++) total+=j->lanes[i].stolen;
+    return total;
 }
