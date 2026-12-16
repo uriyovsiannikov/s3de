@@ -1,0 +1,41 @@
+#include "archive.h"
+#include <stdio.h>
+
+bool archive_pack(const wchar_t *output,wchar_t **inputs,unsigned count) {
+    if(!count || count>65536 || !inputs) return false;
+    Arena table,data={0};
+    unsigned bytes=count*sizeof(Entry);
+    if(!arena_init(&table,bytes)) return false;
+    Entry *entries=TAKE(&table,Entry,count);
+    bool ok=false;
+    size_t total=bytes;
+    for(unsigned i=0;i<count;i++) {
+        const wchar_t *name=inputs[i];
+        for(const wchar_t *p=name;*p;p++) if(*p=='\\' || *p=='/') name=p+1;
+        if(!*name || wcslen(name)>=124) goto done;
+        for(unsigned j=0;j<i;j++) if(!_wcsicmp(name,entries[j].name)) goto done;
+        wcscpy(entries[i].name,name);
+        FILE *f=_wfopen(inputs[i],L"rb");
+        if(!f) goto done;
+        long long n=_fseeki64(f,0,SEEK_END)?-1:_ftelli64(f);
+        fclose(f);
+        if(n<=0 || n>UINT32_MAX || total+n+3>UINT32_MAX) goto done;
+        entries[i].offset=(unsigned)total;
+        entries[i].size=(unsigned)n;
+        total+=(n+3)&~3ll;
+    }
+    if(!arena_init(&data,total-bytes)) goto done;
+    for(unsigned i=0;i<count;i++) {
+        FILE *f=_wfopen(inputs[i],L"rb");
+        if(!f) goto done;
+        void *dest=data.data+(entries[i].offset-bytes);
+        bool read=fread(dest,entries[i].size,1,f)==1 && fgetc(f)==EOF && !ferror(f);
+        fclose(f);
+        if(!read) goto done;
+    }
+    ok=write_binary(output,S3_PAK,count,0,(Block){entries,bytes},(Block){data.data,total-bytes});
+done:
+    arena_free(&data);
+    arena_free(&table);
+    return ok;
+}

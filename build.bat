@@ -8,7 +8,7 @@ set "ZIG_GLOBAL_CACHE_DIR=%CD%\out\cache"
 set "ZIG_LOCAL_CACHE_DIR=%CD%\out\local"
 set "CFLAGS=-target x86_64-windows-gnu -std=c17 -Iinclude -Wall -Wextra -Werror -Os -g0"
 set "LIBS=out\s3de.lib -ld3d11 -ldxguid -ld3dcompiler_47 -luser32 -lole32 -lwindowscodecs -luuid"
-set "MODULES=physics\bounds physics\bvh physics\raycast physics\overlap physics\dynamics physics\character scene\save scene\load io\map io\write assets\obj assets\obj_faces assets\obj_tokens assets\file assets\binary assets\pack assets\import assets\image core\arena core\jobs ecs\world ecs\hierarchy dx11\box dx11\profile dx11\shadow dx11\textures dx11\mesh dx11\post dx11\post_targets dx11\device dx11\targets dx11\shaders dx11\batches dx11\frame dx11\readback"
+set "MODULES=physics\bounds physics\bvh physics\raycast physics\overlap physics\dynamics physics\character scene\save scene\load io\archive io\bundle io\map io\write assets\obj assets\obj_faces assets\obj_tokens assets\file assets\binary assets\pack assets\import assets\image core\arena core\jobs ecs\world ecs\hierarchy dx11\box dx11\profile dx11\shadow dx11\textures dx11\mesh dx11\post dx11\post_targets dx11\device dx11\targets dx11\shaders dx11\batches dx11\frame dx11\readback"
 set "OBJECTS="
 for %%M in (%MODULES%) do (
     "%ZIG%" cc %CFLAGS% -c src\%%M.c -o out\%%~nxM.obj || exit /b 1
@@ -21,6 +21,7 @@ if not exist out\assets mkdir out\assets
 "%ZIG%" cc %CFLAGS% tools\pack.c %LIBS% -municode -s -o out\s3pack.exe || exit /b 1
 out\s3pack.exe mesh assets\lantern.obj out\assets\lantern.s3mesh || exit /b 1
 out\s3pack.exe texture assets\paving.bmp out\assets\paving.s3tex || exit /b 1
+out\s3pack.exe pak out\assets\demo.s3pak out\assets\lantern.s3mesh out\assets\paving.s3tex || exit /b 1
 if /i "%~1"=="capture" goto capture
 if /i "%~1"=="test" goto test
 set "DEMO=S3DE"

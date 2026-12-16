@@ -4,3 +4,4 @@
 #include "s3de/scene.h"
 #include "s3de/binary.h"
 #include "s3de/physics.h"
+#include "s3de/archive.h"

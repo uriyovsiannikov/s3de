@@ -1,8 +1,10 @@
+#include "s3de/archive.h"
 #include "s3de/binary.h"
 #include <stdio.h>
 #include <wchar.h>
 
 int wmain(int argc,wchar_t **argv) {
+    if(argc>=4 && !wcscmp(argv[1],L"pak")) return archive_pack(argv[2],argv+3,argc-3)?0:1;
     if(argc!=4 || (wcscmp(argv[1],L"mesh") && wcscmp(argv[1],L"texture"))) {
         fputs("Usage: s3pack mesh|texture source output\n",stderr);
         return 2;
