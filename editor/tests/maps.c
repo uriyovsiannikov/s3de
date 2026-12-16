@@ -3,6 +3,8 @@
 #include "../ui/ui.h"
 
 bool meridian_snapshot(const wchar_t *,World *,Camera *,bool);
+bool test_branding(Profile *,const wchar_t *);
+bool test_icon(const wchar_t *);
 bool snapshot(Editor *,const wchar_t *);
 #define CHECK_MAP(expr) do { if(!(expr)) { fprintf(log,"Failed at %d: %s\n",__LINE__,#expr); fclose(log); return false; } } while(0)
 bool test_maps(Editor *e) {
@@ -80,10 +82,11 @@ bool test_maps(Editor *e) {
     Profile profile;
     CHECK_MAP(profile_read(e,&profile));
     wcscpy(profile.title,L"Travel");
+    CHECK_MAP(test_branding(&profile,root));
     profile.excluded[0]=1;
-    CHECK_MAP(profile_save(e,&profile) && export_game(e,path));
+    CHECK_MAP(profile_save(e,&profile) && export_game(e,path) && test_icon(path));
     profile.debug=profile.hot_reload=1;
-    CHECK_MAP(profile_save(e,&profile) && export_game(e,path));
+    CHECK_MAP(profile_save(e,&profile) && export_game(e,path) && test_icon(path));
     CHECK_MAP(project_load(e,e->file) && map_path(path,root,L"Meridian.s3scene"));
     e->project=(Project){0};
     CHECK_MAP(project_load(e,path) && e->active_map==3 && e->project.count==6);

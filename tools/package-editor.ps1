@@ -44,7 +44,7 @@ foreach ($build in @($game,$levels)) {
 $profiles = Get-ChildItem -Path "$check\MapTest-*\Builds\Travel-*\Travel.exe" -File
 if (@($profiles).Count -ne 2) { throw 'Expected Release and Debug profiles' }
 foreach ($profile in $profiles) {
-    if ($profile.VersionInfo.ProductName -ne 'Travel') { throw 'Missing game metadata' }
+    if ($profile.VersionInfo.ProductName -ne 'Travel' -or $profile.VersionInfo.FileVersion -ne '2.4.7' -or $profile.VersionInfo.CompanyName -ne 'S3DE Tests') { throw 'Missing game metadata' }
     Invoke-EditorCheck $profile.FullName '--smoke --expect-scene=2'
     Invoke-EditorCheck $profile.FullName '--smoke --scene=5 --expect-scene=2'
 }
