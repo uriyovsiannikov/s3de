@@ -19,6 +19,8 @@ static void shading(Renderer *r) {
     CTX(OMSetDepthStencilState,r->equal,0);
     CTX(PSSetConstantBuffers,0,1,&r->frame);
     CTX(PSSetShaderResources,2,1,&r->mask);
+    CTX(PSSetShaderResources,21,1,&r->details);
+    CTX(PSSetShaderResources,22,1,&r->hd_maps);
     CTX(PSSetShaderResources,4,1,&r->textures);
     CTX(PSSetSamplers,0,1,&r->wrap);
     CTX(PSSetShader,r->ps,NULL,0);

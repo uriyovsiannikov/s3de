@@ -52,7 +52,7 @@ unsigned texture_reserve(Renderer *r) {
     return id;
 }
 bool create_textures(Renderer *r) {
-    D3D11_SAMPLER_DESC s={.Filter=D3D11_FILTER_MIN_MAG_MIP_LINEAR,.MaxLOD=ATLAS_MIPS-1,
+    D3D11_SAMPLER_DESC s={.Filter=D3D11_FILTER_MIN_MAG_MIP_LINEAR,.MaxLOD=12,
         .AddressU=D3D11_TEXTURE_ADDRESS_WRAP,.AddressV=D3D11_TEXTURE_ADDRESS_WRAP,
         .AddressW=D3D11_TEXTURE_ADDRESS_WRAP,.MaxAnisotropy=1,.ComparisonFunc=D3D11_COMPARISON_NEVER};
     CHECK(DEV(CreateSamplerState,&s,&r->wrap));

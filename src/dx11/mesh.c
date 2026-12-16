@@ -52,6 +52,7 @@ void release_slot(Renderer *r,bool mesh,unsigned id) {
         *m=(Mesh){0};
         while(r->mesh_count && !r->meshes[r->mesh_count-1].vertices) r->mesh_count--;
     } else if(!mesh && id<r->layers) {
+        if(r->details) material_detail(r,id,(MaterialDetail){0});
         r->orm[id]=0;
         for(unsigned j=0;j<r->layers;j++) if(r->orm[j]==id) r->orm[j]=0;
         r->occupied[id]=false;
