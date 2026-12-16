@@ -53,6 +53,7 @@ set "MODULES=%MODULES% dx11\skin"
 set "MODULES=%MODULES% animation\blend"
 set "MODULES=%MODULES% animation\player"
 set "MODULES=%MODULES% animation\ik"
+set "MODULES=%MODULES% audio\wave"
 set "OBJECTS="
 set /a INDEX=0
 for %%M in (%MODULES%) do (

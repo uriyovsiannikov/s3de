@@ -25,3 +25,4 @@
 #include "s3de/convex.h"
 #include "s3de/rigid.h"
 #include "s3de/motion.h"
+#include "s3de/audio.h"
