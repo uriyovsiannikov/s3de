@@ -77,5 +77,8 @@ exit /b %errorlevel%
 exit /b %errorlevel%
 :perf
 call "%~f0" bench %2 || exit /b 1
-powershell.exe -NoProfile -File tools\regression.ps1 %2
+"%ZIG%" cc %CFLAGS% tools\regression.c -s -o out\regression.exe || exit /b 1
+set "METRIC=benchmark"
+if /i "%~2"=="gpu" set "METRIC=hardware"
+out\regression.exe out\ref-%METRIC%.csv out\%METRIC%.csv
 exit /b %errorlevel%
