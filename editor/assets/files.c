@@ -7,7 +7,7 @@ static unsigned kind(const wchar_t *s) {
 #define IS(suffix) (!_wcsicmp(ext,L##suffix))
     if(IS(".obj") || IS(".gltf") || IS(".glb") || IS(".s3mesh")) return MODEL_FILE;
     if(IS(".bmp") || IS(".png") || IS(".jpg") || IS(".jpeg") || IS(".s3tex")) return IMAGE_FILE;
-    if(IS(".s3mat")) return MATERIAL_FILE;
+    if(IS(".s3mat") || IS(".s3surface")) return MATERIAL_FILE;
     if(IS(".s3s")) return SCRIPT_FILE;
     if(IS(".s3project")) return SCENE_FILE;
     return 0;
@@ -83,7 +83,7 @@ void attach_asset(Editor *e,int index) {
     } else if(item->kind==SCRIPT_FILE) {
         wcscpy(o->script,item->name); script_open(e,item->name);
     } else if(item->kind==MATERIAL_FILE) {
-        if(!material_load(path,&o->detail)) { notice(e,L"Material load failed"); return; }
+        if(!preset_load(path,o)) { notice(e,L"Material load failed"); return; }
         set_tab(e,MATERIALS);
     }
     checkpoint(e);

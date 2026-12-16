@@ -84,7 +84,7 @@ void action(Editor *e,int cmd,int value) {
     }
     if(cmd==IMPORT_ASSET) {
         wchar_t file[260]={0};
-        if(choose_file(e,file,false,L"Assets\0*.glb;*.gltf;*.obj;*.s3mesh;*.s3tex;*.png;*.bmp;*.jpg;*.s3s;*.s3mat\0\0",NULL))
+        if(choose_file(e,file,false,L"Assets\0*.glb;*.gltf;*.obj;*.s3mesh;*.s3tex;*.png;*.bmp;*.jpg;*.s3s;*.s3mat;*.s3surface\0\0",NULL))
             import_file(e,file);
     }
     if(cmd==NEW_MATERIAL && current(e)) {
@@ -97,8 +97,8 @@ void action(Editor *e,int cmd,int value) {
     }
     if(cmd==SAVE_MATERIAL && current(e)) {
         wchar_t file[260]={0};
-        if(choose_file(e,file,true,L"S3DE material\0*.s3mat\0\0",L"s3mat"))
-            notice(e,material_save(file,current(e)->detail)?L"Detail parameters saved":L"Save failed");
+        if(choose_file(e,file,true,L"S3DE surface\0*.s3surface\0\0",L"s3surface"))
+            notice(e,preset_save(file,current(e))?L"Material saved":L"Save failed");
         refresh_files(e);
     }
 }

@@ -47,7 +47,7 @@ static void materials(Editor *e,Area a) {
     }
     y+=((9/cols+1)-e->scroll[MATERIALS])*33;
     if(y>=a.y && y+26<a.y+a.h) {
-        button(e,(Area){x,y,128,26},L"Save .s3mat",SAVE_MATERIAL,0,true);
+        button(e,(Area){x,y,128,26},L"Save preset",SAVE_MATERIAL,0,true);
         button(e,(Area){x+135,y,90,26},L"Reset",NEW_MATERIAL,0,false);
     }
 }
