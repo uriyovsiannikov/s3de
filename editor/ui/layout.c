@@ -64,7 +64,12 @@ void tabs(Editor *e,int index) {
     Area d=e->docks[index];
     int active=e->layout.active[index],n=0;
     if(active<0 || !d.w || !d.h) return;
-    if(index>=3) SetWindowTextW(e->floating[index-3],names[active]);
+    if(index>=3) {
+        wchar_t title[32]={0};
+        HWND win=e->floating[index-3];
+        GetWindowTextW(win,title,32);
+        if(wcscmp(title,names[active])) SetWindowTextW(win,names[active]);
+    }
     fill(e,d,PANEL);
     fill(e,(Area){d.x,d.y,d.w,33},RAISED);
     for(int i=0;i<PANEL_COUNT;i++) if(e->layout.docks[i]==index) n++;
