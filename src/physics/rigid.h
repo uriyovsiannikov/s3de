@@ -16,3 +16,5 @@ static inline float response(const RigidBody *b,Vec3 point,Vec3 direction) {
 
 void resolve_contact(RigidBody *,RigidBody *,Contact);
 void terrain_contact(RigidBody *,HeightFn,void *,PhysicalMaterial);
+
+void solve_joint(RigidBody *,const RigidJoint *,float dt);

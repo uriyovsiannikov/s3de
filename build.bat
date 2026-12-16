@@ -46,6 +46,7 @@ set "MODULES=%MODULES% physics\epa"
 set "MODULES=%MODULES% physics\sweep_convex"
 set "MODULES=%MODULES% physics\mass"
 set "MODULES=%MODULES% physics\contact"
+set "MODULES=%MODULES% physics\joint"
 set "OBJECTS="
 set /a INDEX=0
 for %%M in (%MODULES%) do (
