@@ -19,3 +19,4 @@ bool make_startup(Editor *);
 bool add_map(Editor *,const wchar_t *,bool);
 bool runtime_assets(Editor *,unsigned,const wchar_t *,bool debug);
 bool sound_dependencies(const wchar_t *,const wchar_t *,const wchar_t *);
+bool profile_copy(Editor *,const wchar_t *,const wchar_t *);

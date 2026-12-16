@@ -48,7 +48,8 @@ bool project_save(Editor *e,const wchar_t *path) {
     }
     Arena a;
     if(!arena_init(&a,sizeof(Document))) return false;
-    bool ok=store_maps(e,root,&p,TAKE(&a,Document,1),same) && manifest_write(path,&p);
+    bool ok=store_maps(e,root,&p,TAKE(&a,Document,1),same) &&
+        profile_copy(e,root,path) && manifest_write(path,&p);
     arena_free(&a);
     if(!ok) return false;
     e->project=p;
