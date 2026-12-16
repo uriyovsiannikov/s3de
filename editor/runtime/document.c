@@ -17,6 +17,7 @@ bool document_valid(const Document *d) {
     for(unsigned i=0;i<TILE_SIDE*TILE_SIDE;i++) if(!isfinite(d->heights[i])) return false;
     for(unsigned i=0;i<OBJECTS;i++) {
         const Object *o=d->items+i;
+        if(!leaf(d->prefab[i])) return false;
         if(!o->mask) continue;
         Affine a;
         Vec3 b=o->box.size;

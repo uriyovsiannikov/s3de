@@ -16,6 +16,7 @@ static void duplicate(Editor *e) {
         unsigned id=map[i]=vacant(e->doc);
         if(id==NO_ID) { restore(e); notice(e,L"Object limit reached"); return; }
         e->doc->items[id]=e->doc->items[i];
+        wcscpy(e->doc->prefab[id],e->doc->prefab[i]);
     }
     for(unsigned i=0;i<OBJECTS;i++) if(copy[i]) {
         Object *o=e->doc->items+map[i];
@@ -52,7 +53,7 @@ void edit_objects(Editor *e,int cmd,int arg) {
     else if(cmd==DELETE_OBJECT) {
         for(unsigned i=0;i<OBJECTS;i++) {
             Object *it=e->doc->items+i;
-            if(e->selected[i]) memset(it,0,sizeof(*it));
+            if(e->selected[i]) { memset(it,0,sizeof(*it)); *e->doc->prefab[i]=0; }
             else if(it->mask && it->parent<OBJECTS && e->selected[it->parent]) it->parent=NO_ID;
         }
         select_item(e,NO_ID,false);

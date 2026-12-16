@@ -41,7 +41,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     e->smoke=e->window_test || strstr(args,"--smoke")!=NULL;
     wchar_t exe[260];
     if(!GetModuleFileNameW(NULL,exe,260) || !file_root(e->exe,exe) ||
-       !arena_init(&e->memory,24*1024*1024) || !open_window(e,app)) return 1;
+       !arena_init(&e->memory,32*1024*1024) || !open_window(e,app)) return 1;
     Renderer *gpu=renderer_create(&e->memory,e->smoke && !e->window_test?NULL:e->view,e->viewport.w,e->viewport.h);
     int status=1;
     if(gpu && editor_init(e,gpu) && pass_init(e) && file_join(e->scene.root,e->exe,L"Workspace")) {

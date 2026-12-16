@@ -19,6 +19,7 @@ typedef struct {
     Vec3 sun;
     float heights[TILE_SIDE*TILE_SIDE];
     Object items[OBJECTS];
+    wchar_t prefab[OBJECTS][80];
 } Document;
 typedef struct {
     World *world;

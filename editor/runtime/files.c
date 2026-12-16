@@ -14,12 +14,15 @@ bool file_root(wchar_t *out,const wchar_t *path) {
     out[end-path]=0;
     return true;
 }
-enum { PROJECT_VERSION=0x53335002 };
+enum { PROJECT_VERSION=0x53335003 };
 bool stage_read(const wchar_t *file,Document *d) {
     Arena a;
     if(!arena_init(&a,sizeof(Document))) return false;
     Document *tmp=TAKE(&a,Document,1);
-    bool ok=save_read(file,PROJECT_VERSION,tmp,sizeof(*tmp)) && document_valid(tmp);
+    memset(tmp,0,sizeof(*tmp));
+    bool ok=save_read(file,PROJECT_VERSION,tmp,sizeof(*tmp)) ||
+        save_read(file,PROJECT_VERSION-1,tmp,offsetof(Document,prefab));
+    ok=ok && document_valid(tmp);
     if(ok) *d=*tmp;
     arena_free(&a);
     return ok;

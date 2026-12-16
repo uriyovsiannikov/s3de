@@ -56,8 +56,8 @@ bool copy_dependencies(Editor *e,const wchar_t *dir) {
     for(unsigned i=0;i<OBJECTS;i++) {
         Object *o=e->doc->items+i;
         if(!o->mask) continue;
-        const wchar_t *names[]={o->model,o->texture,o->script};
-        for(int j=0;j<3;j++) if(*names[j]) {
+        const wchar_t *names[]={o->model,o->texture,o->script,e->doc->prefab[i]};
+        for(int j=0;j<4;j++) if(*names[j]) {
             wchar_t src[260],dst[260];
             if(!file_join(src,e->scene.root,names[j]) || !file_join(dst,dir,names[j])) return false;
             if(_wcsicmp(src,dst) && !CopyFileW(src,dst,TRUE) && !same_contents(src,dst)) return false;
