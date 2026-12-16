@@ -13,6 +13,7 @@ Vertex vsMain(uint v:SV_VertexID,uint i:SV_InstanceID) {
     Instance obj=objects[compact?visibleIDs[i]:i+offset];
     MeshVertex input=vertices[v];
     Vertex o;
+    o.foliage=0;
     o.pos=worldPoint(obj,input.pos);
     o.worldNormal=worldNormal(obj,input.normal);
     float slope=1-saturate(dot(o.worldNormal,normalize(sun)));

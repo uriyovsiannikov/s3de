@@ -46,7 +46,7 @@ Vertex patchVS(uint v:SV_VertexID,uint i:SV_InstanceID) {
     o.worldNormal=turn(input.normal,p.yaw);
     if(isFoliage()) {
         o.worldNormal=normalize(o.worldNormal+float3(0,.57,0));
-        o.material.w=-2;
+        o.foliage=1;
     }
     o.shadow=(world+o.worldNormal*.012);
     o.pos=mul(float4(world,1),view).xyz;

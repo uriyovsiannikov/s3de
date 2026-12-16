@@ -33,6 +33,7 @@ struct Vertex {
     float4 material : TEXCOORD0;
     nointerpolation float4 surface : TEXCOORD3;
     nointerpolation float orm:TEXCOORD4;
+    nointerpolation uint foliage : TEXCOORD5;
     float3 shadow : TEXCOORD1;
     float3 worldNormal : TEXCOORD2;
 };
