@@ -40,7 +40,9 @@ static bool change_scene(Simulation *sim) {
 bool game_frame(Simulation *sim,Camera view,float dt,bool controlled,bool game) {
     if(!sim->stage) return false;
     if(dt>0) {
-        for(int k=1;k<256;k++) sim->host.keys[k]=controlled && (GetAsyncKeyState(k)&0x8000);
+        BYTE keys[256]={0};
+        if(controlled) GetKeyboardState(keys);
+        for(unsigned k=0;k<256;k++) sim->host.keys[k]=(keys[k]&0x80)!=0;
         sim->host.camera=*camera(sim);
         if(!sim_step(sim,dt)) return false;
         *camera(sim)=sim->host.camera;

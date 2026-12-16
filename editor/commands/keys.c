@@ -18,10 +18,10 @@ void key_name(unsigned chord,wchar_t *out) {
     swprintf(out,64,L"%ls%ls%ls",chord&256?L"Ctrl+":L"",chord&512?L"Shift+":L"",key);
 }
 void shortcut(Editor *e,WPARAM key) {
-    if(e->drag || key==VK_CONTROL || key==VK_SHIFT || key==VK_MENU) return;
+    if((e->drag && e->drag!=6) || key==VK_CONTROL || key==VK_SHIFT || key==VK_MENU) return;
     unsigned chord=(unsigned)key+(GetKeyState(VK_CONTROL)&0x8000?256:0)+(GetKeyState(VK_SHIFT)&0x8000?512:0);
     if(e->running && e->game && key!=VK_ESCAPE && chord!=shortcut_for(e,STOP)) {
-        generated_key(&e->play,(unsigned)key);
+        if(!e->paused) generated_key(&e->play,(unsigned)key);
         return;
     }
     if(e->binding) {
