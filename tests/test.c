@@ -36,8 +36,10 @@ void test_convex(void);
 void test_rigid(Jobs *);
 void test_motion(void);
 void test_audio(void);
+void test_ai(void);
 int main(void) {
     test_math();
+    test_ai();
     test_audio();
     test_motion();
     test_convex();
