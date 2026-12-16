@@ -1,6 +1,7 @@
 #include "../assets/assets.h"
 #include "../ui/ui.h"
 #include "../viewport/view.h"
+bool test_scene(Editor *);
 bool test_reload(Editor *);
 bool snapshot(Editor *,const wchar_t *);
 #define VERIFY(expr) do { if(!(expr)) { fprintf(log,"FAILED line %d: %s\n",__LINE__,#expr); fclose(log); return false; } } while(0)
@@ -13,6 +14,7 @@ bool editor_smoke(Editor *e) {
     VERIFY(draw_view(e,0));
     VERIFY(file_join(file,e->exe,L"editor.bmp") && snapshot(e,file));
     VERIFY(e->hit_count>20 && current(e));
+    VERIFY(test_scene(e));
     wchar_t temp[260],name[64];
     swprintf(name,64,L"EditorTest-%lu-%llu",GetCurrentProcessId(),GetTickCount64());
     VERIFY(file_join(temp,e->exe,name) && CreateDirectoryW(temp,NULL));
