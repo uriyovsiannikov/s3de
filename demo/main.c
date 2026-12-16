@@ -1,17 +1,17 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <math.h>
-#include "s3de.h"
+#include "input.h"
+#include "scene.h"
 
 static LRESULT CALLBACK window_proc(HWND window,UINT msg,WPARAM key,LPARAM param) {
+    input_event(window,msg,param);
     if(msg==WM_CLOSE || (msg==WM_KEYDOWN && key==VK_ESCAPE)) {
         PostQuitMessage(0);
         return 0;
     }
     return DefWindowProcW(window,msg,key,param);
 }
-#include "scene.h"
-static int down(int k) { return (GetAsyncKeyState(k)&0x8000)!=0; }
 
 int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     (void)prev;
@@ -22,7 +22,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     if(!RegisterClassW(&wc)) return 1;
     HWND win=CreateWindowExW(0,wc.lpszClassName,L"S3DE  /  Forward+     WASD   Q/E   Space   Esc",
         WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,1280,720,NULL,NULL,app,NULL);
-    if(!win) return 1;
+    if(!win || !input_init(win)) return 1;
     Arena a;
     if(!arena_init(&a,2*1024*1024)) return 1;
     World *w=world_create(&a);
@@ -33,10 +33,10 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     if(!r || !w || !jobs) goto end;
     unsigned ids[LAMPS];
     scene(w,ids);
-    Vec3 cam={0,4,-6};
+    Camera cam={{0,5,-6},0,-.23f};
     if(smoke) {
         animate(w,ids,0);
-        status=render(r,w,jobs,cam)?0:1;
+        status=render_camera(r,w,jobs,cam)?0:1;
         goto end;
     }
     LARGE_INTEGER freq,last,now;
@@ -63,14 +63,10 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
         QueryPerformanceCounter(&now);
         float dt=fminf(.05f,(float)(now.QuadPart-last.QuadPart)/freq.QuadPart);
         last=now;
-        if(GetForegroundWindow()==win) {
-            cam.x+=(down('D')-down('A'))*dt*7;
-            cam.y+=(down('E')-down('Q'))*dt*7;
-            cam.z+=(down('W')-down('S'))*dt*7;
-        }
+        if(GetForegroundWindow()==win) fly(&cam,dt);
         if(!paused) t+=dt;
         animate(w,ids,t);
-        if(!render(r,w,jobs,cam)) goto end;
+        if(!render_camera(r,w,jobs,cam)) goto end;
     }
 end:
     if(status && !smoke) MessageBoxW(win,L"Check Direct3D 11 and forward.hlsl next to S3DE.exe.",L"S3DE",MB_ICONERROR);
