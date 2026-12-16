@@ -1,7 +1,7 @@
 #include "ui.h"
 #include <shellapi.h>
 
-static int home(int id) { return id==TREE?0:id==INSPECTOR?1:2; }
+static int default_dock(int id) { return id==TREE?0:id==INSPECTOR?1:2; }
 
 void reattach(Editor *e,int id) {
     HWND win=e->floating[id];
@@ -39,7 +39,7 @@ bool detach(Editor *e,int id,RECT r) {
 }
 void restore_windows(Editor *e) {
     for(int i=0;i<PANEL_COUNT;i++) if(e->layout.docks[i]==i+3 &&
-        !detach(e,i,e->layout.floating[i])) dock_tab(e,i,home(i));
+        !detach(e,i,e->layout.floating[i])) dock_tab(e,i,default_dock(i));
 }
 void paint_windows(Editor *e) {
     int dpi=e->dpi,mouse=e->mx;
