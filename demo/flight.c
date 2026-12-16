@@ -25,7 +25,7 @@ bool flight_init(Renderer *r,World *w,const wchar_t *path,bool packed) {
     if(!pool) return false;
     for(unsigned i=0;i<2;i++) {
         Moth *b=pair+i;
-        b->model=load(path,packed);
+        b->model=i?animation_instance(&storage,pair[0].model):load(path,packed);
         b->mesh=animation_upload(r,b->model);
         if(b->mesh==MAX_MESHES) return false;
         Entity e=spawn(w,(Vec3){0});
@@ -48,6 +48,7 @@ static Vec3 position(unsigned i,float t) {
     return (Vec3){3.2f*cosf(a-.7f),2.65f+.82f*sinf(1.7f*a),2+1.5f*sinf(a)};
 }
 bool flight_frame(Renderer *r,World *w,float t) {
+    if(!isfinite(t)) return false;
     if(t<previous || t-previous>2) {
         particles_clear(pool);
         previous=t-1.7f;

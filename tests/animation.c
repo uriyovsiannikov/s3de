@@ -14,6 +14,8 @@ void test_animation(Renderer *r,World *w) {
     const MeshVertex *v=animation_vertices(m,&n);
     assert(v && n==120 && fabsf(v[0].position.x-(.2f-.02f*sinf(.9f)))<.0001f);
     Vec3 folded=v[1].position;
+    AnimatedModel *copy=animation_instance(&a,m);
+    assert(copy && copy->clips==m->clips && copy->mesh.vertices==m->mesh.vertices);
     unsigned mesh=animation_upload(r,m);
     assert(mesh<MAX_MESHES && !animation_update(r,0,m));
     world_reset(w);
@@ -28,6 +30,7 @@ void test_animation(Renderer *r,World *w) {
     assert(fabsf(v[0].position.y-.153125f)<.0001f);
     assert(fabsf(v[1].position.x-(.2f+.65f*cosf(.425f)))<.0001f);
     assert(animation_sample(m,0,.3f,false) && animation_update(r,mesh,m));
+    assert(animation_vertices(copy,NULL)[1].position.z==folded.z);
     unsigned after=red_pixel(r,w,cam,settings);
     printf("Skinning WARP red %u -> %u\n",before,after);
     fflush(stdout);
