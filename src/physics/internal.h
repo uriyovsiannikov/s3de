@@ -16,3 +16,4 @@ struct Physics {
     Split order[CAPACITY];
 };
 void bvh_refit(Physics *,unsigned id);
+bool sweep(const Physics *,Vec3 origin,Vec3 half,Vec3 dir,float limit,unsigned skip,RayHit *);

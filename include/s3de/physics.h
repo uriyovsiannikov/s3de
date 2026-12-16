@@ -9,3 +9,5 @@ Aabb body_bounds(Affine transform,Vec3 half);
 
 Physics *physics_create(Arena *,World *);
 bool physics_sync(Physics *);
+
+bool raycast(const Physics *,Vec3 origin,Vec3 direction,float distance,RayHit *hit);
