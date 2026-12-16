@@ -14,6 +14,8 @@ typedef struct {
     unsigned sequence;
     float shift[2];
     ID3D11PixelShader *atmosphere,*outdoor,*volume;
+    ID3D11PixelShader *diffuse;
+    Image skin;
     Image hdr,glow,scratch,ao;
     ID3D11PixelShader *occlusion;
     ID3D11PixelShader *bright,*blur_x,*blur_y;
@@ -29,3 +31,4 @@ void post_destroy(Post *);
 void post_finish(Renderer *);
 void post_occlusion(Renderer *);
 void sky_draw(Renderer *);
+bool diffusion_prepare(Renderer *);

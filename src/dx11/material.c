@@ -40,6 +40,11 @@ bool material_detail(Renderer *r,unsigned id,MaterialDetail d) {
             .Buffer.NumElements=MAX_TEXTURES};
         CHECK(DEV(CreateShaderResourceView,(ID3D11Resource*)r->detail_buffer,&srv,&r->details));
     }
+    if(r->scatters[id]!=(d.subsurface>0)) {
+        if(d.subsurface>0) r->scattering_layers++;
+        else r->scattering_layers--;
+        r->scatters[id]=d.subsurface>0;
+    }
     D3D11_BOX box={id*sizeof(d),0,0,(id+1)*sizeof(d),1,1};
     CTX(UpdateSubresource,(ID3D11Resource*)r->detail_buffer,0,&box,&d,0,0);
     return true;

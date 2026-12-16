@@ -54,3 +54,4 @@ struct Vertex {
 #include "outdoor.hlsli"
 #include "temporal.hlsli"
 #include "skin.hlsli"
+#include "diffusion.hlsli"

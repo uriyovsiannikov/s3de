@@ -6,7 +6,7 @@ bool render(Renderer *r,World *w,Jobs *jobs,Vec3 camera) {
 bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     double start=cpu_ms();
     r->stats=(FrameStats){0};
-    if(!resolution_tick(r)) return false;
+    if(!resolution_tick(r) || !diffusion_prepare(r)) return false;
     if(r->outdoors && !sky_prepare(r)) return false;
     if(!update_transforms_parallel(w,jobs) || !instances_reserve(r,w->groups.render_count)) return false;
     r->world=w;

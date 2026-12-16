@@ -72,7 +72,7 @@ float4 shadeSurface(Vertex v,bool advanced) {
         }
     }
     float gloss=(1-smoothstep(.08,.47,v.surface.y*orm.g))*(.04+.76*s.metal);
-    return float4(clamp(sum+max(0,v.material.w)*base,0,65504),outdoors?gloss:1);
+    return float4(clamp(sum+max(0,v.material.w)*base,0,65504),d.scatter>0?-d.scatter:(outdoors?gloss:1));
 }
 
 float4 psMain(Vertex v):SV_Target { return shadeSurface(v,false); }

@@ -50,7 +50,8 @@ struct Renderer {
     unsigned layers,allocated_layers;
     ID3D11ShaderResourceView *details,*hd_maps;
     ID3D11Buffer *detail_buffer;
-    unsigned hd_layers,probe_capacity;
+    unsigned hd_layers,probe_capacity,scattering_layers;
+    bool scatters[MAX_TEXTURES];
     ID3D11Buffer *probe_data;
     ID3D11ShaderResourceView *radiance;
     unsigned orm[MAX_TEXTURES];

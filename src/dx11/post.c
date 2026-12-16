@@ -30,6 +30,12 @@ void post_occlusion(Renderer *r) {
 void post_finish(Renderer *r) {
     Post *p=&r->post;
     ID3D11ShaderResourceView *source=p->hdr.srv;
+    if(r->scattering_layers && !r->mode) {
+        CTX(OMSetRenderTargets,0,NULL,NULL);
+        CTX(PSSetShaderResources,1,1,&r->depth);
+        fullscreen(r,p->diffuse,p->skin.rt,source,r->width,r->height);
+        source=p->skin.srv;
+    }
     if(r->outdoors && !r->mode) {
         CTX(OMSetRenderTargets,0,NULL,NULL);
         CTX(PSSetShaderResources,1,1,&r->depth);
