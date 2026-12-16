@@ -19,3 +19,4 @@ _Static_assert(sizeof(Header)==32,"S3DB v1 header");
 
 const Header *map_binary(const wchar_t *path,unsigned type);
 void close_binary(const Header *file);
+bool write_binary(const wchar_t *path,unsigned type,unsigned count,unsigned extra,Block a,Block b);

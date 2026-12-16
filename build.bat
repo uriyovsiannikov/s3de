@@ -8,7 +8,7 @@ set "ZIG_GLOBAL_CACHE_DIR=%CD%\out\cache"
 set "ZIG_LOCAL_CACHE_DIR=%CD%\out\local"
 set "CFLAGS=-target x86_64-windows-gnu -std=c17 -Iinclude -Wall -Wextra -Werror -Os -g0"
 set "LIBS=out\s3de.lib -ld3d11 -ldxguid -ld3dcompiler_47 -luser32 -lole32 -lwindowscodecs -luuid"
-set "MODULES=io\map assets\obj assets\obj_faces assets\obj_tokens assets\file assets\image core\arena core\jobs ecs\world ecs\hierarchy dx11\box dx11\profile dx11\shadow dx11\textures dx11\mesh dx11\device dx11\targets dx11\shaders dx11\batches dx11\frame dx11\readback"
+set "MODULES=io\map io\write assets\obj assets\obj_faces assets\obj_tokens assets\file assets\image core\arena core\jobs ecs\world ecs\hierarchy dx11\box dx11\profile dx11\shadow dx11\textures dx11\mesh dx11\device dx11\targets dx11\shaders dx11\batches dx11\frame dx11\readback"
 set "OBJECTS="
 for %%M in (%MODULES%) do (
     "%ZIG%" cc %CFLAGS% -c src\%%M.c -o out\%%~nxM.obj || exit /b 1
