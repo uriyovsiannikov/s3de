@@ -2,6 +2,7 @@
 #include "../ui/ui.h"
 #include "../viewport/view.h"
 bool test_prefab(Editor *);
+bool test_viewport(Editor *);
 bool test_scene(Editor *);
 bool test_reload(Editor *);
 bool snapshot(Editor *,const wchar_t *);
@@ -26,6 +27,7 @@ bool editor_smoke(Editor *e) {
     action(e,DEFAULT_KEYS,0);
     action(e,THEME,0);
     action(e,RESUME,0);
+    VERIFY(test_viewport(e));
     VERIFY(test_scene(e));
     wchar_t temp[260],name[64];
     swprintf(name,64,L"EditorTest-%lu-%llu",GetCurrentProcessId(),GetTickCount64());
