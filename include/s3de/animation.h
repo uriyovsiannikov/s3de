@@ -13,3 +13,4 @@ bool animation_update(Renderer *,unsigned mesh,const AnimatedModel *);
 AnimatedModel *animation_decode(Arena *,const void *bytes,size_t size,unsigned mesh_node);
 // The source arena must outlive the new instance.
 AnimatedModel *animation_instance(Arena *,const AnimatedModel *source);
+bool animation_pack(Arena *scratch,const wchar_t *source,unsigned node,const wchar_t *output);
