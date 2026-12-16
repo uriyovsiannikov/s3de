@@ -5,7 +5,7 @@ typedef struct {
     Renderer *renderer;
     RenderSettings *settings;
     Pointer mouse;
-    bool menu,console,profile,paused,walking;
+    bool menu,console,profile,paused,walking,valley;
     unsigned preset;
     wchar_t entry[80],reply[100];
 } Hud;

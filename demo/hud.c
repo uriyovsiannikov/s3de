@@ -35,9 +35,9 @@ static void settings(UI *u,Hud *hud) {
 void hud_draw(UI *u,void *context,float w,float h) {
     Hud *hud=context;
     Panel p=ui_panel(u,NULL,(Rect){20,20,245,78});
-    ui_text(u,ui_row(&p,26),L"МЕРИДИАН    /    01",0xff8affdf,true);
+    ui_text(u,ui_row(&p,26),hud->valley?L"ПЕРЕВАЛ    /    02":L"МЕРИДИАН    /    01",0xff8affdf,true);
     ui_text(u,ui_row(&p,23),hud->paused?L"Пауза    ·    P  продолжить":
-        hud->walking?L"Пешком    ·    F  полёт":L"Полёт    ·    F  идти пешком",0xfff1f5fa,false);
+        hud->valley?L"T  Время    ·    R  Погода":hud->walking?L"Пешком    ·    F  полёт":L"Полёт    ·    F  идти пешком",0xfff1f5fa,false);
     if(hud->profile) profile(u,hud,w-370);
     if(hud->menu) settings(u,hud);
     if(hud->console) {

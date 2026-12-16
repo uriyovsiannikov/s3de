@@ -68,7 +68,7 @@ if /i "%~1"=="test" goto test
 call :game || exit /b 1
 set "DEMO=S3DE"
 if /i "%~1"=="preview" set "DEMO=S3DE-preview"
-"%ZIG%" cc %CFLAGS% demo\main.c demo\loop.c demo\session.c demo\console.c demo\diagnostics.c demo\scene.c demo\hall.c %ALPINE% demo\flight.c demo\hud.c demo\assets.c demo\surfaces.c demo\input.c %LIBS% -Wl,--subsystem,windows -s -o out\%DEMO%.exe || exit /b 1
+"%ZIG%" cc %CFLAGS% demo\main.c demo\alpine\run.c demo\loop.c demo\session.c demo\console.c demo\diagnostics.c demo\scene.c demo\hall.c %ALPINE% demo\flight.c demo\hud.c demo\assets.c demo\surfaces.c demo\input.c %LIBS% -Wl,--subsystem,windows -s -o out\%DEMO%.exe || exit /b 1
 exit /b 0
 :test
 "%ZIG%" cc %CFLAGS% -shared demo\game.c -o out\test1.dll || exit /b 1
@@ -81,7 +81,7 @@ out\test.exe
 exit /b %errorlevel%
 :capture
 "%ZIG%" cc %CFLAGS% tests\capture.c demo\scene.c demo\hall.c %ALPINE% demo\flight.c demo\hud.c demo\assets.c demo\surfaces.c %LIBS% -o out\capture.exe || exit /b 1
-out\capture.exe
+out\capture.exe %2 %3
 exit /b %errorlevel%
 :benchmark
 "%ZIG%" cc %CFLAGS% tools\bench.c %LIBS% -o out\bench.exe || exit /b 1

@@ -5,6 +5,7 @@
 #include "scene.h"
 #include "flight.h"
 #include "loop.h"
+#include "alpine/run.h"
 
 static LRESULT CALLBACK window_proc(HWND window,UINT msg,WPARAM key,LPARAM param) {
     if(msg==WM_DPICHANGED) {
@@ -23,6 +24,7 @@ static LRESULT CALLBACK window_proc(HWND window,UINT msg,WPARAM key,LPARAM param
 
 int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     (void)prev;
+    bool valley=!strstr(args,"--meridian");
     bool smoke=strstr(args,"--smoke")!=NULL;
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     WNDCLASSW wc={.hInstance=app,.lpfnWndProc=window_proc,.lpszClassName=L"S3DE",
@@ -32,7 +34,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
         WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,1280,720,NULL,NULL,app,NULL);
     if(!win || !input_init(win)) return 1;
     Arena a;
-    if(!arena_init(&a,3*1024*1024)) return 1;
+    if(!arena_init(&a,(valley?9:4)*1024*1024)) return 1;
     World *w=world_create(&a);
     Jobs *jobs=jobs_create(&a,4);
     unsigned width=1280,height=720;
@@ -40,6 +42,10 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     int status=1;
     if(!r || !w || !jobs) goto end;
     renderer_gpu_culling(r,true);
+    if(valley) {
+        status=run_valley(win,show,&a,r,w,jobs,smoke);
+        goto end;
+    }
     unsigned ids[LAMPS];
     if(!scene(r,w,ids)) goto end;
     Physics *physics=physics_create(&a,w);
@@ -60,7 +66,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     status=run_demo(win,show,physics,w,r,jobs,ids,cam,width,height);
 end:
     if(status && !smoke) MessageBoxW(win,L"Check Direct3D 11, shader files and the assets folder next to S3DE.exe.",L"S3DE",MB_ICONERROR);
-    demo_unload();
+    if(!valley) demo_unload();
     renderer_destroy(r);
     jobs_stop(jobs);
     arena_free(&a);
