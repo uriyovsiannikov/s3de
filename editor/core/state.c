@@ -31,9 +31,9 @@ bool editor_init(Editor *e,Renderer *gpu) {
     e->brush=1;
     starter(e->doc);
     e->camera=e->doc->camera;
-    select_item(e,2,false);
+    for(unsigned i=0;i<OBJECTS;i++) e->collapsed[i]=e->doc->items[i].mask==POSITION;
+    select_item(e,6,false);
     history_reset(e);
-    refresh_files(e);
     notice(e,L"Scene ready");
     return e->physics && sync_scene(e);
 }
