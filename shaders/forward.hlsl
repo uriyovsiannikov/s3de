@@ -49,3 +49,4 @@ struct Vertex {
 #include "population.hlsli"
 #include "outdoor.hlsli"
 #include "temporal.hlsli"
+#include "skin.hlsli"

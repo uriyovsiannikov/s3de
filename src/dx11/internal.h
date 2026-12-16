@@ -57,7 +57,7 @@ struct Renderer {
     ID3D11DeviceContext *c;
     IDXGISwapChain *swap;
     ID3D11VertexShader *vs;
-    ID3D11ComputeShader *cs;
+    ID3D11ComputeShader *cs,*skin;
     ID3D11PixelShader *ps,*decode_bc;
     ID3D11DepthStencilState *equal;
     ID3D11Buffer *frame,*instances;

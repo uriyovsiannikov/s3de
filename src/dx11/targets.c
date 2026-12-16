@@ -30,7 +30,7 @@ void renderer_destroy(Renderer *r) {
     DROP(r->mip_view); DROP(r->mip_source);
     DROP(r->textures); DROP(r->atlas); DROP(r->wrap);
     DROP(r->objects); DROP(r->instances); DROP(r->frame); DROP(r->batch);
-    DROP(r->vs); DROP(r->cs); DROP(r->ps); DROP(r->decode_bc); DROP(r->equal);
+    DROP(r->vs); DROP(r->cs); DROP(r->skin); DROP(r->ps); DROP(r->decode_bc); DROP(r->equal);
     DROP(r->probe);
     DROP(r->swap); DROP(r->c); DROP(r->d);
 }

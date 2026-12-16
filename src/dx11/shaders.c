@@ -40,6 +40,7 @@ bool shaders(Renderer *r) {
         {"patchVS",.vs=&r->populations.vs},
         {"patchShadow",.vs=&r->populations.shadow},
         {"filterCS",.cs=&r->cull.filter},
+        {"skinCS",.cs=&r->skin},
         {"csMain",.cs=&r->cs},
         {"psMain",.ps=&r->ps},
         {"shadowMain",.vs=&r->shadow_vs},
