@@ -50,6 +50,9 @@ int main(int argc,char **argv) {
         Jobs *jobs=jobs_create(&a,4);
         bool success=r && w && jobs && valley_create(&v,&a,r,w);
         bool living=!strcmp(argv[1],"living");
+        bool shore=!strcmp(argv[1],"shore"),aerial=!strcmp(argv[1],"aerial");
+        if(shore) c=(Camera){{2,1.9f,-21},.49f,-.21f};
+        if(aerial) c=(Camera){{-12,44,-30},.47f,-.67f};
         Life life={.valley=&v};
         if(living && success) {
             success=figure_build(w,&life.player,false) && herd_create(&life,&a,w) && props_create(&life,&a,w);
@@ -73,7 +76,8 @@ int main(int argc,char **argv) {
         if(argc>2) v.weather=(float)atof(argv[2]);
         for(unsigned i=0;i<3 && success;i++)
             success=valley_frame(&v,r,w,jobs,c,0) && render_camera(r,w,jobs,c);
-        if(success) success=write_frame(r,living?"out/living.bmp":"out/valley.bmp");
+        const char *path=shore?"out/shore.bmp":aerial?"out/aerial.bmp":living?"out/living.bmp":"out/valley.bmp";
+        if(success) success=write_frame(r,path);
         background_join(&v.foliage);
         if(v.terrain) terrain_clear(v.terrain,r,w);
         jobs_stop(jobs);
