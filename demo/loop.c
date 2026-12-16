@@ -4,6 +4,7 @@
 #include "input.h"
 #include "player.h"
 #include "effects.h"
+#include "diagnostics.h"
 #include "snapshot.h"
 
 int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
@@ -14,6 +15,7 @@ int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
     ShowWindow(win,show);
     float t=0,accumulator=0;
     bool paused=false;
+    Diagnostics diagnostics={0};
     Player player={0};
     RenderSettings effects=render_defaults();
     for(;;) {
@@ -21,6 +23,7 @@ int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
         while(PeekMessageW(&m,NULL,0,0,PM_REMOVE)) {
             if(m.message==WM_QUIT) return 0;
             if(m.message==WM_KEYDOWN && !(m.lParam&(1L<<30))) {
+                diagnostic_key(&diagnostics,r,m.wParam);
                 effects_key(r,&effects,m.wParam);
                 if(m.wParam=='F') toggle_walk(&player,cam);
                 if(m.wParam=='P' || (m.wParam==VK_SPACE && !player.walking)) paused=!paused;
@@ -64,8 +67,9 @@ int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
             animate(w,ids,t);
         }
         advance_player(&player,&cam,physics,walk,dt);
+        diagnostic_draw(&diagnostics,r,physics,win);
         demo_refresh(r);
         if(!render_camera(r,w,jobs,cam)) return 1;
-        update_title(win,renderer_stats(r),elapsed,physics,cam,player.walking);
+        if(!diagnostics.timing) update_title(win,renderer_stats(r),elapsed,physics,cam,player.walking);
     }
 }
