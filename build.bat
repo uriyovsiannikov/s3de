@@ -7,6 +7,7 @@ if not exist out mkdir out
 set "ZIG_GLOBAL_CACHE_DIR=%CD%\out\cache"
 set "ZIG_LOCAL_CACHE_DIR=%CD%\out\local"
 set "CFLAGS=-target x86_64-windows-gnu -std=c17 -Iinclude -Wall -Wextra -Werror -Os -g0"
+if /i "%~1"=="game" goto game
 set "ENGINE=s3de"
 if /i "%~1"=="bench" (
     set "ENGINE=stress"
@@ -42,6 +43,7 @@ out\s3pack.exe pak out\assets\demo.s3pak out\assets\lantern.s3mesh out\assets\pa
 if /i "%~1"=="shader-test" goto shader-test
 if /i "%~1"=="capture" goto capture
 if /i "%~1"=="test" goto test
+call :game || exit /b 1
 set "DEMO=S3DE"
 if /i "%~1"=="preview" set "DEMO=S3DE-preview"
 "%ZIG%" cc %CFLAGS% demo\main.c demo\loop.c demo\diagnostics.c demo\scene.c demo\assets.c demo\surfaces.c demo\input.c %LIBS% -Wl,--subsystem,windows -s -o out\%DEMO%.exe || exit /b 1
@@ -66,4 +68,7 @@ if not exist out\shader-test mkdir out\shader-test
 copy /y shaders\*.hlsl* out\shader-test\ >nul || exit /b 1
 "%ZIG%" cc %CFLAGS% tests\shader_reload.c %LIBS% -o out\shader-test\reload.exe || exit /b 1
 out\shader-test\reload.exe
+exit /b %errorlevel%
+:game
+"%ZIG%" cc %CFLAGS% -shared demo\game.c -s -o out\game.dll
 exit /b %errorlevel%
