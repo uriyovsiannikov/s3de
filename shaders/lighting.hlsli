@@ -7,6 +7,7 @@ float4 psMain(Vertex v):SV_Target {
     float3 encoded=albedo.Sample(wrapUV,v.material.xyz).rgb;
     float3 base=lerp(encoded/12.92,pow(saturate((encoded+.055)/1.055),2.4),step(.04045,encoded))*v.color;
     Shading s=prepareSurface(mappedNormal(v),v.pos,saturate(base),v.surface.xy);
+    if(debugMode==1) return float4(s.n*.5+.5,1);
     float3 sunDir=mul(normalize(sun),(float3x3)view);
     float3 sum=.075*s.base*(1-s.metal)+.035*s.f0;
     if(aoStrength>0) sum*=ambientVisibility(v.clip.xy,v.pos.z);

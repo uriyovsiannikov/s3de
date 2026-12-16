@@ -6,3 +6,4 @@
 #include "s3de/physics.h"
 #include "s3de/archive.h"
 #include "s3de/resources.h"
+#include "s3de/debug.h"

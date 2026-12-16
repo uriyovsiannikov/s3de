@@ -9,6 +9,7 @@ cbuffer Frame : register(b0) {
     Lamp lights[64];
     row_major float4x4 view;
     float exposure,bloomStrength,aoStrength,shadowSoftness;
+    uint debugMode,gpuVisibility; uint2 unusedFrame;
 };
 StructuredBuffer<Instance> objects : register(t0);
 Texture2D<float> depthTex : register(t1);
@@ -28,8 +29,8 @@ struct Vertex {
 #include "shadow.hlsli"
 #include "geometry.hlsli"
 #include "tiles.hlsli"
+#include "hiz.hlsli"
 #include "post.hlsli"
 #include "occlusion.hlsli"
 #include "lighting.hlsli"
-#include "hiz.hlsli"
 #include "cull.hlsli"

@@ -36,7 +36,15 @@ void post_finish(Renderer *r) {
         fullscreen(r,p->blur_y,p->glow.rt,p->scratch.srv,w,h);
         CTX(PSSetShaderResources,7,1,&p->glow.srv);
     }
+    CTX(PSSetShaderResources,1,1,&r->depth);
+    CTX(PSSetShaderResources,10,1,&r->cull.z.all);
     fullscreen(r,p->tone,r->target,p->hdr.srv,r->width,r->height);
     ID3D11ShaderResourceView *none=NULL;
     CTX(PSSetShaderResources,7,1,&none);
+    CTX(PSSetShaderResources,1,1,&none);
+    CTX(PSSetShaderResources,10,1,&none);
+}
+
+void debug_view(Renderer *r,DebugView mode) {
+    if((unsigned)mode<VIEW_COUNT) r->mode=mode;
 }

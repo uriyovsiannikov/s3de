@@ -1,4 +1,4 @@
-Texture2D<float2> aoDepth : register(t8);
+
 
 float3 reconstruct(int2 p) {
     p=clamp(p,0,int2(resolution)-1);
