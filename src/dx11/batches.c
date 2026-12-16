@@ -11,10 +11,10 @@ static void gather(void *ctx,unsigned group) {
     unsigned end=(group+1)*w->groups.render_count/16;
     for(unsigned row=begin;row<end;row++) {
         unsigned i=w->groups.render_ids[row];
-        if( w->mesh[i]>=r->mesh_count || !r->meshes[w->mesh[i]].vertices) continue;
+        if(w->mesh[i]>=r->mesh_count || !r->meshes[w->mesh[i]].vertices) continue;
         Box b=w->box[i];
         Transform shape=transform_at((Vec3){0});
-        shape.rotation=axis_angle((Vec3){0,1,0},b.yaw);
+        if(b.yaw!=0) shape.rotation=axis_angle((Vec3){0,1,0},b.yaw);
         shape.scale=b.size;
         Affine local;
         if(!affine_local(shape,&local)) continue;

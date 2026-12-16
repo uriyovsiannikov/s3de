@@ -16,6 +16,10 @@ static inline bool affine_local(Transform t,Affine *out) {
     float n=dot3(q.v,q.v)+q.w*q.w;
     if(!(n>0) || !isfinite(n) || !finite3(t.position) || !finite3(t.scale) ||
        t.scale.x<=0 || t.scale.y<=0 || t.scale.z<=0) return false;
+    if(q.v.x==0 && q.v.y==0 && q.v.z==0) {
+        *out=(Affine){{t.scale.x,0,0},{0,t.scale.y,0},{0,0,t.scale.z},t.position};
+        return true;
+    }
     float inv=1/sqrtf(n);
     q.v=vscale(q.v,inv);
     q.w*=inv;
