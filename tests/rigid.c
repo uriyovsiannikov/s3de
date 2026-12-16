@@ -4,8 +4,8 @@
 #include <assert.h>
 
 static float floor_height(float x,float z,void *ctx) {
-    (void)x; (void)z; (void)ctx;
-    return 0;
+    (void)z;
+    return ctx?x*.25f:0;
 }
 static float gap(RigidBody *b,RigidJoint j) {
     Convex a=b[j.a].shape,c=b[j.b].shape;
@@ -45,6 +45,16 @@ void test_rigid(Jobs *jobs) {
     b[1].velocity.x=5;
     for(unsigned i=0;i<120;i++) assert(rigid_step(&scene,NULL,PHYSICS_DT));
     assert(fabsf(gap(b,spring)-1)<.001f);
+    spring=(RigidJoint){.type=JOINT_HINGE,.b=1,.anchor_a={1,0,0},.axis_a={0,1,0},.axis_b={0,1,0}};
+    b[1].shape.rotation=axis_angle((Vec3){0,0,1},.5f);
+    for(unsigned i=0;i<60;i++) assert(rigid_step(&scene,NULL,PHYSICS_DT));
+    Vec3 axis=rotate3(b[1].shape.rotation,spring.axis_b);
+    assert(axis.y>.999f && gap(b,spring)<.001f);
+    ball.center=(Vec3){0,.3f,0};
+    assert(rigid_init(b,ball,1,(PhysicalMaterial){0}));
+    scene=(RigidScene){.bodies=b,.count=1,.height=floor_height,.height_context=b,.gravity={0,-10,0}};
+    for(unsigned i=0;i<120;i++) assert(rigid_step(&scene,jobs,PHYSICS_DT));
+    assert(b->shape.center.x<-.8f && b->shape.center.y-b->shape.center.x*.25f>.24f);
     Ragdoll d;
     assert(ragdoll_init(&d,(Vec3){0,1,0},1.8f,70));
     scene=(RigidScene){.bodies=d.bodies,.count=RAGDOLL_BODIES,.joints=d.joints,
