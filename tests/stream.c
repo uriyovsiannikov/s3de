@@ -1,4 +1,4 @@
-#include "../src/dx11/internal.h"
+#include "../src/resources/internal.h"
 #include "effects.h"
 #include "../src/assets/dds.h"
 
@@ -44,8 +44,15 @@ void test_stream(Renderer *r,World *w) {
     resource_release(m,cached);
     other=resource_acquire(m,ASSET_TEXTURE,L"out/assets/paving.s3tex",NULL);
     assert(resources_wait(m,other,5000) && resource_slot(m,other)==layer);
+    m->ceiling=LAYER_BYTES*2;
+    budget_apply(m,(VideoMemory){8*LAYER_BYTES,9*LAYER_BYTES});
+    assert(!resources_limit(m) && !make_room(m,1));
+    assert(resource_state(m,other)==ASSET_READY && resources_resident(m)==LAYER_BYTES);
     resource_release(m,other);
-    assert(resources_budget(m,0) && !resources_resident(m) && !resources_destroy(m));
+    assert(!resources_resident(m));
+    budget_apply(m,(VideoMemory){8*LAYER_BYTES,2*LAYER_BYTES});
+    assert(resources_limit(m)==2*LAYER_BYTES && make_room(m,LAYER_BYTES));
+    assert(resources_budget(m,0) && !m->ceiling && !resources_resident(m) && !resources_destroy(m));
     world_reset(w);
     puts("BC1-7, ORM, deferred texture load and budget eviction OK");
 }
