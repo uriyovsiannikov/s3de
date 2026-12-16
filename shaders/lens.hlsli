@@ -10,10 +10,8 @@ float3 lensColor(Screen s,float4 center) {
     }
     float3 sum=center.rgb;
     float total=1;
-    float2 span=motion*resolution;
-    int samples=radius<.5 && dot(span,span)<4?4:12;
-    [loop] for(int i=0;i<samples;i++) {
-        float a=i*2.399963,phase=(i+.5)/samples;
+    [unroll] for(int i=0;i<12;i++) {
+        float a=i*2.399963,phase=(i+.5)/12;
         float2 disk=float2(cos(a),sin(a))*sqrt(phase);
         float2 uv=s.uv+disk*radius/resolution+motion*(phase-.5);
         float4 tap=sourceImage.SampleLevel(clampUV,uv,0);
