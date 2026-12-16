@@ -2,7 +2,7 @@
 #include "../demo/scene.h"
 #include "../demo/hud.h"
 #include "../demo/flight.h"
-#include "../demo/alpine/alpine.h"
+#include "../demo/alpine/life.h"
 #include <stdlib.h>
 
 static bool write_frame(Renderer *r,const char *path) {
@@ -45,15 +45,34 @@ int main(int argc,char **argv) {
     Renderer *r=renderer_create(&a,NULL,960,540);
     if(r) renderer_gpu_culling(r,true);
     if(argc>1) {
-        Valley v;
+        Valley v={0};
         Camera c=viewpoint();
         Jobs *jobs=jobs_create(&a,4);
         bool success=r && w && jobs && valley_create(&v,&a,r,w);
-        v.time=(float)atof(argv[1]);
+        bool living=!strcmp(argv[1],"living");
+        Life life={.valley=&v};
+        if(living && success) {
+            success=figure_build(w,&life.player,false) && herd_create(&life,&a,w) && props_create(&life,&a,w);
+            player_reset(&life,&c);
+            float start_y=life.feet.y;
+            for(unsigned frame=0;frame<90 && success;frame++) {
+                float dt=1.f/60;
+                player_step(&life,w,&c,(Vec3){0,0,frame<30?4:0},frame==2,dt);
+                success=props_step(&life,w,jobs,dt);
+                herd_step(&life,w,dt);
+                life.time+=dt;
+                if(frame==15 && life.feet.y<=start_y+.35f) success=false;
+            }
+            if(!life.grounded || life.feet.z< -43.1f || life.bodies[3].shape.center.y>9 ||
+               !finite3(life.agents[0].position)) success=false;
+        }
+        v.time=living?life.time:(float)atof(argv[1]);
         if(argc>2) v.weather=(float)atof(argv[2]);
         for(unsigned i=0;i<3 && success;i++)
             success=valley_frame(&v,r,w,jobs,c,0) && render_camera(r,w,jobs,c);
-        if(success) success=write_frame(r,"out/valley.bmp");
+        if(success) success=write_frame(r,living?"out/living.bmp":"out/valley.bmp");
+        background_join(&v.foliage);
+        if(v.terrain) terrain_clear(v.terrain,r,w);
         jobs_stop(jobs);
         renderer_destroy(r);
         arena_free(&a);
