@@ -14,8 +14,11 @@ void sim_end(Simulation *s) {
 }
 static bool reload(Simulation *s,unsigned i) {
     wchar_t file[260];
-    return resource_path(file,s->stage->root,s->document->items[i].script) &&
-        script_refresh(s->programs[i],file,NULL);
+    const wchar_t *name=s->document->items[i].script;
+    if(!resource_path(file,s->stage->root,name)) return false;
+    const wchar_t *ext=wcsrchr(name,L'.');
+    if(ext && !_wcsicmp(ext,L".s3bc")) return s->fibers[i] || script_load(s->programs[i],file);
+    return script_refresh(s->programs[i],file,NULL);
 }
 bool sim_start(Simulation *s,Stage *stage,const Document *d) {
     sim_end(s);
@@ -43,7 +46,7 @@ bool sim_step(Simulation *s,float dt) {
     s->accumulator+=fminf(.1f,dt);
     while(s->accumulator>=PHYSICS_DT) {
         for(unsigned i=0;i<OBJECTS;i++) if(s->fibers[i]) {
-            if(s->tick && s->tick%120==0) reload(s,i);
+            if(!project_mounted() && s->tick && s->tick%120==0) reload(s,i);
             if(script_tick(s->fibers[i],PHYSICS_DT,256)==VM_ERROR) return false;
         }
         GameEvent ev;
