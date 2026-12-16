@@ -38,7 +38,7 @@ static void motion(Editor *e,int x,int y) {
     else if(e->drag==1 && h.action==SPLITTER) {
         if(!h.value) e->layout.left=x;
         if(h.value==1) e->layout.right=e->width-x;
-        if(h.value==2) e->layout.bottom=e->height-y-104;
+        if(h.value==2) e->layout.bottom=e->height-y-27;
         resize_editor(e);
     } else if(e->drag==1 && (h.action==ASSET || h.action==SELECT_ROW || h.action==PANEL_TAB))
         SetCursor(LoadCursorW(NULL,IDC_SIZEALL));

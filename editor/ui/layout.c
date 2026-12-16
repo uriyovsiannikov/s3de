@@ -31,10 +31,8 @@ void resize_editor(Editor *e) {
     int c=l->active[2]<0?0:max(128,min(h/2,l->bottom));
     e->docks[0]=(Area){0,80,a,h-107-c};
     e->docks[1]=(Area){w-b,80,b,h-107};
-    e->docks[2]=(Area){0,h-103-c,w-b-4,c};
-    Area v={a+4,114,max(1,w-b-a-8),max(1,h-c-221)};
-    v.h=h-107-c-v.y;
-    if(v.h<1) v.h=1;
+    e->docks[2]=(Area){0,h-23-c,w-b-4,c};
+    Area v={a+4,114,max(1,w-b-a-8),max(1,h-c-141)};
     e->viewport=v;
     if(e->view) MoveWindow(e->view,MulDiv(v.x,e->dpi,96),MulDiv(v.y,e->dpi,96),
         MulDiv(v.w,e->dpi,96),MulDiv(v.h,e->dpi,96),TRUE);
