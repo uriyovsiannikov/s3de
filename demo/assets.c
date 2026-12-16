@@ -12,14 +12,36 @@ static bool asset_path(wchar_t path[MAX_PATH],const wchar_t *name) {
     int written=swprintf(leaf,space,L"assets\\%ls",name);
     return written>0 && (size_t)written<space;
 }
+static Resources *manager;
+static Resource lantern,paving;
+
+void demo_unload(void) {
+    resource_release(manager,lantern);
+    resource_release(manager,paving);
+    resources_destroy(manager);
+    manager=NULL;
+}
+void demo_refresh(Renderer *r) {
+    static ULONGLONG next;
+    ULONGLONG now=GetTickCount64();
+    bool poll=now>=next;
+    if(poll) {
+        next=now+750;
+        renderer_reload_shaders(r);
+    }
+    resources_pump(manager,poll);
+}
 bool demo_assets(Renderer *r,World *w,const unsigned ids[LAMPS],unsigned floor_id) {
     wchar_t path[MAX_PATH];
-    if(!asset_path(path,L"lantern.s3mesh")) return false;
-    unsigned id=mesh_load_binary(r,path);
-    if(id==MAX_MESHES) return false;
-    if(!asset_path(path,L"paving.s3tex")) return false;
-    unsigned layer=texture_load_binary(r,path);
-    if(layer==MAX_TEXTURES) return false;
+    manager=resources_create(r,16,1024*1024);
+    if(!manager || !asset_path(path,L"lantern.s3mesh")) return false;
+    bool packed=GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES;
+    if(packed && !asset_path(path,L"demo.s3pak")) return false;
+    lantern=resource_acquire(manager,ASSET_MESH,path,packed?L"lantern.s3mesh":NULL);
+    if(!packed && !asset_path(path,L"paving.s3tex")) return false;
+    paving=resource_acquire(manager,ASSET_TEXTURE,path,packed?L"paving.s3tex":NULL);
+    if(!resources_wait(manager,lantern,10000) || !resources_wait(manager,paving,10000)) return false;
+    unsigned id=resource_slot(manager,lantern),layer=resource_slot(manager,paving);
     for(unsigned i=0;i<LAMPS;i++) {
         w->mesh[ids[i]]=id;
         w->box[ids[i]].size=(Vec3){.32f,.58f,.32f};

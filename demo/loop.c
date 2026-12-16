@@ -64,6 +64,7 @@ int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
             animate(w,ids,t);
         }
         advance_player(&player,&cam,physics,walk,dt);
+        demo_refresh(r);
         if(!render_camera(r,w,jobs,cam)) return 1;
         update_title(win,renderer_stats(r),elapsed,physics,cam,player.walking);
     }

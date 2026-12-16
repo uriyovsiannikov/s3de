@@ -49,6 +49,7 @@ int main(void) {
         Camera cam={{0,5,-6},0,-.23f};
         ok=render_camera(r,w,NULL,cam) && write_frame(r,"out/frame.bmp");
     }
+    demo_unload();
     renderer_destroy(r);
     arena_free(&a);
     return ok?0:1;

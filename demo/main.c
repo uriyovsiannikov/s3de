@@ -51,6 +51,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     status=run_demo(win,show,physics,w,r,jobs,ids,cam,width,height);
 end:
     if(status && !smoke) MessageBoxW(win,L"Check Direct3D 11, shader files and the assets folder next to S3DE.exe.",L"S3DE",MB_ICONERROR);
+    demo_unload();
     renderer_destroy(r);
     jobs_stop(jobs);
     arena_free(&a);
