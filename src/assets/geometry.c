@@ -63,8 +63,13 @@ bool geometry_cook(const wchar_t *path,const MeshVertex *v,unsigned nv,const uns
     for(unsigned i=0;i<ni;i++) data[total+i]=v[idx[i]];
     dir.pages[count++]=page(data+total,ni,0);
     dir.hash=geo_hash(&dir,offsetof(GeoDirectory,hash));
-    bool ok=write_binary(path,GEO_TYPE,count,0,(Block){&dir,sizeof(dir)},
-                         (Block){data,(total+ni)*sizeof(*data)});
+    unsigned bytes=(total+ni)*sizeof(*data);
+    const Header *old=map_binary(path,GEO_TYPE);
+    bool ok=old && old->count==count && old->bytes==sizeof(dir)+bytes &&
+        !memcmp(old+1,&dir,sizeof(dir)) &&
+        !memcmp((const unsigned char*)(old+1)+sizeof(dir),data,bytes);
+    close_binary(old);
+    if(!ok) ok=write_binary(path,GEO_TYPE,count,0,(Block){&dir,sizeof(dir)},(Block){data,bytes});
     arena_free(&a);
     return ok;
 }
