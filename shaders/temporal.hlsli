@@ -17,7 +17,7 @@ float4 temporalPS(Screen s):SV_Target {
 }
 float exposurePS(Screen s):SV_Target {
     float sum=0;
-    [loop] for(int i=0;i<256;i++) {
+    [loop] for(uint i=0;i<256;i++) {
         float2 uv=(float2(i%16,i/16)+.5)/16;
         float3 c=sourceImage.SampleLevel(clampUV,uv,0).rgb;
         sum+=log2(max(.001,dot(c,float3(.2126,.7152,.0722))));

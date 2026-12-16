@@ -1,4 +1,5 @@
 #include "brdf.hlsli"
+#include "terrain.hlsli"
 Texture2DArray<float4> albedo : register(t4);
 SamplerState wrapUV : register(s0);
 #include "normals.hlsli"
@@ -6,6 +7,8 @@ float4 psMain(Vertex v):SV_Target {
     uint2 bits=tileMask.Load(int3(uint2(v.clip.xy)/16,0));
     float3 encoded=albedo.Sample(wrapUV,v.material.xyz).rgb;
     float3 base=lerp(encoded/12.92,pow(saturate((encoded+.055)/1.055),2.4),step(.04045,encoded))*v.color;
+    if(outdoors && v.material.w<0)
+        base=terrainColor(camera+mul((float3x3)view,v.pos),normalize(v.worldNormal));
     [loop] for(uint decal=0;decal<projectionCount;decal++) {
         Projection p=projections[decal];
         float3 local=(camera+mul((float3x3)view,v.pos)-p.center)/p.extent;
@@ -39,5 +42,5 @@ float4 psMain(Vertex v):SV_Target {
             sum+=directLight(s,delta/dist)*l.rgb.xyz*PI*falloff*falloff;
         }
     }
-    return float4(clamp(sum+v.material.w*base,0,65504),1);
+    return float4(clamp(sum+max(0,v.material.w)*base,0,65504),1);
 }
