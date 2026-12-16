@@ -36,6 +36,9 @@ bool shaders(Renderer *r) {
     Program programs[]={
         {"vsMain",.vs=&r->vs},
         {"reduceCS",.cs=&r->cull.reduce},
+        {"meshletCS",.cs=&r->populations.filter},
+        {"patchVS",.vs=&r->populations.vs},
+        {"patchShadow",.vs=&r->populations.shadow},
         {"filterCS",.cs=&r->cull.filter},
         {"csMain",.cs=&r->cs},
         {"psMain",.ps=&r->ps},

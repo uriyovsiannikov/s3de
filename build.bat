@@ -29,6 +29,7 @@ set "MODULES=%MODULES% assets\dds"
 set "MODULES=%MODULES% dx11\dds"
 set "MODULES=%MODULES% resources\budget"
 set "MODULES=%MODULES% dx11\population"
+set "MODULES=%MODULES% dx11\population_draw"
 set "OBJECTS="
 set /a INDEX=0
 for %%M in (%MODULES%) do (

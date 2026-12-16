@@ -37,4 +37,5 @@ void draw_batches(Renderer *r,bool shadows) {
         if(gpu) indirect(r,count,mesh->count);
         else CTX(DrawIndexedInstanced,mesh->count,count,0,0,0);
     }
+    population_draw(r,shadows);
 }

@@ -19,6 +19,7 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     double gathered=cpu_ms();
     r->stats.gather_ms=gathered-start;
     r->stats.submitted=n;
+    for(unsigned i=0;i<POPULATIONS;i++) r->stats.submitted+=r->populations.slots[i].count;
     r->stats.lights=f.count;
     for(unsigned i=0;i<r->mesh_count;i++) r->stats.visible+=r->visible_end[i]-r->start[i];
     CTX(UpdateSubresource,(ID3D11Resource*)r->frame,0,NULL,&f,0,0);
