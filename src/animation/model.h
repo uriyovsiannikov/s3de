@@ -31,4 +31,4 @@ struct AnimatedModel {
 };
 Quat sample_track(const Track *,float time);
 
-bool pose_world(AnimatedModel *);
+bool pose_world(struct AnimatedModel *);
