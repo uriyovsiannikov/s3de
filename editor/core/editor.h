@@ -21,7 +21,7 @@ enum Action {
     COMMAND,BRUSH,SCULPT,RESET_LAND,ADD_STEP,EDIT_STEP,DROP_STEP,SAVE_SCRIPT,
     APPLY_MATERIAL,SAVE_MATERIAL,ABOUT,MAIN_MENU,USE_CAMERA,PROJECT_FOLDER,UNPARENT,ORTHOGRAPHIC,
     MAKE_PREFAB,APPLY_PREFAB,REVERT_PREFAB,UNLINK_PREFAB,SPAWN_PREFAB,
-    HOME_PAGE,PREFERENCES,RESUME,RECENT,THEME,BIND_KEY,DEFAULT_KEYS,CREATE_PROJECT,EXAMPLE_MAP
+    BUILD_SETTINGS,HOME_PAGE,PREFERENCES,RESUME,RECENT,THEME,BIND_KEY,DEFAULT_KEYS,CREATE_PROJECT,EXAMPLE_MAP
 };
 typedef struct { int x,y,w,h; } Area;
 typedef struct { Area rect; int action,value; } Hit;
@@ -125,6 +125,7 @@ bool paint(Editor *);
 void viewport_overlay(UI *,void *,float,float);
 bool draw_view(Editor *,float);
 bool editor_smoke(Editor *);
+int build_settings(Editor *);
 bool window_test(Editor *);
 void pass_free(Editor *);
 bool pass_init(Editor *);

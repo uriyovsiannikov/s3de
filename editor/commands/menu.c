@@ -17,7 +17,7 @@ void menu(Editor *e,int kind,int x,int y) {
         ITEM("Terrain",ADD_TERRAIN),ITEM("Focus selection",FOCUS),ITEM("Use scene camera for game",USE_CAMERA),
         ITEM("Create prefab",MAKE_PREFAB),ITEM("Apply to prefab",APPLY_PREFAB),
         ITEM("Revert instance",REVERT_PREFAB),ITEM("Unlink prefab",UNLINK_PREFAB),{0}};
-    static const Choice build[]={ITEM("Build game",EXPORT_GAME),ITEM("Play",PLAY),ITEM("Pause",PAUSE),
+    static const Choice build[]={ITEM("Build Settings...",BUILD_SETTINGS),ITEM("Build game",EXPORT_GAME),ITEM("Play",PLAY),ITEM("Pause",PAUSE),
         ITEM("Single frame",STEP),ITEM("Stop",STOP),{0}};
     static const Choice tools[]={ARG("Material editor",PANEL_TAB,MATERIALS),ARG("Terrain editor",PANEL_TAB,LANDSCAPE),
         ARG("Visual script",PANEL_TAB,SCRIPT),ITEM("Colliders",SHOW_COLLIDERS),ITEM("BVH",SHOW_BVH),

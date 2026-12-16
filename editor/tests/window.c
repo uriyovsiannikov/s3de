@@ -51,6 +51,7 @@ bool window_test(Editor *e) {
     SendMessageW(e->view,WM_MOUSEMOVE,0,MAKELPARAM(134,117));
     SendMessageW(e->view,WM_RBUTTONUP,0,MAKELPARAM(134,117));
     if(yaw==e->camera.yaw || e->drag) return false;
+    if(build_settings(e)!=IDCANCEL) return false;
     SendMessageW(e->window,WM_KEYDOWN,VK_F5,0);
     return e->running && click(e,PAUSE,0,0,0) && e->paused && draw_view(e,.03f)
         && click(e,STOP,0,0,0) && !e->running && draw_view(e,0);

@@ -51,6 +51,7 @@ void action(Editor *e,int cmd,int value) {
         L"Ctrl + click   Multi-select\nDrag rows to parent, tabs to dock\nDouble-click a tab to detach\n"
         L"Edit > Preferences   View and change shortcuts\nDrag files into Assets. Double-click to apply.",L"S3DE Editor",MB_OK);
     if(e->running && cmd!=COMMAND) return;
+    if(cmd==BUILD_SETTINGS) { build_settings(e); return; }
     if(cmd>=MAKE_PREFAB && cmd<=UNLINK_PREFAB) prefab(e,cmd,NULL);
     if(cmd>=NEW_PROJECT && cmd<=EXPORT_GAME) project_command(e,cmd);
     if(cmd==UNDO || cmd==REDO) history_move(e,cmd==UNDO?-1:1);
