@@ -17,6 +17,8 @@ for %%M in (%MODULES%) do (
 if exist out\s3de.lib del out\s3de.lib
 "%ZIG%" ar rcs out\s3de.lib %OBJECTS% || exit /b 1
 copy /y shaders\*.hlsl* out\ >nul || exit /b 1
+if not exist out\assets mkdir out\assets
+copy /y assets\* out\assets\ >nul || exit /b 1
 if /i "%~1"=="test" goto test
 "%ZIG%" cc %CFLAGS% demo\main.c demo\scene.c demo\assets.c demo\input.c %LIBS% -Wl,--subsystem,windows -s -o out\S3DE.exe || exit /b 1
 exit /b 0

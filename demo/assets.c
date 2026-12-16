@@ -1,25 +1,32 @@
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <wchar.h>
 #include "scene.h"
 
+static bool asset_path(wchar_t path[MAX_PATH],const wchar_t *name) {
+    DWORD n=GetModuleFileNameW(NULL,path,MAX_PATH);
+    if(!n || n>=MAX_PATH) return false;
+    wchar_t *leaf=wcsrchr(path,L'\\');
+    if(!leaf) return false;
+    size_t space=MAX_PATH-(size_t)(++leaf-path);
+    int written=swprintf(leaf,space,L"assets\\%ls",name);
+    return written>0 && (size_t)written<space;
+}
 bool demo_assets(Renderer *r,World *w,const unsigned ids[LAMPS],unsigned floor_id) {
-    MeshVertex v[6]={0};
-    const Vec3 points[]={{0,1,0},{0,-1,0},{1,0,0},{0,0,1},{-1,0,0},{0,0,-1}};
-    for(unsigned i=0;i<6;i++) v[i].position=v[i].normal=points[i];
-    const unsigned indices[]={0,3,2, 0,4,3, 0,5,4, 0,2,5,
-                              1,2,3, 1,3,4, 1,4,5, 1,5,2};
-    unsigned id=mesh_upload(r,v,6,indices,24);
+    wchar_t path[MAX_PATH];
+    Arena scratch;
+    if(!asset_path(path,L"lantern.obj") || !arena_init(&scratch,64*1024)) return false;
+    unsigned id=mesh_load_obj(r,&scratch,path);
+    arena_free(&scratch);
     if(id==MAX_MESHES) return false;
+    if(!asset_path(path,L"paving.bmp")) return false;
+    unsigned layer=texture_load(r,path);
+    if(layer==MAX_TEXTURES) return false;
     for(unsigned i=0;i<LAMPS;i++) {
         w->mesh[ids[i]]=id;
-        w->box[ids[i]].size=(Vec3){.28f,.48f,.28f};
-        w->material[ids[i]].emission=1.5f;
+        w->box[ids[i]].size=(Vec3){.32f,.58f,.32f};
+        w->material[ids[i]].emission=.8f;
     }
-    uint32_t pixels[TEX_SIZE*TEX_SIZE];
-    for(unsigned y=0;y<TEX_SIZE;y++) for(unsigned x=0;x<TEX_SIZE;x++) {
-        unsigned value=(x<2 || y<2)?80:195+((x*13+y*7)%21);
-        pixels[y*TEX_SIZE+x]=0xff000000u|value*0x010101u;
-    }
-    unsigned layer=texture_upload(r,pixels);
-    if(layer==MAX_TEXTURES) return false;
     w->material[floor_id]=(Material){layer,32,0};
     return true;
 }

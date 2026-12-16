@@ -77,7 +77,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
         update_title(win,renderer_stats(r),elapsed);
     }
 end:
-    if(status && !smoke) MessageBoxW(win,L"Check Direct3D 11 and forward.hlsl next to S3DE.exe.",L"S3DE",MB_ICONERROR);
+    if(status && !smoke) MessageBoxW(win,L"Check Direct3D 11, shader files and the assets folder next to S3DE.exe.",L"S3DE",MB_ICONERROR);
     renderer_destroy(r);
     jobs_stop(jobs);
     arena_free(&a);
