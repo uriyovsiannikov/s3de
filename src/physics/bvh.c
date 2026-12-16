@@ -1,0 +1,69 @@
+#include "internal.h"
+#include <stdlib.h>
+#include <string.h>
+
+static int compare_key(const void *a,const void *b) {
+    const Split *x=a,*y=b;
+    if(x->key==y->key) return (int)x->id-(int)y->id;
+    return x->key<y->key?-1:1;
+}
+// Index zero is the null link. The root is always one for nonempty trees.
+static unsigned build(Physics *p,Split *items,unsigned n,unsigned parent) {
+    World *w=p->world;
+    unsigned index=++p->used;
+    Node *node=&p->nodes[index];
+    *node=(Node){.parent=parent,.entity=ENTITY_NONE};
+    if(n==1) {
+        unsigned id=items->id;
+        p->leaf[id]=index;
+        node->entity=(Entity){id,w->generation[id]};
+        node->bounds=body_bounds(w->global[id],w->body[id].half);
+        return index;
+    }
+    Vec3 first=w->global[items->id].position;
+    Aabb centers={first,first};
+    for(unsigned i=1;i<n;i++) {
+        Vec3 pos=w->global[items[i].id].position;
+        centers=merge_bounds(centers,(Aabb){pos,pos});
+    }
+    Vec3 span=sub3(centers.max,centers.min);
+    unsigned axis=span.y>span.x?1:0;
+    if(span.z>component(span,axis)) axis=2;
+    for(unsigned i=0;i<n;i++) items[i].key=component(w->global[items[i].id].position,axis);
+    qsort(items,n,sizeof(*items),compare_key);
+    node->left=build(p,items,n/2,index);
+    node->right=build(p,items+n/2,n-n/2,index);
+    node->bounds=merge_bounds(p->nodes[node->left].bounds,p->nodes[node->right].bounds);
+    return index;
+}
+void bvh_refit(Physics *p,unsigned id) {
+    World *w=p->world;
+    Node *node=&p->nodes[p->leaf[id]];
+    node->bounds=body_bounds(w->global[id],w->body[id].half);
+    while(node->parent) {
+        node=&p->nodes[node->parent];
+        node->bounds=merge_bounds(p->nodes[node->left].bounds,p->nodes[node->right].bounds);
+    }
+}
+bool physics_sync(Physics *p) {
+    World *w=p->world;
+    p->count=p->used=0;
+    memset(p->leaf,0,sizeof(p->leaf));
+    if(!update_transforms(w)) return false;
+    unsigned count=0;
+    for(unsigned i=0;i<CAPACITY;i++) {
+        if(!(w->mask[i]&COLLIDER)) continue;
+        if(!valid_body(w->body[i])) return false;
+        if(w->body[i].inverse_mass>0 && w->parent[i].id!=CAPACITY) return false;
+        p->order[count++].id=i;
+    }
+    if(count) build(p,p->order,count,0);
+    p->count=count;
+    return true;
+}
+Physics *physics_create(Arena *a,World *w) {
+    Physics *p=TAKE(a,Physics,1);
+    if(!p) return NULL;
+    p->world=w;
+    return physics_sync(p)?p:NULL;
+}
