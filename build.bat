@@ -46,7 +46,7 @@ if /i "%~1"=="test" goto test
 call :game || exit /b 1
 set "DEMO=S3DE"
 if /i "%~1"=="preview" set "DEMO=S3DE-preview"
-"%ZIG%" cc %CFLAGS% demo\main.c demo\loop.c demo\diagnostics.c demo\scene.c demo\hall.c demo\assets.c demo\surfaces.c demo\input.c %LIBS% -Wl,--subsystem,windows -s -o out\%DEMO%.exe || exit /b 1
+"%ZIG%" cc %CFLAGS% demo\main.c demo\loop.c demo\session.c demo\diagnostics.c demo\scene.c demo\hall.c demo\assets.c demo\surfaces.c demo\input.c %LIBS% -Wl,--subsystem,windows -s -o out\%DEMO%.exe || exit /b 1
 exit /b 0
 :test
 "%ZIG%" cc %CFLAGS% -shared demo\game.c -o out\test1.dll || exit /b 1

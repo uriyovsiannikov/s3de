@@ -6,6 +6,7 @@
 #include "effects.h"
 #include "diagnostics.h"
 #include "snapshot.h"
+#include "session.h"
 
 int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
              const unsigned ids[LAMPS],Camera cam,unsigned width,unsigned height) {
@@ -13,7 +14,9 @@ int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
     QueryPerformanceFrequency(&freq);
     QueryPerformanceCounter(&last);
     ShowWindow(win,show);
-    float t=0,accumulator=0;
+    Session session={0};
+    session_start(&session);
+    float accumulator=0;
     bool paused=false;
     Diagnostics diagnostics={0};
     Player player={0};
@@ -21,7 +24,7 @@ int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
     for(;;) {
         MSG m;
         while(PeekMessageW(&m,NULL,0,0,PM_REMOVE)) {
-            if(m.message==WM_QUIT) return 0;
+            if(m.message==WM_QUIT) { module_close(&session.module); return 0; }
             if(m.message==WM_KEYDOWN && !(m.lParam&(1L<<30))) {
                 diagnostic_key(&diagnostics,r,m.wParam);
                 effects_key(r,&effects,m.wParam);
@@ -33,11 +36,11 @@ int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
                     if(!snapshot(w,&cam,save)) {
                         MessageBoxW(win,L"Cannot save or load quick.s3scene",L"S3DE",MB_ICONWARNING);
                     } else if(!save) {
-                        if(!physics_sync(physics)) return 1;
+                        if(!physics_sync(physics)) goto error;
                         player=(Player){0};
                         accumulator=0;
                         paused=true;
-                        t=w->box[ids[0]].yaw/.7f;
+                        session.time=w->box[ids[0]].yaw/.7f;
                     }
                 }
             }
@@ -49,7 +52,7 @@ int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
         if(IsIconic(win) || !area.right || !area.bottom) { WaitMessage(); continue; }
         if(width!=(unsigned)area.right || height!=(unsigned)area.bottom) {
             width=area.right; height=area.bottom;
-            if(!renderer_resize(r,width,height)) return 1;
+            if(!renderer_resize(r,width,height)) goto error;
         }
         QueryPerformanceCounter(&now);
         double elapsed=(double)(now.QuadPart-last.QuadPart)/freq.QuadPart;
@@ -57,19 +60,23 @@ int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
         last=now;
         Vec3 walk={0};
         if(GetForegroundWindow()==win) walk=control_camera(&cam,dt,player.walking);
+        session_pause(&session,paused);
+        session_tick(&session,dt);
         if(!paused) {
             accumulator+=dt;
             while(accumulator>=PHYSICS_DT) {
                 physics_step(physics,(Vec3){0,-12,0});
                 accumulator-=PHYSICS_DT;
             }
-            t+=dt;
-            animate(w,ids,t);
+            animate(w,ids,session.time);
         }
         advance_player(&player,&cam,physics,walk,dt);
         diagnostic_draw(&diagnostics,r,physics,win);
         demo_refresh(r);
-        if(!render_camera(r,w,jobs,cam)) return 1;
+        if(!render_camera(r,w,jobs,cam)) goto error;
         if(!diagnostics.timing) update_title(win,renderer_stats(r),elapsed,physics,cam,player.walking);
     }
+error:
+    module_close(&session.module);
+    return 1;
 }
