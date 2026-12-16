@@ -28,7 +28,8 @@ struct Resources {
     Arena table,scratch;
     Asset *entries;
     unsigned capacity,cursor;
-    size_t budget,resident;
+    size_t budget,resident,ceiling;
+    ULONGLONG next_poll;
     uint64_t clock;
     HANDLE wake,done,worker;
     volatile LONG stop;
@@ -41,3 +42,6 @@ bool decode_task(TaskData *,Arena *);
 void finish_task(TaskData *);
 bool make_room(Resources *,size_t);
 void evict(Resources *,Asset *);
+
+void budget_refresh(Resources *);
+void budget_apply(Resources *,VideoMemory);

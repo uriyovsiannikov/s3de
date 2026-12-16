@@ -35,6 +35,7 @@ static bool publish(Resources *manager,Asset *a,const TaskData *task) {
     return true;
 }
 bool resources_pump(Resources *r,bool check) {
+    budget_refresh(r);
     if(r->streaming) {
         TaskData *t=&r->task;
         Asset *a=lookup(r,t->handle);

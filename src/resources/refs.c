@@ -45,7 +45,7 @@ void resource_release(Resources *r,Resource h) {
     Asset *a=lookup(r,h);
     if(a && !--a->refs) {
         a->age=++r->clock;
-        if(!r->budget || a->pending) evict(r,a);
+        if(!r->budget || a->pending || (r->ceiling && r->resident>r->budget)) evict(r,a);
     }
 }
 AssetState resource_state(Resources *r,Resource h) {

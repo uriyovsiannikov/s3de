@@ -26,6 +26,9 @@ static void valley_bench(void) {
     assert(w && jobs && r);
     renderer_gpu_culling(r,true);
     memory("Empty DX11 scene");
+    VideoMemory video;
+    if(renderer_video_memory(r,&video))
+        printf("DXGI local: %.2f of %.2f MiB\n",video.usage/1048576.,video.budget/1048576.);
     Valley v;
     Life life={.valley=&v};
     Camera c;

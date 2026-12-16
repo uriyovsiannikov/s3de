@@ -8,7 +8,7 @@ void evict(Resources *r,Asset *a) {
     a->bytes=0;
 }
 bool make_room(Resources *r,size_t extra) {
-    if(!r->budget) return true;
+    if(!r->budget && !r->ceiling) return true;
     if(extra>r->budget) return false;
     while(r->resident>r->budget-extra) {
         Asset *old=NULL;
@@ -23,11 +23,13 @@ bool make_room(Resources *r,size_t extra) {
 }
 bool resources_budget(Resources *r,size_t bytes) {
     if(!r) return false;
-    size_t old=r->budget;
+    size_t old=r->budget,ceiling=r->ceiling;
+    r->ceiling=0;
     r->budget=bytes;
     if(!bytes) for(unsigned i=0;i<r->capacity;i++) evict(r,r->entries+i);
     if(make_room(r,0)) return true;
     r->budget=old;
+    r->ceiling=ceiling;
     return false;
 }
 size_t resources_resident(const Resources *r) { return r?r->resident:0; }

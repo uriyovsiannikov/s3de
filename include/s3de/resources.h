@@ -22,3 +22,9 @@ bool resources_wait(Resources *,Resource,unsigned timeout_ms);
 // A zero budget restores immediate release. Referenced resources stay pinned.
 bool resources_budget(Resources *,size_t bytes);
 size_t resources_resident(const Resources *);
+
+typedef struct { size_t budget,usage; } VideoMemory;
+bool renderer_video_memory(Renderer *,VideoMemory *);
+// Enable a dynamically sized cache. Manual resources_budget disables it.
+bool resources_auto_budget(Resources *,size_t ceiling);
+size_t resources_limit(const Resources *);
