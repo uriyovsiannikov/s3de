@@ -1,0 +1,52 @@
+#include "view.h"
+
+void viewport_overlay(UI *ui,void *context,float w,float h) {
+    Editor *e=context;
+    if(e->game) return;
+    handles(e,ui);
+    ui_fill(ui,(Rect){12,12,105,27},0xd3171d27);
+    ui_text(ui,(Rect){23,12,90,27},L"Perspective",0xffedf2fa,false);
+    ui_fill(ui,(Rect){123,12,70,27},0xd3171d27);
+    ui_text(ui,(Rect){135,12,54,27},e->debug?L"Debug":L"Lit",0xffedf2fa,false);
+    Mat4 m=view_matrix(e->camera);
+    unsigned colors[]={0xffff7e79,0xff73e0a1,0xff6faeff};
+    for(int i=0;i<3;i++) {
+        float x=w-52+28*m.m[i][0],y=54-28*m.m[i][1];
+        ui_line(ui,w-52,54,x,y,colors[i],2);
+        ui_circle(ui,x,y,4,colors[i],3);
+    }
+    if(h>160) {
+        ui_fill(ui,(Rect){12,h-37,241,25},0xc9161c26);
+        ui_text(ui,(Rect){21,h-37,226,25},L"RMB + WASD   •   F  Focus   •   Q / E",0xffd0dbe8,false);
+    }
+}
+void move_camera(Editor *e,float dt) {
+    if(e->game || e->drag!=2 || GetForegroundWindow()!=e->window) return;
+#define HELD(k) ((GetAsyncKeyState(k)&0x8000)!=0)
+    Vec3 delta={HELD('D')-HELD('A'),0,HELD('W')-HELD('S')};
+    delta=rotate3(orientation(e->camera),delta);
+    delta.y+=HELD('E')-HELD('Q');
+    e->camera.position=vadd(e->camera.position,vscale(unit3(delta),dt*(HELD(VK_SHIFT)?22:6)));
+#undef HELD
+}
+bool draw_view(Editor *e,float dt) {
+    Renderer *gpu=e->scene.gpu;
+    Area a=e->viewport;
+    if(!renderer_resize(gpu,MulDiv(a.w,e->dpi,96),MulDiv(a.h,e->dpi,96))) return false;
+    if(e->running && !e->paused && !sim_step(&e->sim,dt)) {
+        play_end(e); notice(e,L"Simulation stopped on script or physics error");
+    }
+    move_camera(e,dt);
+    if(!e->game) {
+        if(e->layout.grid) for(int i=-12;i<=12;i++) {
+            Vec3 c={.28f,.38f,.46f};
+            debug_line(gpu,(Vec3){i,.29f,-12},(Vec3){i,.29f,12},c);
+            debug_line(gpu,(Vec3){-12,.29f,i},(Vec3){12,.29f,i},c);
+        }
+        if(e->colliders || e->bvh) debug_physics(gpu,e->running?e->sim.physics:e->physics,e->colliders,e->bvh);
+        if(e->nav) nav_overlay(e);
+    }
+    Environment env=environment(e->doc,e->sim.tick*PHYSICS_DT);
+    ui_overlay(gpu,viewport_overlay,e,e->dpi);
+    return renderer_environment(gpu,&env) && render_camera(gpu,shown(e)->world,e->jobs,e->game?e->doc->camera:e->camera);
+}
