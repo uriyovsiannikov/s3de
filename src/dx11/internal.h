@@ -49,3 +49,4 @@ struct Renderer {
 
 
 bool shaders(Renderer *r);
+bool create_box(Renderer *r);
