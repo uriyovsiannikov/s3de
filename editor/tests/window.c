@@ -19,6 +19,18 @@ static bool click(Editor *e,int cmd,int value,int dx,int dy) {
 bool window_test(Editor *e) {
     reset_layout(e);
     resize_editor(e);
+    int width=e->viewport.w;
+    if(!detach(e,INSPECTOR,(RECT){90,90,610,780}) || !paint(e) || e->viewport.w<=width) return false;
+    bool found=false;
+    for(int i=0;i<e->hit_count;i++) if(e->hits[i].action==FIELD && e->hits[i].rect.x>=SPACE) {
+        edit_begin(e,e->hits[i]);
+        if(!e->input || GetParent(e->input)!=e->floating[INSPECTOR]) return false;
+        edit_finish(e,false);
+        found=true;
+        break;
+    }
+    SendMessageW(e->floating[INSPECTOR],WM_CLOSE,0,0);
+    if(!found || e->floating[INSPECTOR] || e->viewport.w!=width || e->quit) return false;
     int h=e->viewport.h;
     if(!draw_view(e,0) || !click(e,SPLITTER,2,0,-35) || e->viewport.h>=h || !draw_view(e,0)) return false;
     if(!click(e,PANEL_TAB,CONSOLE,-90,-110) || e->layout.active[0]!=CONSOLE) return false;
