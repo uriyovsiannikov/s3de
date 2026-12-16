@@ -8,6 +8,8 @@ typedef struct {
 } Image;
 
 typedef struct {
+    Image sky;
+    ID3D11PixelShader *atmosphere;
     Image hdr,glow,scratch,ao;
     ID3D11PixelShader *occlusion;
     ID3D11PixelShader *bright,*blur_x,*blur_y;
@@ -22,3 +24,4 @@ void post_release_views(Post *);
 void post_destroy(Post *);
 void post_finish(Renderer *);
 void post_occlusion(Renderer *);
+void sky_draw(Renderer *);

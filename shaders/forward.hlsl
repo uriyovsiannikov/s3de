@@ -37,6 +37,7 @@ struct Vertex {
 #include "hiz.hlsli"
 #include "post.hlsli"
 #include "occlusion.hlsli"
+#include "sky.hlsli"
 #include "lighting.hlsli"
 #include "cull.hlsli"
 #include "lines.hlsli"

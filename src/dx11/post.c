@@ -48,3 +48,16 @@ void post_finish(Renderer *r) {
 void debug_view(Renderer *r,DebugView mode) {
     if((unsigned)mode<VIEW_COUNT) r->mode=mode;
 }
+
+void sky_draw(Renderer *r) {
+    ID3D11ShaderResourceView *none=NULL;
+    CTX(PSSetShaderResources,17,1,&none);
+    if(!r->outdoors) return;
+    Image *sky=&r->post.sky;
+    fullscreen(r,r->post.atmosphere,sky->rt,NULL,sky->width,sky->height);
+    CTX(GenerateMips,sky->srv);
+    CTX(PSSetShaderResources,17,1,&sky->srv);
+    D3D11_VIEWPORT vp={0,0,(float)r->width,(float)r->height,0,1};
+    CTX(RSSetViewports,1,&vp);
+    CTX(VSSetShader,r->vs,NULL,0);
+}

@@ -11,6 +11,7 @@ static void depth(Renderer *r) {
 }
 static void shading(Renderer *r) {
     ID3D11ShaderResourceView *none=NULL;
+    sky_draw(r);
     const float sky[]={0.006f,0.012f,0.028f,1};
     CTX(ClearRenderTargetView,r->post.hdr.rt,sky);
     CTX(OMSetRenderTargets,1,&r->post.hdr.rt,r->z);

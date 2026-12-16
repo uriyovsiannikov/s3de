@@ -11,8 +11,14 @@ float4 psMain(Vertex v):SV_Target {
     if(debugMode==1) return float4(s.n*.5+.5,1);
     float3 sunDir=mul(normalize(sun),(float3x3)view);
     float3 sum=(.075*s.base*(1-s.metal)+.035*s.f0)*orm.r;
+    if(outdoors) {
+        float3 n=mul((float3x3)view,s.n);
+        float3 reflected=mul((float3x3)view,reflect(-s.eye,s.n));
+        float3 fresnel=s.f0+(1-s.f0)*pow(1-s.nv,5);
+        sum+=orm.r*(skyLight(n,5)*s.base*(1-s.metal)*.55+skyLight(reflected,5*v.surface.y)*fresnel);
+    }
     if(aoStrength>0) sum*=ambientVisibility(v.clip.xy,v.pos.z);
-    sum+=directLight(s,sunDir)*visibility(v.shadow)*1.1;
+    sum+=directLight(s,sunDir)*visibility(v.shadow)*(outdoors?4*smoothstep(-.03,.22,normalize(sun).y)*(1-.66*clouds):1.1);
     [unroll] for(uint j=0;j<2;j++) {
         uint b=bits[j];
         while(b) {

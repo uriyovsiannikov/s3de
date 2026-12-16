@@ -48,6 +48,7 @@ bool renderer_environment(Renderer *r,const Environment *e) {
     if(e && (!finite3(e->sun) || dot3(e->sun,e->sun)<.0001f ||
         !isfinite(e->time+e->water_level+e->fog) || e->fog<0 ||
         !(e->clouds>=0 && e->clouds<=1 && e->rain>=0 && e->rain<=1))) return false;
+    if(e && !sky_prepare(r)) return false;
     r->env=e?*e:(Environment){0};
     r->outdoors=e!=NULL;
     return true;

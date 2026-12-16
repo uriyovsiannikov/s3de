@@ -101,3 +101,4 @@ bool texture_replace(Renderer *,unsigned,const uint32_t *);
 unsigned texture_reserve(Renderer *);
 bool generate_layer(Renderer *,unsigned);
 void draw_cascades(Renderer *);
+bool sky_prepare(Renderer *);
