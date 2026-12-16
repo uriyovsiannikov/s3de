@@ -1,4 +1,5 @@
 #include "brdf.hlsli"
+#include "contact.hlsli"
 #include "terrain.hlsli"
 Texture2DArray<float4> albedo : register(t4);
 SamplerState wrapUV : register(s0);
@@ -21,6 +22,8 @@ float4 psMain(Vertex v):SV_Target {
     Shading s=prepareSurface(mappedNormal(v),v.pos,saturate(base),v.surface.xy*orm.bg);
     if(debugMode==1) return float4(s.n*.5+.5,1);
     float3 sunDir=mul(normalize(sun),(float3x3)view);
+    float contact=contactVisibility(v.pos,normalize(v.normal),sunDir);
+    if(debugMode==8) return float4(contact.xxx,1);
     float3 sum=(.075*s.base*(1-s.metal)+.035*s.f0)*orm.r;
     if(outdoors) {
         sum*=.09+.91*saturate(sun.y*5);
@@ -30,7 +33,7 @@ float4 psMain(Vertex v):SV_Target {
         sum+=orm.r*(skyLight(n,5)*s.base*(1-s.metal)*.34+skyLight(reflected,5*v.surface.y)*fresnel);
     }
     if(aoStrength>0) sum*=ambientVisibility(v.clip.xy,v.pos.z);
-    sum+=directLight(s,sunDir)*visibility(v.shadow)*(outdoors?4*smoothstep(-.03,.22,normalize(sun).y)*(1-.66*clouds):1.1);
+    sum+=directLight(s,sunDir)*min(visibility(v.shadow),contact)*(outdoors?4*smoothstep(-.03,.22,normalize(sun).y)*(1-.66*clouds):1.1);
     [unroll] for(uint j=0;j<2;j++) {
         uint b=bits[j];
         while(b) {

@@ -4,7 +4,7 @@ static void release_views(Renderer *r) {
     ui_release(r,false);
     if(r->c) ID3D11DeviceContext_ClearState(r->c);
     hiz_free(&r->cull.z);
-    DROP(r->target); DROP(r->color); DROP(r->z); DROP(r->depth);
+    DROP(r->target); DROP(r->color); DROP(r->z); DROP(r->read_z); DROP(r->depth);
     DROP(r->mask); DROP(r->tiles);
 }
 void renderer_destroy(Renderer *r) {
@@ -52,6 +52,8 @@ bool renderer_resize(Renderer *r,unsigned w,unsigned h) {
     CHECK(DEV(CreateTexture2D,&t,NULL,&tex));
     D3D11_DEPTH_STENCIL_VIEW_DESC ds={.Format=DXGI_FORMAT_D32_FLOAT,.ViewDimension=D3D11_DSV_DIMENSION_TEXTURE2D};
     CHECK(DEV(CreateDepthStencilView,(ID3D11Resource*)tex,&ds,&r->z));
+    ds.Flags=D3D11_DSV_READ_ONLY_DEPTH;
+    CHECK(DEV(CreateDepthStencilView,(ID3D11Resource*)tex,&ds,&r->read_z));
     D3D11_SHADER_RESOURCE_VIEW_DESC sv={.Format=DXGI_FORMAT_R32_FLOAT,
         .ViewDimension=D3D11_SRV_DIMENSION_TEXTURE2D,.Texture2D.MipLevels=1};
     CHECK(DEV(CreateShaderResourceView,(ID3D11Resource*)tex,&sv,&r->depth));

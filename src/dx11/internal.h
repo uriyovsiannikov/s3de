@@ -64,7 +64,7 @@ struct Renderer {
     ID3D11ShaderResourceView *objects,*depth,*mask;
     ID3D11UnorderedAccessView *tiles;
     ID3D11RenderTargetView *target;
-    ID3D11DepthStencilView *z;
+    ID3D11DepthStencilView *z,*read_z;
     ID3D11Texture2D *color,*probe;
     unsigned width,height;
     World *world;

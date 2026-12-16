@@ -14,7 +14,8 @@ static void shading(Renderer *r) {
     sky_draw(r);
     const float sky[]={0.006f,0.012f,0.028f,1};
     CTX(ClearRenderTargetView,r->post.hdr.rt,sky);
-    CTX(OMSetRenderTargets,1,&r->post.hdr.rt,r->z);
+    CTX(OMSetRenderTargets,1,&r->post.hdr.rt,r->read_z);
+    CTX(PSSetShaderResources,1,1,&r->depth);
     CTX(OMSetDepthStencilState,r->equal,0);
     CTX(PSSetConstantBuffers,0,1,&r->frame);
     CTX(PSSetShaderResources,2,1,&r->mask);
@@ -22,6 +23,7 @@ static void shading(Renderer *r) {
     CTX(PSSetSamplers,0,1,&r->wrap);
     CTX(PSSetShader,r->ps,NULL,0);
     draw_batches(r,false);
+    CTX(PSSetShaderResources,1,1,&none);
     sparks_draw(r);
     CTX(CSSetShaderResources,10,1,&none);
 }

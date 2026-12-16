@@ -1,7 +1,7 @@
 Texture2D<float2> aoDepth : register(t8);
 float3 inspect(Screen s,float3 hdr) {
     uint2 pixel=uint2(s.pos.xy);
-    if(debugMode==1) return hdr;
+    if(debugMode==1 || debugMode==8) return hdr;
     if(debugMode==2) return .1/max(1e-6,1-depthTex.Load(int3(pixel,0)))/50;
     if(debugMode==3) {
         uint2 bits=tileMask.Load(int3(pixel/16,0));

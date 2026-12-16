@@ -20,7 +20,7 @@ bool valley_frame(Valley *v,Renderer *r,World *w,Jobs *jobs,Camera cam,float dt)
         .sun={-.68f*cosf(angle),sinf(angle),.73f*cosf(angle)},
         .time=v->time,.clouds=clouds,.rain=fmaxf(0,(clouds-.64f)*3.65f),
         .fog=.0036f+clouds*.009f,.water_level=0,.water=true,
-        .reflections=true,.taa=true,.auto_exposure=true
+        .contact_distance=.75f,.reflections=true,.taa=true,.auto_exposure=true
     };
     return renderer_environment(r,&env);
 }
