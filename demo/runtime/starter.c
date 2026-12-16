@@ -1,4 +1,4 @@
-#include "../core/editor.h"
+#include "s3de/document.h"
 #include <string.h>
 static unsigned part(Document *d,unsigned *next,unsigned parent,const wchar_t *name,
                      Vec3 pos,Vec3 size,Vec3 color) {
