@@ -48,6 +48,7 @@ bool renderer_resize(Renderer *r,unsigned w,unsigned h) {
         CHECK(IDXGISwapChain_GetBuffer(r->swap,0,&IID_ID3D11Texture2D,(void**)&r->color));
     } else CHECK(DEV(CreateTexture2D,&t,NULL,&r->color));
     CHECK(DEV(CreateRenderTargetView,(ID3D11Resource*)r->color,NULL,&r->target));
+    r->scale=1;
     r->output_w=w; r->output_h=h;
     r->post.sequence=0;
     return scene_resize(r,w,h);

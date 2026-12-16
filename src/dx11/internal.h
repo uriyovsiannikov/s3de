@@ -72,6 +72,9 @@ struct Renderer {
     ID3D11DepthStencilView *z,*read_z;
     ID3D11Texture2D *color,*probe;
     unsigned width,height,output_w,output_h;
+    ResolutionPolicy resolution;
+    float scale;
+    uint64_t scale_frame;
     World *world;
     Mat4 view;
     Instance *data,*scratch;
@@ -116,3 +119,4 @@ bool stream_update(Renderer *,unsigned,const MeshVertex *,unsigned,unsigned);
 void skin_free(Mesh *);
 
 bool scene_resize(Renderer *,unsigned,unsigned);
+bool resolution_tick(Renderer *);

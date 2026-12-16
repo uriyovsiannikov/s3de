@@ -34,3 +34,8 @@ typedef struct {
 } Projection;
 // Refraction > 0 selects a transparent box. Otherwise project a decal along Y.
 bool renderer_projections(Renderer *,const Projection *,unsigned count);
+
+typedef struct { float minimum,maximum,target_ms; } ResolutionPolicy;
+// Requires outdoor temporal resolve. Pass NULL for native resolution.
+bool renderer_resolution(Renderer *,const ResolutionPolicy *);
+float renderer_scale(const Renderer *);
