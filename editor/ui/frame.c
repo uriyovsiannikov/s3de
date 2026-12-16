@@ -15,7 +15,7 @@ static void top(Editor *e) {
     }
     wchar_t name[280];
     wchar_t *base=wcsrchr(e->file,L'\\');
-    swprintf(name,280,L"%ls%ls",base?base+1:L"Beacon Island",e->dirty?L"  *":L"");
+    swprintf(name,280,L"%ls%ls",base?base+1:e->doc->items[0].mask && !wcscmp(e->doc->items[0].name,L"Island")?L"Beacon Island":L"Untitled",e->dirty?L"  *":L"");
     label(e,(Area){x,0,e->width-x-24,34},name,DIM,e->bold,DT_RIGHT);
 }
 void toolbar(Editor *e) {

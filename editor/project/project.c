@@ -26,6 +26,9 @@ bool project_load(Editor *e,const wchar_t *path) {
     }
     wcscpy(e->file,path);
     e->camera=e->doc->camera;
+    memset(e->scroll,0,sizeof(e->scroll));
+    e->game=false;
+    e->tool=MOVE_TOOL;
     e->clipboard=(Object){0};
     e->node_count=0; *e->script=0;
     memset(e->collapsed,0,sizeof(e->collapsed));
@@ -100,6 +103,14 @@ void project_command(Editor *e,int cmd) {
     }
     if((cmd==OPEN_PROJECT || cmd==NEW_PROJECT) && !confirm_discard(e)) return;
     if(cmd==NEW_PROJECT) {
+        stage_clear(&e->scene);
+        memset(e->collapsed,0,sizeof(e->collapsed));
+        memset(e->scroll,0,sizeof(e->scroll));
+        e->clipboard=(Object){0};
+        *e->filter=0;
+        e->game=false;
+        e->tool=MOVE_TOOL;
+        refresh_files(e);
         memset(e->doc,0,sizeof(*e->doc));
         e->camera=e->doc->camera=(Camera){{0,3,-7},0,-.25f};
         e->doc->sun=(Vec3){.5f,.8f,-.2f};
