@@ -12,6 +12,7 @@ void renderer_destroy(Renderer *r) {
     release_views(r);
     ui_release(r,true);
     for(unsigned i=0;i<r->mesh_count;i++) {
+        skin_free(&r->meshes[i]);
         DROP(r->meshes[i].vertices);
         DROP(r->meshes[i].indices);
     }

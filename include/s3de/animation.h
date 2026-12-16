@@ -21,3 +21,6 @@ AnimatedModel *animation_open(Arena *,const wchar_t *path);
 bool animation_pose(AnimatedModel *,unsigned clip,float seconds,bool loop);
 bool animation_skin(AnimatedModel *);
 bool animation_socket(const AnimatedModel *,unsigned node,Transform offset,Affine *out);
+
+// Keep the source model alive for the lifetime of the GPU mesh.
+bool animation_gpu(Renderer *,unsigned mesh,const AnimatedModel *);

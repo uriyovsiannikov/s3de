@@ -108,3 +108,4 @@ void draw_cascades(Renderer *);
 bool sky_prepare(Renderer *);
 
 bool stream_update(Renderer *,unsigned,const MeshVertex *,unsigned,unsigned);
+void skin_free(Mesh *);

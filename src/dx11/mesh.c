@@ -18,7 +18,7 @@ static unsigned upload(Renderer *r,const MeshVertex *v,unsigned nv,const unsigne
     m.radius=sqrtf(m.radius);
     ID3D11Buffer *buffer=NULL;
     D3D11_BUFFER_DESC b={.ByteWidth=nv*sizeof(*v),.Usage=animated?D3D11_USAGE_DEFAULT:D3D11_USAGE_IMMUTABLE,
-        .BindFlags=D3D11_BIND_SHADER_RESOURCE,.MiscFlags=D3D11_RESOURCE_MISC_BUFFER_STRUCTURED,
+        .BindFlags=D3D11_BIND_SHADER_RESOURCE|(animated?D3D11_BIND_UNORDERED_ACCESS:0),.MiscFlags=D3D11_RESOURCE_MISC_BUFFER_STRUCTURED,
         .StructureByteStride=sizeof(*v)};
     D3D11_SUBRESOURCE_DATA data={.pSysMem=v};
     CHECK(DEV(CreateBuffer,&b,&data,&buffer));
@@ -47,6 +47,7 @@ void release_slot(Renderer *r,bool mesh,unsigned id) {
             if(r->lod[j].target==id) r->lod[j].below=0;
         r->shadow_valid=false;
         Mesh *m=&r->meshes[id];
+        skin_free(m);
         DROP(m->vertices); DROP(m->indices);
         *m=(Mesh){0};
         while(r->mesh_count && !r->meshes[r->mesh_count-1].vertices) r->mesh_count--;

@@ -34,4 +34,9 @@ typedef struct {
     float radius;
     size_t bytes;
     unsigned animated_vertices;
+    ID3D11ShaderResourceView *skin_inputs[3];
+    ID3D11UnorderedAccessView *skin_output;
+    unsigned joint_count;
+    float rest_radius;
+    const MeshVertex *rest;
 } Mesh;
