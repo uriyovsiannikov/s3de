@@ -1,0 +1,43 @@
+float3 worldRay(float2 uv) {
+    return mul((float3x3)view,float3((uv*2-1)*float2(aspect,-1),1));
+}
+float sceneDepth(float2 uv) {
+    return .1/max(.000001,1-depthTex.SampleLevel(clampUV,uv,0));
+}
+float3 skyColor(float3 d) {
+    float sunDisk=smoothstep(.99982,.99997,dot(d,normalize(sun)));
+    float3 disk=float3(10,7,3)*sunDisk*saturate(sun.y*10)*(1-clouds);
+    return skyLight(d,0)+disk;
+}
+float3 volume(float3 color,float3 d,float distance,float2 pixel) {
+    float len=min(550,distance),stepLen=len/10;
+    float jitter=noiseHash(floor(pixel));
+    float trans=1,lit=0;
+    [unroll] for(int i=0;i<10;i++) {
+        float3 p=camera+d*((i+jitter)*stepLen);
+        float densityAtPoint=fogDensity*exp(-max(0,p.y-waterLevel)*.024);
+        float absorb=1-exp(-densityAtPoint*stepLen);
+        uint slice=(i+jitter)*stepLen<30?0:(i+jitter)*stepLen<105?1:2;
+        float3 q=lightSpace(p,slice);
+        float light=shadowMap.SampleCmpLevelZero(depthCompare,float3(q.xy*float2(.5,-.5)+.5,slice),q.z-.0004);
+        lit+=trans*absorb*light;
+        trans*=1-absorb;
+    }
+    float halo=pow(saturate(dot(d,normalize(sun))),9);
+    float3 air=skyLight(normalize(float3(d.x,.24,d.z)),2);
+    return color*trans+air*(1-trans)*.75+lit*(.16+halo*.8)*saturate(sun.y*4)*float3(1,.83,.57);
+}
+float4 outdoorPS(Screen s):SV_Target {
+    float3 ray=worldRay(s.uv);
+    float depth=sceneDepth(s.uv);
+    float3 dir=normalize(ray);
+    float dist=length(ray)*depth;
+    float3 color=depth>9000?skyColor(dir):sourceImage.SampleLevel(clampUV,s.uv,0).rgb;
+    if(fogDensity>0 && depth<9000) color=volume(color,dir,dist,s.pos.xy);
+    if(rain>0) {
+        float2 p=float2(s.pos.x+s.pos.y*.16,s.pos.y-clockTime*700)/float2(5,37);
+        float streak=step(.93,noiseHash(floor(p)))*saturate(1-abs(frac(p.x)-.5)*12)*frac(p.y);
+        color+=rain*streak*.32;
+    }
+    return float4(color,min(60000,depth));
+}

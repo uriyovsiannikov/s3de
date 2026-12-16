@@ -29,16 +29,23 @@ void post_occlusion(Renderer *r) {
 }
 void post_finish(Renderer *r) {
     Post *p=&r->post;
+    ID3D11ShaderResourceView *source=p->hdr.srv;
+    if(r->outdoors && !r->mode) {
+        CTX(OMSetRenderTargets,0,NULL,NULL);
+        CTX(PSSetShaderResources,1,1,&r->depth);
+        fullscreen(r,p->outdoor,p->scene.rt,source,r->width,r->height);
+        source=p->scene.srv;
+    }
     if(r->settings.bloom>0) {
         unsigned w=(r->width+3)/4,h=(r->height+3)/4;
-        fullscreen(r,p->bright,p->glow.rt,p->hdr.srv,w,h);
+        fullscreen(r,p->bright,p->glow.rt,source,w,h);
         fullscreen(r,p->blur_x,p->scratch.rt,p->glow.srv,w,h);
         fullscreen(r,p->blur_y,p->glow.rt,p->scratch.srv,w,h);
         CTX(PSSetShaderResources,7,1,&p->glow.srv);
     }
     CTX(PSSetShaderResources,1,1,&r->depth);
     CTX(PSSetShaderResources,10,1,&r->cull.z.all);
-    fullscreen(r,p->tone,r->target,p->hdr.srv,r->width,r->height);
+    fullscreen(r,p->tone,r->target,source,r->width,r->height);
     ID3D11ShaderResourceView *none=NULL;
     CTX(PSSetShaderResources,7,1,&none);
     CTX(PSSetShaderResources,1,1,&none);

@@ -43,3 +43,4 @@ struct Vertex {
 #include "lines.hlsli"
 #include "sparks.hlsli"
 #include "population.hlsli"
+#include "outdoor.hlsli"
