@@ -36,6 +36,19 @@ bool project_load(Editor *e,const wchar_t *path) {
     notice(e,L"Project opened");
     return true;
 }
+static bool same_contents(const wchar_t *a,const wchar_t *b) {
+    FILE *src=_wfopen(a,L"rb"),*dst=_wfopen(b,L"rb");
+    bool ok=src && dst;
+    while(ok) {
+        char x[8192],y[8192];
+        size_t n=fread(x,1,sizeof(x),src);
+        ok=fread(y,1,sizeof(y),dst)==n && !memcmp(x,y,n) && !ferror(src) && !ferror(dst);
+        if(n<sizeof(x)) break;
+    }
+    if(src) fclose(src);
+    if(dst) fclose(dst);
+    return ok;
+}
 bool copy_dependencies(Editor *e,const wchar_t *dir) {
     for(unsigned i=0;i<OBJECTS;i++) {
         Object *o=e->doc->items+i;
@@ -44,7 +57,7 @@ bool copy_dependencies(Editor *e,const wchar_t *dir) {
         for(int j=0;j<3;j++) if(*names[j]) {
             wchar_t src[260],dst[260];
             if(!file_join(src,e->scene.root,names[j]) || !file_join(dst,dir,names[j])) return false;
-            if(_wcsicmp(src,dst) && GetFileAttributesW(dst)==INVALID_FILE_ATTRIBUTES && !CopyFileW(src,dst,TRUE)) return false;
+            if(_wcsicmp(src,dst) && !CopyFileW(src,dst,TRUE) && !same_contents(src,dst)) return false;
         }
     }
     return true;
