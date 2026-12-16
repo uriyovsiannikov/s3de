@@ -5,7 +5,7 @@
 static int run(Editor *e,int show) {
     if(e->window_test) return window_test(e)?0:1;
     if(e->smoke) return editor_smoke(e)?0:1;
-    ShowWindow(e->window,show==SW_SHOWNORMAL?SW_SHOWMAXIMIZED:show);
+    show_editor(e,show);
     LARGE_INTEGER last,now,hz;
     QueryPerformanceFrequency(&hz);
     QueryPerformanceCounter(&last);
@@ -28,6 +28,7 @@ static int run(Editor *e,int show) {
         }
         if(tick-poll>=1200) { asset_poll(e); autosave(e); poll=tick; }
     }
+    save_placement(e);
     layout_save(e);
     return 0;
 }

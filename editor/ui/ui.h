@@ -37,3 +37,5 @@ void scroll_panel(Editor *,int,int);
 void ui_hover(Editor *,int,int);
 void dock_tab(Editor *,int,int);
 void wordmark(Editor *,int,int);
+void show_editor(Editor *,int);
+void save_placement(Editor *);
