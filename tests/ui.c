@@ -12,7 +12,9 @@ static void overlay(UI *u,void *context,float w,float h) {
     assert(ui_list(&p,names,2,&selection) && !selection);
     ui_fill(u,(Rect){56,56,16,16},0xff00ff00);
 }
+void test_console(Renderer *);
 void test_ui(Renderer *r,World *w) {
+    test_console(r);
     Pointer pointer={.focus=1,.x=22,.y=19,.clicked=true};
     wchar_t entry[4]={0};
     assert(ui_char(&pointer,1,entry,4,L'Я'));
