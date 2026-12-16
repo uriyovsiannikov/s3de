@@ -51,6 +51,7 @@ set "MODULES=%MODULES% physics\rigid_move physics\rigid_step"
 set "MODULES=%MODULES% physics\ragdoll"
 set "MODULES=%MODULES% dx11\skin"
 set "MODULES=%MODULES% animation\blend"
+set "MODULES=%MODULES% animation\player"
 set "OBJECTS="
 set /a INDEX=0
 for %%M in (%MODULES%) do (
