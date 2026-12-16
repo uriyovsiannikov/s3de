@@ -7,6 +7,7 @@
 #include "diagnostics.h"
 #include "snapshot.h"
 #include "session.h"
+#include "flight.h"
 #include "console.h"
 
 int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
@@ -86,6 +87,7 @@ int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
         hud.profile=diagnostics.timing;
         ui_overlay(r,hud_draw,&hud,GetDpiForWindow(win));
         demo_refresh(r);
+        if(!flight_frame(r,w,session.time)) goto error;
         if(!render_camera(r,w,jobs,cam)) goto error;
         hud.mouse.clicked=false;
         if(!diagnostics.timing) update_title(win,renderer_stats(r),elapsed,physics,cam,player.walking);

@@ -3,6 +3,7 @@
 #include <wchar.h>
 #include "scene.h"
 #include "watch.h"
+#include "flight.h"
 
 static bool asset_path(wchar_t path[MAX_PATH],const wchar_t *name) {
     DWORD n=GetModuleFileNameW(NULL,path,MAX_PATH);
@@ -18,6 +19,7 @@ static Resources *manager;
 static Resource lantern,paving;
 
 void demo_unload(void) {
+    flight_free();
     resource_release(manager,lantern);
     resource_release(manager,paving);
     resources_destroy(manager);
@@ -54,5 +56,6 @@ bool demo_assets(Renderer *r,World *w,const unsigned ids[LAMPS],unsigned floor_i
         w->material[ids[i]].emission=2.2f;
     }
     w->material[floor_id]=(Material){layer,32,0};
-    return demo_surfaces(r,w,floor_id);
+    if(!asset_path(path,packed?L"demo.s3pak":L"moth.gltf")) return false;
+    return demo_surfaces(r,w,floor_id) && flight_init(r,w,path,packed);
 }

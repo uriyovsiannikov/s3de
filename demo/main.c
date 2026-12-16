@@ -3,6 +3,7 @@
 #include <math.h>
 #include "input.h"
 #include "scene.h"
+#include "flight.h"
 #include "loop.h"
 
 static LRESULT CALLBACK window_proc(HWND window,UINT msg,WPARAM key,LPARAM param) {
@@ -49,6 +50,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
             if(i==2 && !renderer_resize(r,801,449)) goto end;
             for(unsigned tick=0;tick<24;tick++) physics_step(physics,(Vec3){0,-12,0});
             animate(w,ids,i*.2f);
+            if(!flight_frame(r,w,i*.2f)) goto end;
             cam.yaw+=.15f;
             if(!render_camera(r,w,jobs,cam) || !renderer_stats(r).visible) goto end;
         }
