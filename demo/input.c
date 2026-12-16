@@ -21,11 +21,17 @@ void input_event(HWND window,UINT message,LPARAM data) {
     dy+=raw.data.mouse.lLastY;
 }
 static int down(int k) { return (GetAsyncKeyState(k)&0x8000)!=0; }
-void fly(Camera *c,float dt) {
+Vec3 control_camera(Camera *c,float dt,bool walking) {
     c->yaw+=dx*.0025f;
     c->pitch=fmaxf(-1.56f,fminf(1.56f,c->pitch-dy*.0025f));
     dx=dy=0;
-    Vec3 dir=rotate3(orientation(*c),(Vec3){down('D')-down('A'),0,down('W')-down('S')});
+    Vec3 keys={down('D')-down('A'),0,down('W')-down('S')};
+    if(walking) {
+        Quat yaw=axis_angle((Vec3){0,1,0},c->yaw);
+        return vscale(rotate3(yaw,unit3(keys)),down(VK_SHIFT)?8:4);
+    }
+    Vec3 dir=rotate3(orientation(*c),keys);
     dir.y+=down('E')-down('Q');
     c->position=vadd(c->position,vscale(unit3(dir),dt*(down(VK_SHIFT)?21:7)));
+    return (Vec3){0};
 }

@@ -5,4 +5,4 @@
 
 bool input_init(HWND window);
 void input_event(HWND window,UINT message,LPARAM data);
-void fly(Camera *camera,float dt);
+Vec3 control_camera(Camera *camera,float dt,bool walking);
