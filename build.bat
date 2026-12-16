@@ -16,7 +16,7 @@ if /i "%~1"=="bench" (
 )
 set "LIBS=out\%ENGINE%.lib -ld3d11 -ldxguid -ld3dcompiler_47 -luser32 -lole32 -lwindowscodecs -luuid -lcrypt32 -ld2d1 -ldwrite -lxinput9_1_0"
 set "MODULES=game\states game\timers game\prefab game\levels game\saves game\controls game\module ui\widgets game\events"
-set "MODULES=%MODULES% animation\track gltf\nodes gltf\gltf gltf\access gltf\primitive gltf\buffer gltf\document gltf\json gltf\fields"
+set "MODULES=%MODULES% animation\track gltf\nodes gltf\clips gltf\gltf gltf\access gltf\primitive gltf\buffer gltf\document gltf\json gltf\fields"
 set "MODULES=%MODULES% resources\pump resources\refs resources\decode resources\worker"
 set "MODULES=%MODULES% physics\overlay physics\bounds physics\bvh physics\raycast physics\overlap physics\dynamics physics\character"
 set "MODULES=%MODULES% scene\save scene\load"
