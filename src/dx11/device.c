@@ -16,6 +16,8 @@ Renderer *renderer_create(Arena *a,void *hwnd,unsigned w,unsigned h) {
     CHECK(DEV(CreateDepthStencilState,&state,&r->equal));
     D3D11_BUFFER_DESC b={.ByteWidth=sizeof(Frame),.BindFlags=D3D11_BIND_CONSTANT_BUFFER};
     CHECK(DEV(CreateBuffer,&b,NULL,&r->frame));
+    b.ByteWidth=16;
+    CHECK(DEV(CreateBuffer,&b,NULL,&r->batch));
     b.ByteWidth=sizeof(r->data);
     b.BindFlags=D3D11_BIND_SHADER_RESOURCE;
     b.MiscFlags=D3D11_RESOURCE_MISC_BUFFER_STRUCTURED;

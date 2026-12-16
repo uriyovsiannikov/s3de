@@ -1,29 +1,12 @@
 #include "internal.h"
 
-enum { CHUNK=CAPACITY/16 };
-static void gather(void *ctx,unsigned group) {
-    Renderer *r=ctx;
-    World *w=r->world;
-    unsigned first=group*CHUNK,n=0;
-    for(unsigned i=first;i<first+CHUNK;i++) {
-        if(!(w->mask[i]&BOX)) continue;
-        Box b=w->box[i];
-        r->data[first+n++]=(Instance){w->position[i],b.yaw,b.size,0,b.color,0};
-    }
-    r->counts[group]=n;
-}
 bool render(Renderer *r,World *w,Jobs *jobs,Vec3 camera) {
     return render_camera(r,w,jobs,(Camera){.position=camera});
 }
 bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     r->world=w;
     r->view=view_matrix(camera);
-    jobs_run(jobs,gather,r,16);
-    unsigned n=0;
-    for(unsigned g=0;g<16;g++) {
-        memmove(r->data+n,r->data+g*CHUNK,r->counts[g]*sizeof(Instance));
-        n+=r->counts[g];
-    }
+    unsigned n=collect(r,jobs);
     Frame f={.view=r->view,.width=r->width,.height=r->height,.aspect=(float)r->width/r->height};
     for(unsigned i=0;i<CAPACITY && f.count<MAX_LIGHTS;i++) {
         if(!(w->mask[i]&LIGHT)) continue;
@@ -43,7 +26,7 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     CTX(OMSetDepthStencilState,NULL,0);
     CTX(OMSetRenderTargets,0,NULL,r->z);
     CTX(ClearDepthStencilView,r->z,D3D11_CLEAR_DEPTH,1,0);
-    CTX(DrawInstanced,36,n,0,0);
+    draw_batches(r);
     CTX(OMSetRenderTargets,0,NULL,NULL);
 
     ID3D11ShaderResourceView *none=NULL;
@@ -64,6 +47,6 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     CTX(PSSetConstantBuffers,0,1,&r->frame);
     CTX(PSSetShaderResources,2,1,&r->mask);
     CTX(PSSetShader,r->ps,NULL,0);
-    CTX(DrawInstanced,36,n,0,0);
+    draw_batches(r);
     return !r->swap || SUCCEEDED(IDXGISwapChain_Present(r->swap,1,0));
 }

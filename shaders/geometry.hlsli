@@ -1,17 +1,16 @@
+struct MeshVertex { float3 pos; float3 normal; float2 uv; };
+StructuredBuffer<MeshVertex> vertices : register(t3);
+cbuffer Batch : register(b1) { uint offset; };
 float3 rotateY(float3 p,float a) {
     float s,c;
     sincos(a,s,c);
     return float3(c*p.x+s*p.z,p.y,c*p.z-s*p.x);
 }
 Vertex vsMain(uint v:SV_VertexID,uint i:SV_InstanceID) {
-    Instance obj=objects[i];
-    uint face=v/6;
-    float3 n=float3(face/2==0,face/2==1,face/2==2)*(face%2 ? 1.0 : -1.0);
-    uint k=v%6;
-    float x=(k==1 || k==2 || k==4) ? 1 : -1;
-    float y=(k==2 || k==4 || k==5) ? 1 : -1;
-    float3 tangent=abs(n.yzx);
-    float3 p=(n+x*tangent+y*cross(n,tangent))*obj.extent.xyz;
+    Instance obj=objects[i+offset];
+    MeshVertex input=vertices[v];
+    float3 p=input.pos*obj.extent.xyz;
+    float3 n=normalize(input.normal/max(obj.extent.xyz,0.00001));
     Vertex o;
     o.pos=rotateY(p,obj.posYaw.w)+obj.posYaw.xyz;
     o.pos=mul(float4(o.pos,1),view).xyz;

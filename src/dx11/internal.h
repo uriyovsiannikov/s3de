@@ -38,7 +38,9 @@ struct Renderer {
     unsigned width,height;
     World *world;
     Mat4 view;
-    Instance data[CAPACITY];
+    Instance data[CAPACITY],scratch[CAPACITY];
+    unsigned keys[CAPACITY],start[MAX_MESHES],end[MAX_MESHES];
+    ID3D11Buffer *batch;
     unsigned counts[16];
 };
 #define DROP(x) do { if(x) { (x)->lpVtbl->Release(x); (x)=NULL; } } while(0)
@@ -50,3 +52,5 @@ struct Renderer {
 
 bool shaders(Renderer *r);
 bool create_box(Renderer *r);
+unsigned collect(Renderer *,Jobs *);
+void draw_batches(Renderer *);
