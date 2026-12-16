@@ -40,6 +40,7 @@ for %%M in (%MODULES%) do (
 if exist out\%ENGINE%.lib del out\%ENGINE%.lib
 "%ZIG%" ar rcs out\%ENGINE%.lib %OBJECTS% || exit /b 1
 copy /y shaders\*.hlsl* out\ >nul || exit /b 1
+if /i "%~1"=="population" goto population
 if /i "%~1"=="bench" goto benchmark
 if not exist out\assets mkdir out\assets
 "%ZIG%" cc %CFLAGS% tools\pack.c %LIBS% -municode -s -o out\s3pack.exe || exit /b 1
@@ -97,4 +98,8 @@ call "%~f0" bench %2 || exit /b 1
 set "METRIC=benchmark"
 if /i "%~2"=="gpu" set "METRIC=hardware"
 out\regression.exe out\ref-%METRIC%.csv out\%METRIC%.csv
+exit /b %errorlevel%
+:population
+"%ZIG%" cc %CFLAGS% tools\population.c %LIBS% -o out\population.exe || exit /b 1
+out\population.exe
 exit /b %errorlevel%
