@@ -53,12 +53,12 @@ static bool same_contents(const wchar_t *a,const wchar_t *b) {
     if(dst) fclose(dst);
     return ok;
 }
-bool copy_dependencies(Editor *e,const wchar_t *dir) {
+bool copy_dependencies(Editor *e,const wchar_t *dir,bool authoring) {
     for(unsigned i=0;i<OBJECTS;i++) {
         Object *o=e->doc->items+i;
         if(!o->mask) continue;
         const wchar_t *names[]={o->model,o->texture,o->script,e->doc->prefab[i]};
-        for(int j=0;j<4;j++) if(*names[j]) {
+        for(int j=0;j<(authoring?4:3);j++) if(*names[j]) {
             wchar_t src[260],dst[260];
             if(!file_join(src,e->scene.root,names[j]) || !file_join(dst,dir,names[j])) return false;
             if(_wcsicmp(src,dst) && !CopyFileW(src,dst,TRUE) && !same_contents(src,dst)) return false;
@@ -68,7 +68,7 @@ bool copy_dependencies(Editor *e,const wchar_t *dir) {
 }
 bool project_save(Editor *e,const wchar_t *path) {
     wchar_t root[260];
-    if(!file_root(root,path) || !copy_dependencies(e,root) || !stage_write(path,e->doc)) return false;
+    if(!file_root(root,path) || !copy_dependencies(e,root,true) || !stage_write(path,e->doc)) return false;
     if(path!=e->file) wcscpy(e->file,path);
     if(_wcsicmp(e->scene.root,root)) {
         stage_clear(&e->scene);
