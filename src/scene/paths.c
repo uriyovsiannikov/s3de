@@ -1,6 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#include "project.h"
+#include "s3de/project.h"
 #include <wchar.h>
 
 const wchar_t *resource_dir(const wchar_t *name) {

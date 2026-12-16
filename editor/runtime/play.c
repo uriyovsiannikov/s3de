@@ -1,6 +1,6 @@
 #include "play.h"
 #include "generated.h"
-#include "project.h"
+#include "s3de/project.h"
 #include <string.h>
 
 Environment environment(const Document *d,float time) {

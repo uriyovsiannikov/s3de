@@ -1,7 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include "play.h"
-#include "project.h"
+#include "s3de/project.h"
 static LRESULT CALLBACK proc(HWND window,UINT msg,WPARAM key,LPARAM data) {
     if(msg==WM_CLOSE || (msg==WM_KEYDOWN && key==VK_ESCAPE)) { PostQuitMessage(0); return 0; }
     return DefWindowProcW(window,msg,key,data);

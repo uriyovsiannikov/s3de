@@ -1,4 +1,5 @@
-#include "document.h"
+#include "s3de/document.h"
+#include "s3de/saves.h"
 #include <wchar.h>
 #include <string.h>
 
@@ -14,7 +15,7 @@ bool file_root(wchar_t *out,const wchar_t *path) {
     out[end-path]=0;
     return true;
 }
-#include "../../src/io/container.h"
+#include "../io/container.h"
 enum { SCENE_REVISION=0x53334301, PREFAB_TYPE=0x534650 };
 bool legacy_read(const wchar_t *,Document *);
 static unsigned kind(const wchar_t *path) {

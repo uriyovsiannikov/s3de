@@ -1,4 +1,4 @@
-#include "../runtime/legacy.h"
+#include "../../src/scene/legacy.h"
 #include <string.h>
 bool legacy_fixture(const wchar_t *file,const Document *d) {
     static Legacy old;
