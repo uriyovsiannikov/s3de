@@ -1,4 +1,5 @@
 #include "assets.h"
+#include "../ui/ui.h"
 #include "../../src/assets/decode.h"
 
 bool thumbnail(Editor *e,AssetFile *f,int x,int y) {
@@ -14,8 +15,6 @@ bool thumbnail(Editor *e,AssetFile *f,int x,int y) {
         f->decoded=1;
     }
     if(f->decoded<0) return false;
-    BITMAPINFO info={.bmiHeader={.biSize=sizeof(BITMAPINFOHEADER),.biWidth=32,.biHeight=-32,
-        .biPlanes=1,.biBitCount=32,.biCompression=BI_RGB}};
-    StretchDIBits(e->dc,x,y,32,32,0,0,32,32,f->thumb,&info,DIB_RGB_COLORS,SRCCOPY);
+    bitmap(e,x,y,f->thumb);
     return true;
 }

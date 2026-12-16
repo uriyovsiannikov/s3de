@@ -5,19 +5,8 @@
 
 static void redraw(Editor *e) {
     PAINTSTRUCT paint_info;
-    HDC dc=BeginPaint(e->window,&paint_info);
-    RECT client;
-    GetClientRect(e->window,&client);
-    if(client.right && client.bottom && e->doc) {
-        HDC back=CreateCompatibleDC(dc);
-        HBITMAP image=CreateCompatibleBitmap(dc,client.right,client.bottom);
-        HGDIOBJ old=SelectObject(back,image);
-        paint(e,back);
-        BitBlt(dc,0,0,client.right,client.bottom,back,0,0,SRCCOPY);
-        SelectObject(back,old);
-        DeleteObject(image);
-        DeleteDC(back);
-    }
+    BeginPaint(e->window,&paint_info);
+    if(e->main_canvas && !IsIconic(e->window)) paint(e);
     EndPaint(e->window,&paint_info);
 }
 static LRESULT CALLBACK proc(HWND win,UINT msg,WPARAM key,LPARAM data) {

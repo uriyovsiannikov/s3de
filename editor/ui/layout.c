@@ -75,11 +75,10 @@ void tabs(Editor *e,int index) {
         x+=width;
     }
     d.y+=34; d.h-=34;
-    int state=SaveDC(e->dc);
-    IntersectClipRect(e->dc,d.x,d.y,d.x+d.w,d.y+d.h);
+    clip_begin(e,d);
     if(active==TREE) tree_panel(e,d);
     else if(active==INSPECTOR) inspector(e,d);
     else if(active==PROJECT) asset_panel(e,d);
     else tools_panel(e,active,d);
-    RestoreDC(e->dc,state);
+    clip_end(e);
 }

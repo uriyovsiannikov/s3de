@@ -47,11 +47,14 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     if(gpu && editor_init(e,gpu) && pass_init(e) && file_join(e->scene.root,e->exe,L"Workspace")) {
         CreateDirectoryW(e->scene.root,NULL);
         refresh_files(e);
-        status=run(e,show);
+        e->main_canvas=canvas_create(e,e->smoke && !e->window_test?NULL:e->window);
+        if(e->main_canvas) status=run(e,show);
     }
     if(status && !e->smoke) MessageBoxW(e->window,L"Could not initialize or render the scene.",L"S3DE Editor",MB_ICONERROR);
     sim_end(&e->sim);
     jobs_stop(e->jobs);
+    canvas_free(e->main_canvas);
+    e->main_canvas=NULL;
     pass_free(e);
     renderer_destroy(gpu);
     fonts(e,false);

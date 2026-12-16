@@ -39,7 +39,6 @@ typedef struct {
 } History;
 typedef struct {
     HWND window,view,input;
-    HDC dc;
     struct Canvas *canvas,*main_canvas;
     HFONT font,bold,small,title;
     int dpi,width,height,mx,my;
@@ -105,7 +104,7 @@ void reset_layout(Editor *);
 void layout_save(Editor *);
 void layout_load(Editor *);
 void resize_editor(Editor *);
-void paint(Editor *,HDC);
+bool paint(Editor *);
 void viewport_overlay(UI *,void *,float,float);
 bool draw_view(Editor *,float);
 bool editor_smoke(Editor *);

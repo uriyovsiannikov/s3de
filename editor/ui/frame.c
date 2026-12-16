@@ -38,13 +38,11 @@ void toolbar(Editor *e) {
     button(e,(Area){w-167,42,57,28},L"Grid",GRID,0,e->layout.grid);
     button(e,(Area){w-99,42,89,28},L"Build game",EXPORT_GAME,0,true);
 }
-void paint(Editor *e,HDC dc) {
-    e->dc=dc;
+bool paint(Editor *e) {
+    RECT rc;
+    GetClientRect(e->window,&rc);
+    if(!canvas_begin(e,e->main_canvas,rc.right,rc.bottom)) return false;
     e->hit_count=0;
-    SetBkMode(dc,TRANSPARENT);
-    SetMapMode(dc,MM_ANISOTROPIC);
-    SetWindowExtEx(dc,96,96,NULL);
-    SetViewportExtEx(dc,e->dpi,e->dpi,NULL);
     fill(e,(Area){0,0,e->width+1,e->height+1},BASE);
     toolbar(e);
     for(int i=0;i<3;i++) tabs(e,i);
@@ -68,5 +66,5 @@ void paint(Editor *e,HDC dc) {
     else swprintf(info,128,L"%ls   /   %.0f FPS    CPU %.2f ms    GPU %.2f ms    %u draws    DX11",
         e->paused?L"Paused":e->running?L"Play":L"Edit",e->fps,cpu,gpu,renderer_stats(e->scene.gpu).draws);
     label(e,(Area){e->width-435,y,419,23},info,TEXT,e->small,DT_RIGHT);
-    SetMapMode(dc,MM_TEXT);
+    return canvas_end(e);
 }

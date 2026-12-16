@@ -4,11 +4,7 @@ static void send_mouse(Editor *e,UINT msg,int x,int y) {
     SendMessageW(e->window,msg,0,MAKELPARAM(x,y));
 }
 static bool click(Editor *e,int cmd,int value,int dx,int dy) {
-    HDC dc=GetDC(e->window);
-    HDC memory=CreateCompatibleDC(dc);
-    paint(e,memory);
-    DeleteDC(memory);
-    ReleaseDC(e->window,dc);
+    if(!paint(e)) return false;
     for(int i=0;i<e->hit_count;i++) {
         Hit h=e->hits[i];
         if(h.action!=cmd || h.value!=value) continue;
