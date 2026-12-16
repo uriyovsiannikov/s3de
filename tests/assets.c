@@ -16,6 +16,7 @@ static unsigned from_text(Renderer *r,Arena *a,const char *text) {
 }
 #define QUAD "v -1 -1 0\nv 1 -1 0\nv 1 1 0\nv -1 1 0\n"
 
+void test_binary(Renderer *,World *);
 void test_assets(Renderer *r,World *w,Arena *scratch) {
     assert(texture_load(r,L"assets\\missing.bmp")==MAX_TEXTURES);
     assert(texture_load(r,L"assets\\lantern.obj")==MAX_TEXTURES);
@@ -50,4 +51,5 @@ void test_assets(Renderer *r,World *w,Arena *scratch) {
     printf("Imported OBJ + BMP: %08x\n",pixel);
     assert(red>190 && red<225 && blue>red);
     assert(renderer_stats(r).triangles==6);
+    test_binary(r,w);
 }
