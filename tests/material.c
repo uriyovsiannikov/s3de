@@ -1,3 +1,4 @@
+#include <string.h>
 #include "effects.h"
 void test_material(Renderer *r,World *w,unsigned layer) {
     world_reset(w);
