@@ -1,6 +1,7 @@
 #include "effects.h"
 
 void test_material(Renderer *,World *,unsigned);
+void test_probes(Renderer *,World *);
 void test_surface(Renderer *r,World *w) {
     world_reset(w);
     Camera camera={0};
@@ -50,5 +51,6 @@ void test_surface(Renderer *r,World *w) {
     fflush(stdout);
     assert(soft>85 && soft+5<hard);
     test_material(r,w,map);
+    test_probes(r,w);
     assert(renderer_settings(r,render_defaults()));
 }
