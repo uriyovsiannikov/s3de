@@ -61,9 +61,9 @@ void post_destroy(Post *p) {
 }
 
 bool sky_prepare(Renderer *r) {
-    if(r->width!=r->post.scene.width || r->height!=r->post.scene.height) r->post.sequence=0;
+    if(r->output_w!=r->post.history[0].width || r->output_h!=r->post.history[0].height) r->post.sequence=0;
     for(unsigned i=0;i<2;i++) {
-        if(!image_create(r,r->post.history+i,r->width,r->height,DXGI_FORMAT_R16G16B16A16_FLOAT) ||
+        if(!image_create(r,r->post.history+i,r->output_w,r->output_h,DXGI_FORMAT_R16G16B16A16_FLOAT) ||
            !image_create(r,r->post.meter+i,1,1,DXGI_FORMAT_R16_FLOAT)) return false;
     }
     if(r->env.fog>0 && !image_create(r,&r->post.mist,(r->width+1)/2,(r->height+1)/2,

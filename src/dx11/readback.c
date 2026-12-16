@@ -7,7 +7,7 @@ bool renderer_probe(Renderer *r,unsigned *rgba) {
         .CPUAccessFlags=D3D11_CPU_ACCESS_READ};
     if(!pixel) CHECK(DEV(CreateTexture2D,&t,NULL,&pixel));
     r->probe=pixel;
-    unsigned x=r->width/2,y=r->height/2;
+    unsigned x=r->output_w/2,y=r->output_h/2;
     D3D11_BOX box={x,y,0,x+1,y+1,1};
     CTX(CopySubresourceRegion,(ID3D11Resource*)pixel,0,0,0,0,(ID3D11Resource*)r->color,0,&box);
     D3D11_MAPPED_SUBRESOURCE map;

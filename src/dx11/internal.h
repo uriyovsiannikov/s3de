@@ -71,7 +71,7 @@ struct Renderer {
     ID3D11RenderTargetView *target;
     ID3D11DepthStencilView *z,*read_z;
     ID3D11Texture2D *color,*probe;
-    unsigned width,height;
+    unsigned width,height,output_w,output_h;
     World *world;
     Mat4 view;
     Instance *data,*scratch;
@@ -114,3 +114,5 @@ bool sky_prepare(Renderer *);
 
 bool stream_update(Renderer *,unsigned,const MeshVertex *,unsigned,unsigned);
 void skin_free(Mesh *);
+
+bool scene_resize(Renderer *,unsigned,unsigned);

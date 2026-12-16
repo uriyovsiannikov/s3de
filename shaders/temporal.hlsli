@@ -1,6 +1,7 @@
 Texture2D<float4> history:register(t18);
 float4 temporalPS(Screen s):SV_Target {
-    float4 now=sourceImage.Load(int3(s.pos.xy,0));
+    float4 now=sourceImage.SampleLevel(clampUV,s.uv,0);
+    now.a=sourceImage.Load(int3(int2(s.uv*resolution),0)).a;
     if(!sequence) return now;
     float3 pos=camera+worldRay(s.uv)*now.a;
     float3 old=mul(float4(pos,1),previousView).xyz;

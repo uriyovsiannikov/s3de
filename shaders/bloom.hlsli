@@ -6,7 +6,7 @@ float4 brightPS(Screen s):SV_Target {
     [unroll] for(int y=0;y<4;y++) {
         [unroll] for(int x=0;x<4;x++) {
             int2 pixel=min(base+int2(x,y),int2(resolution)-1);
-            float3 c=sourceImage.Load(int3(pixel,0)).rgb;
+            float3 c=sourceImage.SampleLevel(clampUV,(pixel+.5)/resolution,0).rgb;
             sum+=max(c-1,0);
         }
     }

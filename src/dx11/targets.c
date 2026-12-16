@@ -39,9 +39,8 @@ void renderer_destroy(Renderer *r) {
 }
 bool renderer_resize(Renderer *r,unsigned w,unsigned h) {
     if(!w || !h) return false;
-    if(r->target && r->width==w && r->height==h) return true;
+    if(r->target && r->output_w==w && r->output_h==h) return true;
     release_views(r);
-    ID3D11Texture2D *tex=NULL;
     D3D11_TEXTURE2D_DESC t={.Width=w,.Height=h,.MipLevels=1,.ArraySize=1,
         .Format=DXGI_FORMAT_B8G8R8A8_UNORM,.SampleDesc.Count=1,.BindFlags=D3D11_BIND_RENDER_TARGET};
     if(r->swap) {
@@ -49,6 +48,20 @@ bool renderer_resize(Renderer *r,unsigned w,unsigned h) {
         CHECK(IDXGISwapChain_GetBuffer(r->swap,0,&IID_ID3D11Texture2D,(void**)&r->color));
     } else CHECK(DEV(CreateTexture2D,&t,NULL,&r->color));
     CHECK(DEV(CreateRenderTargetView,(ID3D11Resource*)r->color,NULL,&r->target));
+    r->output_w=w; r->output_h=h;
+    r->post.sequence=0;
+    return scene_resize(r,w,h);
+fail:
+    release_views(r);
+    return false;
+}
+bool scene_resize(Renderer *r,unsigned w,unsigned h) {
+    ID3D11DeviceContext_ClearState(r->c);
+    hiz_free(&r->cull.z);
+    DROP(r->z); DROP(r->read_z); DROP(r->depth);
+    DROP(r->mask); DROP(r->tiles);
+    ID3D11Texture2D *tex=NULL;
+    D3D11_TEXTURE2D_DESC t={.Width=w,.Height=h,.MipLevels=1,.ArraySize=1,.SampleDesc.Count=1};
     t.Format=DXGI_FORMAT_R32_TYPELESS;
     t.BindFlags=D3D11_BIND_DEPTH_STENCIL|D3D11_BIND_SHADER_RESOURCE;
     CHECK(DEV(CreateTexture2D,&t,NULL,&tex));

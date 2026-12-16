@@ -44,7 +44,7 @@ void post_finish(Renderer *r) {
         unsigned next=p->sequence++%2;
         if(r->env.taa) {
             CTX(PSSetShaderResources,18,1,&p->history[1-next].srv);
-            fullscreen(r,p->resolve,p->history[next].rt,source,r->width,r->height);
+            fullscreen(r,p->resolve,p->history[next].rt,source,r->output_w,r->output_h);
             CTX(PSSetShaderResources,18,1,&none);
             source=p->history[next].srv;
         }
@@ -63,7 +63,7 @@ void post_finish(Renderer *r) {
     }
     CTX(PSSetShaderResources,1,1,&r->depth);
     CTX(PSSetShaderResources,10,1,&r->cull.z.all);
-    fullscreen(r,p->tone,r->target,source,r->width,r->height);
+    fullscreen(r,p->tone,r->target,source,r->output_w,r->output_h);
     ID3D11ShaderResourceView *none=NULL;
     CTX(PSSetShaderResources,19,1,&none);
     CTX(PSSetShaderResources,7,1,&none);

@@ -61,7 +61,7 @@ bool ui_draw(Renderer *r) {
     }
     ID2D1RenderTarget_SetDpi(u->target,r->dpi,r->dpi);
     ID2D1RenderTarget_BeginDraw(u->target);
-    r->overlay(u,r->ui_context,r->width*96.f/r->dpi,r->height*96.f/r->dpi);
+    r->overlay(u,r->ui_context,r->output_w*96.f/r->dpi,r->output_h*96.f/r->dpi);
     HRESULT hr=ID2D1RenderTarget_EndDraw(u->target,NULL,NULL);
     if(SUCCEEDED(hr)) return true;
     ui_release(r,false);
