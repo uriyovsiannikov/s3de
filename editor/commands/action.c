@@ -40,6 +40,7 @@ void action(Editor *e,int cmd,int value) {
     if(cmd==SHOW_BVH) e->bvh=!e->bvh;
     if(cmd==SHOW_NAV) { e->nav=!e->nav; notice(e,L"NavMesh uses the first terrain surface"); }
     if(cmd==DEBUG_VIEW) { e->debug=(e->debug+1)%VIEW_COUNT; debug_view(e->scene.gpu,e->debug); }
+    if(cmd==ORTHOGRAPHIC) e->ortho=e->ortho?0:10;
     if(cmd==GRID) e->layout.grid=!e->layout.grid;
     if(cmd==RESET_LAYOUT) { reset_layout(e); resize_editor(e); }
     if(cmd==ABOUT) MessageBoxW(e->window,L"RMB + WASD   Free flight\nQ / E   Descend / ascend\n"

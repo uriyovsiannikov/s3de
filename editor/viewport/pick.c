@@ -9,6 +9,7 @@ bool project(Editor *e,Vec3 p,Pixel *out) {
     Mat4 v=view_matrix(e->camera);
     Vec3 local=transform_point(&v,p);
     if(local.z<.11f) return false;
+    if(e->ortho) local.z=e->ortho;
     *out=(Pixel){a.w*.5f+local.x*a.h*.5f/local.z,a.h*.5f-local.y*a.h*.5f/local.z};
     return true;
 }
@@ -27,6 +28,7 @@ void focus_object(Editor *e) {
     Vec3 size=o->box.size;
     float radius=sqrtf(dot3(size,size))*affine_stretch(shown(e)->world->global[shown(e)->ids[e->primary].id]);
     Vec3 dir=rotate3(orientation(e->camera),(Vec3){0,0,1});
+    if(e->ortho) e->ortho=fmaxf(.1f,1.3f*radius);
     e->camera.position=vadd(pivot(e,e->primary),vscale(dir,-fmaxf(3,radius*2)));
     e->game=false;
 }

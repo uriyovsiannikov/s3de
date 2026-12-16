@@ -10,7 +10,7 @@ void menu(Editor *e,int kind,int x,int y) {
         ARG("Move to root",UNPARENT,NO_ID),ITEM("Delete\tDel",DELETE_OBJECT),{0}};
     static const Choice view[]={ARG("Hierarchy",PANEL_TAB,TREE),ARG("Inspector",PANEL_TAB,INSPECTOR),
         ARG("Assets",PANEL_TAB,PROJECT),ARG("Console",PANEL_TAB,CONSOLE),ARG("Profiler",PANEL_TAB,PROFILER),
-        ITEM("Grid\tG",GRID),ITEM("Reset layout",RESET_LAYOUT),{0}};
+        ITEM("Grid\tG",GRID),ITEM("Orthographic / perspective",ORTHOGRAPHIC),ITEM("Reset layout",RESET_LAYOUT),{0}};
     static const Choice scene[]={ITEM("Cube",ADD_BOX),ITEM("Point light",ADD_LIGHT),ITEM("Empty group",ADD_GROUP),
         ITEM("Terrain",ADD_TERRAIN),ITEM("Focus selection\tF",FOCUS),ITEM("Use scene camera for game",USE_CAMERA),{0}};
     static const Choice build[]={ITEM("Build game",EXPORT_GAME),ITEM("Play\tF5",PLAY),ITEM("Pause",PAUSE),

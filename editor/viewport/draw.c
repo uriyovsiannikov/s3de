@@ -19,11 +19,11 @@ void viewport_overlay(UI *ui,void *context,float w,float h) {
         ui_fill(ui,(Rect){a.x+a.w,a.y,1,a.h},c);
     }
     ui_fill(ui,(Rect){12,12,105,27},0xd3171d27);
-    ui_text(ui,(Rect){23,12,90,27},L"Perspective",0xffedf2fa,false);
+    ui_text(ui,(Rect){23,12,90,27},e->ortho?L"Orthographic":L"Perspective",0xffedf2fa,false);
     static const wchar_t *modes[VIEW_COUNT]={L"Lit",L"Normals",L"Depth",L"Lights",L"Shadows",
         L"AO",L"Bloom",L"Hi-Z",L"Contact"};
     ui_fill(ui,(Rect){123,12,93,27},0xd3171d27);
-    ui_text(ui,(Rect){135,12,76,27},modes[e->debug],0xffedf2fa,false);
+    ui_text(ui,(Rect){135,12,76,27},e->ortho?L"Solid":modes[e->debug],0xffedf2fa,false);
     Mat4 m=view_matrix(e->camera);
     unsigned colors[]={0xffff7e79,0xff73e0a1,0xff6faeff};
     for(int i=0;i<3;i++) {

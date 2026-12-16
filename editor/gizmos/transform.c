@@ -24,7 +24,7 @@ void drag_axis(Editor *e,int x,int y) {
     Vec3 start=transform_point(&v,at);
     Vec3 d=transform_point(&v,vadd(at,dir));
     d=vadd(d,vscale(start,-1));
-    float amount=(dx*d.x-dy*d.y)*2*start.z/(e->viewport.h*fmaxf(.08f,d.x*d.x+d.y*d.y));
+    float amount=(dx*d.x-dy*d.y)*2*(e->ortho?e->ortho:start.z)/(e->viewport.h*fmaxf(.08f,d.x*d.x+d.y*d.y));
     if(e->tool==ROTATE_TOOL) amount=(dx-dy)*.012f;
     if(e->tool==SCALE_TOOL) amount=(dx-dy)*.012f;
     if(e->layout.snap) {

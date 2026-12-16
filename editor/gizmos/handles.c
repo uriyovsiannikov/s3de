@@ -12,7 +12,7 @@ static int geometry(Editor *e,UI *ui,int x,int y) {
     Vec3 center=pivot(e,e->primary);
     if(!project(e,center,&p)) return -1;
     Mat4 view=view_matrix(e->camera);
-    float size=transform_point(&view,center).z*142/e->viewport.h;
+    float size=(e->ortho?e->ortho:transform_point(&view,center).z)*142/e->viewport.h;
     int axis=-1;
     float best=9;
     for(int k=0;k<3;k++) {

@@ -11,6 +11,7 @@ static void press(Editor *e,int x,int y,bool right) {
         if(e->previewing || e->game) return;
         x-=v.x; y-=v.y;
         e->sx=x; e->sy=y;
+        if(!right && inside((Area){12,12,105,27},x,y)) { action(e,ORTHOGRAPHIC,0); return; }
         if(!right && inside((Area){123,12,93,27},x,y)) { action(e,DEBUG_VIEW,0); return; }
         if(right) e->drag=2;
         else if(!e->running) {
@@ -74,6 +75,7 @@ static void release(Editor *e,int x,int y) {
 }
 static void wheel(Editor *e,int x,int y,int step) {
     if(inside(e->viewport,x,y)) {
+        if(e->ortho) { e->ortho=fminf(5000,fmaxf(.05f,e->ortho*powf(1.15f,step))); return; }
         Vec3 dir=rotate3(orientation(e->camera),(Vec3){0,0,1});
         e->camera.position=vadd(e->camera.position,vscale(dir,-step*.7f));
         return;
