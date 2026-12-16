@@ -24,7 +24,10 @@ static LRESULT CALLBACK proc(HWND win,UINT msg,WPARAM key,LPARAM data) {
     }
     if(msg==WM_ERASEBKGND) return 1;
     if(win!=e->window && win!=e->view) for(int i=0;i<PANEL_COUNT;i++) if(e->floating[i]==win) {
-        if(msg==WM_CLOSE) { dock_tab(e,i,min(2,i)); return 0; }
+        if(msg==WM_CLOSE) {
+            for(int j=0;j<PANEL_COUNT;j++) if(e->layout.docks[j]==i+3) dock_tab(e,j,min(2,j));
+            return 0;
+        }
         if(msg==WM_PAINT) { ValidateRect(win,NULL); InvalidateRect(e->window,NULL,FALSE); return 0; }
         if(msg==WM_SIZE) { InvalidateRect(e->window,NULL,FALSE); return 0; }
         if(msg==WM_GETMINMAXINFO) {

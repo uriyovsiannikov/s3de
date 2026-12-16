@@ -3,7 +3,7 @@
 void reset_layout(Editor *e) {
     close_windows(e);
     e->layout=(Layout){.left=230,.right=304,.bottom=215,.grid=false,
-        .docks={0,1,2,2,2,2,2,2},.active={TREE,INSPECTOR,PROJECT}};
+        .docks={0,1,2,2,2,2,2,2},.active={TREE,INSPECTOR,PROJECT,-1,-1,-1,-1,-1,-1,-1,-1}};
 }
 static bool path(Editor *e,wchar_t *out) { return file_join(out,e->exe,L"workspace.s3layout"); }
 void layout_save(Editor *e) {
@@ -17,8 +17,8 @@ void layout_load(Editor *e) {
     wchar_t file[260];
     Layout l;
     if(!path(e,file) || !save_read(file,2,&l,sizeof(l))) return;
-    for(int i=0;i<PANEL_COUNT;i++) if((unsigned)l.docks[i]>2 && l.docks[i]!=i+3) return;
-    for(int i=0;i<3;i++) {
+    for(int i=0;i<PANEL_COUNT;i++) if((unsigned)l.docks[i]>=3+PANEL_COUNT || l.active[l.docks[i]]<0) return;
+    for(int i=0;i<3+PANEL_COUNT;i++) {
         if(l.active[i]==-1) continue;
         if((unsigned)l.active[i]>=PANEL_COUNT || l.docks[l.active[i]]!=i) return;
     }
@@ -48,12 +48,12 @@ void dock_tab(Editor *e,int id,int dest) {
     Layout *l=&e->layout;
     int old=l->docks[id];
     if(old!=dest) {
-        if(old>=3) reattach(e,id);
         l->docks[id]=dest;
         if(l->active[old]==id) {
             l->active[old]=-1;
             for(int i=0;i<PANEL_COUNT;i++) if(l->docks[i]==old) { l->active[old]=i; break; }
         }
+        if(old>=3 && l->active[old]<0) reattach(e,old-3);
     }
     set_tab(e,id);
     resize_editor(e);
@@ -64,6 +64,7 @@ void tabs(Editor *e,int index) {
     Area d=e->docks[index];
     int active=e->layout.active[index],n=0;
     if(active<0 || !d.w || !d.h) return;
+    if(index>=3) SetWindowTextW(e->floating[index-3],names[active]);
     fill(e,d,PANEL);
     fill(e,(Area){d.x,d.y,d.w,33},RAISED);
     for(int i=0;i<PANEL_COUNT;i++) if(e->layout.docks[i]==index) n++;

@@ -16,8 +16,7 @@ void reattach(Editor *e,int id) {
 void close_windows(Editor *e) {
     for(int i=0;i<PANEL_COUNT;i++) reattach(e,i);
 }
-bool detach(Editor *e,int id,RECT r) {
-    if(e->floating[id]) return true;
+static bool spawn_panel(Editor *e,int slot,int id,RECT r) {
     static const wchar_t *names[]={L"Hierarchy",L"Inspector",L"Assets",L"Console",
         L"Profiler",L"Material",L"Terrain",L"Script"};
     if(!MonitorFromRect(&r,MONITOR_DEFAULTTONULL)) {
@@ -29,17 +28,26 @@ bool detach(Editor *e,int id,RECT r) {
         WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,r.left,r.top,max(320,r.right-r.left),
         max(230,r.bottom-r.top),e->window,NULL,GetModuleHandleW(NULL),e);
     if(!w) return false;
-    e->surfaces[id]=canvas_create(e,w);
-    if(!e->surfaces[id]) { DestroyWindow(w); return false; }
-    e->floating[id]=w;
-    dock_tab(e,id,id+3);
+    e->surfaces[slot]=canvas_create(e,w);
+    if(!e->surfaces[slot]) { DestroyWindow(w); return false; }
+    e->floating[slot]=w;
     DragAcceptFiles(w,TRUE);
     if(!e->smoke) ShowWindow(w,SW_SHOWNOACTIVATE);
     return true;
 }
+bool detach(Editor *e,int id,RECT r) {
+    int slot=id;
+    if(e->floating[slot]) for(slot=0;slot<PANEL_COUNT && e->floating[slot];slot++) {}
+    if(slot>=PANEL_COUNT || !spawn_panel(e,slot,id,r)) return false;
+    dock_tab(e,id,slot+3);
+    return true;
+}
 void restore_windows(Editor *e) {
-    for(int i=0;i<PANEL_COUNT;i++) if(e->layout.docks[i]==i+3 &&
-        !detach(e,i,e->layout.floating[i])) dock_tab(e,i,default_dock(i));
+    for(int i=0;i<PANEL_COUNT;i++) {
+        int active=e->layout.active[i+3];
+        if(active<0 || spawn_panel(e,i,active,e->layout.floating[i])) continue;
+        for(int j=0;j<PANEL_COUNT;j++) if(e->layout.docks[j]==i+3) dock_tab(e,j,default_dock(j));
+    }
 }
 void paint_windows(Editor *e) {
     int dpi=e->dpi,mouse=e->mx;

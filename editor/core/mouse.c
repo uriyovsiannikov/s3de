@@ -60,7 +60,11 @@ static void release(Editor *e,int x,int y) {
     Hit h=e->pressed,t=target(e,x,y);
     bool moved=abs(x-e->sx)+abs(y-e->sy)>5;
     if(h.action==PANEL_TAB && moved) {
-        if(x>=SPACE) return;
+        if(x>=SPACE) {
+            int slot=x/SPACE-1;
+            if(slot<PANEL_COUNT && e->floating[slot]) dock_tab(e,h.value,slot+3);
+            return;
+        }
         if(!inside((Area){0,0,e->width,e->height},x,y)) {
             POINT at; GetCursorPos(&at);
             detach(e,h.value,(RECT){at.x-50,at.y-15,at.x+520,at.y+435});
@@ -113,7 +117,7 @@ void mouse(Editor *e,HWND win,UINT msg,WPARAM key,LPARAM data) {
     if(msg==WM_LBUTTONDBLCLK) {
         Hit h=target(e,x,y);
         if(h.action==PANEL_TAB) {
-            if(e->floating[h.value]) dock_tab(e,h.value,min(2,h.value));
+            if(e->layout.docks[h.value]>=3) dock_tab(e,h.value,min(2,h.value));
             else {
                 POINT at; GetCursorPos(&at);
                 detach(e,h.value,(RECT){at.x-55,at.y-25,at.x+515,at.y+425});
