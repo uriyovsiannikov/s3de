@@ -20,6 +20,10 @@ typedef struct {
 } Mesh;
 
 struct Renderer {
+    ID3D11Texture2D *atlas;
+    ID3D11ShaderResourceView *textures;
+    ID3D11SamplerState *wrap;
+    unsigned layers;
     Mesh meshes[MAX_MESHES];
     unsigned mesh_count;
     ID3D11Device *d;
@@ -55,3 +59,4 @@ bool shaders(Renderer *r);
 bool create_box(Renderer *r);
 unsigned collect(Renderer *,Jobs *);
 void draw_batches(Renderer *,bool shadows);
+bool create_textures(Renderer *);

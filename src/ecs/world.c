@@ -14,6 +14,7 @@ Entity spawn(World *w,Vec3 p) {
     w->head=w->next[i];
     w->position[i]=p;
     w->mesh[i]=0;
+    w->material[i]=(Material){0,1,0};
     w->mask[i]=POSITION;
     return (Entity){i,++w->generation[i]};
 }
