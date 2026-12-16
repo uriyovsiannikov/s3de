@@ -16,7 +16,7 @@ bool demo_surfaces(Renderer *r,World *w,unsigned floor_id) {
     }
     unsigned map=texture_upload(r,pixels);
     if(map==MAX_TEXTURES) return false;
-    for(unsigned i=0;i<CAPACITY;i++) {
+    for(unsigned i=0;i<w->capacity;i++) {
         if(!(w->mask[i]&COLLIDER)) continue;
         if(i==floor_id) w->surface[i]=(Surface){.15f,.52f,map,.7f};
         else if(w->body[i].inverse_mass>0) w->surface[i]=(Surface){.8f,.3f,map,1};

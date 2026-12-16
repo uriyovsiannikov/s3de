@@ -13,35 +13,38 @@ typedef struct { Vec3 size; float yaw; Vec3 color; } Box;
 typedef struct { unsigned id, generation; } Entity;
 enum { ARCHETYPES=16 };
 typedef struct {
-    unsigned signatures[CAPACITY],entities[CAPACITY];
+    unsigned *signatures,*entities;
     unsigned begin[ARCHETYPES+1];
-    unsigned render_ids[CAPACITY],render_count;
-    unsigned light_ids[CAPACITY],light_count;
+    unsigned *render_ids,render_count;
+    unsigned *light_ids,light_count;
 } Archetypes;
 typedef struct { const unsigned *ids; unsigned count; } EntityRange;
 typedef struct {
     Archetypes groups;
-    unsigned next[CAPACITY], generation[CAPACITY], mask[CAPACITY], head;
-    Transform local[CAPACITY],cached_local[CAPACITY];
-    Entity cached_parent[CAPACITY];
-    unsigned char cached[CAPACITY];
-    unsigned recomputed;
-    Entity parent[CAPACITY];
-    Affine global[CAPACITY];
-    Box box[CAPACITY];
-    unsigned mesh[CAPACITY];
-    Surface surface[CAPACITY];
-    Material material[CAPACITY];
-    Body body[CAPACITY];
-    Light light[CAPACITY];
+    unsigned *next,*generation,*mask,head,capacity,limit;
+    Transform *local,*cached_local;
+    Entity *cached_parent,*parent;
+    unsigned char *cached,*state;
+    unsigned *path,recomputed;
+    Affine *global;
+    Box *box;
+    unsigned *mesh;
+    Surface *surface;
+    Material *material;
+    Body *body;
+    Light *light;
 } World;
+enum { ECS_CHUNK=1024, ECS_LIMIT=1u<<24 };
+World *world_create_limit(Arena *,unsigned limit);
+bool world_reserve(World *,unsigned);
+bool world_copy(World *dest,const World *src);
 void world_reset(World *);
 World *world_create(Arena *);
 Entity spawn(World *, Vec3);
 bool alive(const World *, Entity);
 void despawn(World *, Entity);
 
-#define ENTITY_NONE ((Entity){CAPACITY,0})
+#define ENTITY_NONE ((Entity){UINT32_MAX,0})
 bool set_parent(World *,Entity child,Entity parent);
 bool update_transforms(World *);
 

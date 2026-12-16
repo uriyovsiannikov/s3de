@@ -5,7 +5,7 @@ static const Vec3 timber={.125f,.045f,.017f},gold={1,.41f,.07f};
 
 static unsigned piece(World *w,Vec3 p,Vec3 half,Vec3 color,float angle) {
     unsigned id=spawn(w,p).id;
-    if(id==CAPACITY) return id;
+    if(id==UINT32_MAX) return id;
     w->mask[id]|=BOX;
     w->box[id]=(Box){half,0,color};
     w->local[id].rotation=axis_angle((Vec3){0,0,1},angle);
@@ -18,7 +18,7 @@ static void cabin(World *w,float x,float z,float h) {
         piece(w,(Vec3){x+s*2.35f,4+h,z-2.42f},(Vec3){.13f,h,.13f},timber,0);
         piece(w,(Vec3){x+s*1.32f,5.72f,z-2.42f},(Vec3){.55f,.83f,.05f},timber,0);
         unsigned id=piece(w,(Vec3){x+s*1.32f,5.72f,z-2.5f},(Vec3){.42f,.7f,.03f},gold,0);
-        if(id<CAPACITY) w->material[id].emission=2;
+        if(id<UINT32_MAX) w->material[id].emission=2;
     }
     for(int i=0;i<8;i++)
         piece(w,(Vec3){x,4+2*h+i*.2f,z},(Vec3){2.23f-i*.276f,.11f,2.38f},timber,0);
@@ -37,14 +37,14 @@ bool village(Renderer *r,World *w) {
         piece(w,(Vec3){21,17+i*.27f,4},(Vec3){width,.15f,width},tile,0);
     }
     unsigned id=piece(w,(Vec3){21,15.6f,4},(Vec3){.72f,.89f,.72f},gold,0);
-    if(id==CAPACITY) return false;
+    if(id==UINT32_MAX) return false;
     w->material[id].emission=6;
     w->mask[id]|=LIGHT;
     w->light[id]=(Light){{6,2,.4f},12};
     for(int i=0;i<24;i++) {
         float z=-2-i*.57f,y=fmaxf(1,4.2f-i*.22f);
         unsigned plank=piece(w,(Vec3){21,y,z},(Vec3){1.65f,.14f,.275f},timber,0);
-        if(plank==CAPACITY) return false;
+        if(plank==UINT32_MAX) return false;
         w->surface[plank]=(Surface){.15f,.23f,0,1};
         if(i%4==3) for(int s=-1;s<=1;s+=2)
             piece(w,(Vec3){21+s*1.6f,y*.5f,z},(Vec3){.14f,y*.5f+.78f,.14f},timber,0);

@@ -65,5 +65,5 @@ bool hall(World *w) {
     ring(w,3.55f,9,2.85f,.14f,brass,0,64);
     ring(w,3.55f,8.85f,2.85f,.04f,ice,3,64);
     ring(w,3.55f,9,2.42f,.05f,gold,1.3f,64);
-    return w->head<CAPACITY;
+    return w->head!=UINT32_MAX;
 }

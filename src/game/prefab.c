@@ -1,13 +1,13 @@
 #include "s3de/levels.h"
 
 bool instantiate(World *w,const PrefabNode *nodes,unsigned count,Vec3 origin,Entity *out) {
-    if(!w || !nodes || !out || !count || count>CAPACITY) return false;
+    if(!w || !nodes || !out || !count || count>w->limit) return false;
     unsigned n=0;
     while(n<count) {
         const PrefabNode *v=nodes+n;
         if(v->mask>=ARCHETYPES || (v->parent!=CAPACITY && v->parent>=n)) break;
         Entity e=spawn(w,v->local.position);
-        if(e.id==CAPACITY) break;
+        if(e.id==UINT32_MAX) break;
         unsigned i=e.id;
         out[n++]=e;
         w->local[i]=v->local;

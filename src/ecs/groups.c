@@ -9,9 +9,9 @@ EntityRange archetype(const World *w,unsigned mask) {
 }
 bool world_sync(World *w) {
     Archetypes *a=&w->groups;
-    if(signatures_equal(w->mask,a->signatures,CAPACITY,simd_path())) return true;
+    if(signatures_equal(w->mask,a->signatures,w->capacity,simd_path())) return true;
     unsigned counts[ARCHETYPES]={0},cursor[ARCHETYPES];
-    for(unsigned i=0;i<CAPACITY;i++) {
+    for(unsigned i=0;i<w->capacity;i++) {
         unsigned key=w->mask[i];
         if(key>=ARCHETYPES) return false;
         if(key) counts[key]++;
@@ -21,7 +21,7 @@ bool world_sync(World *w) {
         a->begin[k+1]=cursor[k]+counts[k];
     }
     a->light_count=a->render_count=0;
-    for(unsigned i=0;i<CAPACITY;i++) {
+    for(unsigned i=0;i<w->capacity;i++) {
         unsigned k=w->mask[i];
         if(k) a->entities[cursor[k]++]=i;
         // The public light budget keeps stable entity order.
@@ -33,6 +33,6 @@ bool world_sync(World *w) {
         memcpy(a->render_ids+a->render_count,group.ids,group.count*sizeof(unsigned));
         a->render_count+=group.count;
     }
-    memcpy(a->signatures,w->mask,sizeof(w->mask));
+    memcpy(a->signatures,w->mask,w->capacity*sizeof(*w->mask));
     return true;
 }
