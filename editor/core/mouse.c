@@ -11,6 +11,7 @@ static void press(Editor *e,int x,int y,bool right) {
         if(e->previewing || e->game) return;
         x-=v.x; y-=v.y;
         e->sx=x; e->sy=y;
+        if(!right && inside((Area){123,12,93,27},x,y)) { action(e,DEBUG_VIEW,0); return; }
         if(right) e->drag=2;
         else if(!e->running) {
             if(e->tool==SCULPT) {
