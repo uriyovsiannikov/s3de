@@ -33,6 +33,7 @@ void test_growth(Renderer *,Jobs *);
 void test_tasks(Jobs *);
 void test_iocp(void);
 void test_convex(void);
+void test_rigid(Jobs *);
 int main(void) {
     test_math();
     test_convex();
@@ -56,6 +57,7 @@ int main(void) {
     Jobs *j=jobs_create(&a,4);
     assert(j);
     test_tasks(j);
+    test_rigid(j);
     int data[1000]={0};
     for(int k=0;k<100;k++) jobs_run(j,increment,data,1000);
     for(int i=0;i<1000;i++) assert(data[i]==100);
