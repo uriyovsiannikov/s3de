@@ -56,6 +56,7 @@ void measure_geometry(Arena *a,Renderer *r,World *w,Placement *items) {
     printf("25.6M source triangles, %u meshlets after GPU selection\n",count);
     assert(count && count<50000*16);
     geometry_close(s);
+    items[0].position=(Vec3){0};
     s=geometry_open(a,path,items,1,8);
     assert(load_level(s,r,3)==3);
     FILE *f=_wfopen(path,L"r+b");
