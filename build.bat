@@ -29,7 +29,7 @@ if /i "%~1"=="preview" set "DEMO=S3DE-preview"
 "%ZIG%" cc %CFLAGS% demo\main.c demo\loop.c demo\scene.c demo\assets.c demo\surfaces.c demo\input.c %LIBS% -Wl,--subsystem,windows -s -o out\%DEMO%.exe || exit /b 1
 exit /b 0
 :test
-"%ZIG%" cc %CFLAGS% tests\test.c tests\physics.c tests\character.c tests\scene.c tests\hierarchy.c tests\math.c tests\graphics.c tests\resources.c tests\hdr.c tests\surface.c tests\assets.c tests\binary.c %LIBS% -o out\test.exe || exit /b 1
+"%ZIG%" cc %CFLAGS% tests\test.c tests\physics.c tests\character.c tests\scene.c tests\hierarchy.c tests\math.c tests\graphics.c tests\gltf.c tests\resources.c tests\hdr.c tests\surface.c tests\assets.c tests\binary.c %LIBS% -o out\test.exe || exit /b 1
 out\test.exe
 exit /b %errorlevel%
 :capture
