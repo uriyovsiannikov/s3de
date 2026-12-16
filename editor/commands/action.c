@@ -73,9 +73,9 @@ void action(Editor *e,int cmd,int value) {
     if(cmd==ASSET) preview_asset(e,value);
     if(cmd==PROJECT_FOLDER) ShellExecuteW(e->window,L"open",e->scene.root,NULL,NULL,SW_SHOW);
     if(cmd==REFRESH) {
-        stage_clear(&e->scene);
+        bool ok=stage_reload(&e->scene);
         refresh_files(e);
-        notice(e,sync_scene(e)?L"Assets refreshed":L"Missing or invalid asset");
+        notice(e,sync_scene(e) && ok?L"Assets refreshed":L"Missing or invalid asset");
     }
     if(cmd==IMPORT_ASSET) {
         wchar_t file[260]={0};

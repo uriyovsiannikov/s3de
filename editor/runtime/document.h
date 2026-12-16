@@ -41,3 +41,4 @@ bool file_root(wchar_t *,const wchar_t *);
 unsigned stage_mesh(Stage *,const wchar_t *,bool texture);
 void stage_clear(Stage *);
 bool stage_terrain(Stage *,const float *);
+bool stage_reload(Stage *);

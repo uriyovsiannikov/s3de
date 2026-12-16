@@ -17,13 +17,14 @@ static uint64_t scan(Editor *e,bool update) {
     wchar_t search[260];
     unsigned n=0;
     uint64_t h=1;
-    if(!file_join(search,e->scene.root,L"*")) return 0;
+    if(!*e->scene.root || !file_join(search,e->scene.root,L"*")) return 0;
     WIN32_FIND_DATAW f;
     HANDLE files=FindFirstFileW(search,&f);
     if(files==INVALID_HANDLE_VALUE) return 0;
     do {
         unsigned type=kind(f.cFileName);
         if(!type || wcslen(f.cFileName)>=80 || (f.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)) continue;
+        h=(h^f.ftLastWriteTime.dwHighDateTime^f.nFileSizeLow)*1099511628211ull;
         h=(h^f.ftLastWriteTime.dwLowDateTime)*1099511628211ull;
         for(const wchar_t *s=f.cFileName;*s;s++) h=(h^*s)*1099511628211ull;
         if(update) {
@@ -42,7 +43,7 @@ void refresh_files(Editor *e) {
     e->asset_stamp=scan(e,true);
 }
 void asset_poll(Editor *e) {
-    if(!e->running && !e->drag && !e->input && scan(e,false)!=e->asset_stamp) refresh_files(e);
+    if(!e->running && !e->drag && !e->input && scan(e,false)!=e->asset_stamp) action(e,REFRESH,0);
 }
 void import_file(Editor *e,const wchar_t *path) {
     if(e->running) return;

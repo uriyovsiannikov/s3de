@@ -1,9 +1,16 @@
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
 #include "document.h"
 #include <wchar.h>
 #include <string.h>
 
 void release_slot(Renderer *,bool,unsigned);
-typedef struct { wchar_t file[260]; unsigned id; bool texture; } Entry;
+typedef struct { wchar_t file[260]; unsigned id; bool texture; FILETIME stamp; } Entry;
+static FILETIME timestamp(const wchar_t *file) {
+    WIN32_FILE_ATTRIBUTE_DATA data;
+    if(GetFileAttributesExW(file,GetFileExInfoStandard,&data)) return data.ftLastWriteTime;
+    return (FILETIME){0};
+}
 struct Library {
     unsigned count;
     Entry entries[512];
@@ -51,7 +58,27 @@ unsigned stage_mesh(Stage *s,const wchar_t *file,bool texture) {
     wcscpy(item->file,path);
     item->id=id;
     item->texture=texture;
+    item->stamp=timestamp(path);
     return id;
+}
+bool stage_reload(Stage *s) {
+    struct Library *lib=s->library;
+    if(!lib) return true;
+    bool ok=true;
+    for(unsigned i=0;i<lib->count;i++) {
+        Entry *entry=lib->entries+i;
+        FILETIME stamp=timestamp(entry->file);
+        if(!CompareFileTime(&stamp,&entry->stamp)) continue;
+        Entry old=*entry;
+        entry->file[0]=0;
+        unsigned fresh=stage_mesh(s,wcsrchr(old.file,L'\\')+1,old.texture);
+        if(fresh==UINT32_MAX) { *entry=old; ok=false; continue; }
+        *entry=lib->entries[--lib->count];
+        release_slot(s->gpu,!old.texture,old.id);
+        if(old.texture) for(unsigned j=0;j<OBJECTS;j++)
+            if(lib->sources[j]==old.id) lib->sources[j]=UINT32_MAX;
+    }
+    return ok;
 }
 bool stage_bind(Stage *s,const Object *o,unsigned k) {
     if(!(o->mask&BOX)) return true;

@@ -53,7 +53,11 @@ bool project_save(Editor *e,const wchar_t *path) {
     wchar_t root[260];
     if(!file_root(root,path) || !copy_dependencies(e,root) || !stage_write(path,e->doc)) return false;
     if(path!=e->file) wcscpy(e->file,path);
-    wcscpy(e->scene.root,root);
+    if(_wcsicmp(e->scene.root,root)) {
+        stage_clear(&e->scene);
+        wcscpy(e->scene.root,root);
+        if(!sync_scene(e)) return false;
+    }
     e->dirty=false;
     refresh_files(e);
     notice(e,L"Project saved");
