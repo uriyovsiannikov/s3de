@@ -14,3 +14,5 @@ unsigned particles_burst(Particles *,const Emitter *,unsigned count);
 unsigned particles_emit(Particles *,Emitter *,float seconds);
 void particles_step(Particles *,float seconds,Vec3 acceleration);
 void particles_clear(Particles *);
+// Submit a snapshot of one pool for the next frame.
+bool particles_submit(Renderer *,const Particles *);

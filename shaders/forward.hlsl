@@ -35,3 +35,4 @@ struct Vertex {
 #include "lighting.hlsli"
 #include "cull.hlsli"
 #include "lines.hlsli"
+#include "sparks.hlsli"

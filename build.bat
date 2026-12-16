@@ -24,7 +24,7 @@ set "MODULES=%MODULES% io\archive io\bundle io\map io\write"
 set "MODULES=%MODULES% assets\obj assets\obj_faces assets\obj_tokens assets\file assets\binary assets\pack assets\import assets\image"
 set "MODULES=%MODULES% core\simd core\accounting core\arena core\jobs core\worker"
 set "MODULES=%MODULES% ecs\groups ecs\world ecs\hierarchy"
-set "MODULES=%MODULES% ui\draw dx11\box dx11\timing dx11\profile dx11\shadow dx11\textures dx11\animation dx11\mesh dx11\post dx11\post_targets dx11\device dx11\targets dx11\cull_buffers dx11\cache dx11\shaders dx11\hiz dx11\draw dx11\batches dx11\lines dx11\tiles dx11\graph dx11\frame dx11\readback"
+set "MODULES=%MODULES% ui\draw dx11\box dx11\timing dx11\profile dx11\shadow dx11\textures dx11\animation dx11\mesh dx11\post dx11\post_targets dx11\device dx11\targets dx11\cull_buffers dx11\cache dx11\shaders dx11\hiz dx11\draw dx11\batches dx11\sparks dx11\lines dx11\tiles dx11\graph dx11\frame dx11\readback"
 set "OBJECTS="
 set /a INDEX=0
 for %%M in (%MODULES%) do (

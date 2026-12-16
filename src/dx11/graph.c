@@ -21,6 +21,7 @@ static void shading(Renderer *r) {
     CTX(PSSetSamplers,0,1,&r->wrap);
     CTX(PSSetShader,r->ps,NULL,0);
     draw_batches(r,false);
+    sparks_draw(r);
     CTX(CSSetShaderResources,10,1,&none);
 }
 static void post(Renderer *r) {

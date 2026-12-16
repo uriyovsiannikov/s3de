@@ -10,6 +10,7 @@
 #include "cull.h"
 #include "timing.h"
 #include "lines.h"
+#include "sparks.h"
 
 #include "layout.h"
 enum { SHADOW_SIZE=1024 };
@@ -21,6 +22,7 @@ struct Renderer {
     unsigned shader_hash,mode;
     FrameStats stats;
     Lines lines;
+    Sparks sparks;
     unsigned execution[PASS_COUNT];
     Timer timer;
     Post post;
