@@ -5,7 +5,7 @@ void cover(Editor *e,int x,int y) {
     round_box(e,(Area){x,y,329,496},0x122741,9);
     icon(e,LOGO_ICON,x+34,y+33,0x93d4ff);
     wordmark(e,x+54,y+26);
-    label(e,(Area){x+112,y+19,200,28},L"EDITOR   /   0.3",0xbad9fc,e->bold,0);
+    label(e,(Area){x+112,y+19,200,28},L"EDITOR   /   0.4",0xbad9fc,e->bold,0);
     round_box(e,(Area){x+92,y+97,160,160},0x214577,80);
     round_box(e,(Area){x+107,y+112,130,130},0x2961a2,65);
     POINT beam[]={{x+171,y+169},{x+329,y+111},{x+329,y+196}};
