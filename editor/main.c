@@ -6,15 +6,16 @@ static int run(Editor *e,int show) {
     preferences_load(e);
     if(e->window_test) return window_test(e)?0:1;
     if(e->smoke) return editor_smoke(e)?0:1;
-    show_editor(e,show);
     restore_windows(e);
+    home(e,HOME_PAGE,0);
+    show_editor(e,show);
     LARGE_INTEGER last,now,hz;
     QueryPerformanceFrequency(&hz);
     QueryPerformanceCounter(&last);
     ULONGLONG period=GetTickCount64(),poll=period;
     e->autosave=period+60000;
     while(message_loop(e)) {
-        if(IsIconic(e->window)) { WaitMessage(); continue; }
+        if(e->page || IsIconic(e->window)) { WaitMessage(); continue; }
         QueryPerformanceCounter(&now);
         float dt=fminf(.05f,(float)(now.QuadPart-last.QuadPart)/hz.QuadPart);
         last=now;

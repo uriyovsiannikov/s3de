@@ -53,7 +53,10 @@ static LRESULT CALLBACK proc(HWND win,UINT msg,WPARAM key,LPARAM data) {
             wchar_t path[260];
             if(DragQueryFileW(drop,i,NULL,0)<260 && DragQueryFileW(drop,i,path,260)) import_file(e,path);
         }
-        DragFinish(drop); return 0;
+        DragFinish(drop);
+        if(e->page && *e->file) home(e,RESUME,0);
+        InvalidateRect(e->window,NULL,FALSE);
+        return 0;
     }
     if(msg==WM_KEYDOWN && !(data&(1L<<30))) { shortcut(e,key); return 0; }
     if(msg==WM_CAPTURECHANGED && e->drag) {

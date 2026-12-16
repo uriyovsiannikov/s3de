@@ -24,6 +24,7 @@ static void script_command(Editor *e,int cmd,int value) {
 }
 void action(Editor *e,int cmd,int value) {
     if(!cmd) return;
+    if(cmd>=HOME_PAGE || e->page) { home(e,cmd,value); return; }
     if(cmd==MAIN_MENU) { menu(e,value,e->mx,e->my); return; }
     if(cmd==QUIT) { SendMessageW(e->window,WM_CLOSE,0,0); return; }
     if(cmd==PANEL_TAB) { set_tab(e,value); return; }

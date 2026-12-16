@@ -3,9 +3,9 @@ typedef struct { const wchar_t *title; int action,value; } Choice;
 #define ITEM(n,a) {L##n,a,0}
 #define ARG(n,a,v) {L##n,a,v}
 void menu(Editor *e,int kind,int x,int y) {
-    static const Choice file[]={ITEM("New project\tCtrl+N",NEW_PROJECT),ITEM("Open...\tCtrl+O",OPEN_PROJECT),
+    static const Choice file[]={ITEM("Projects...",HOME_PAGE),ITEM("New project\tCtrl+N",NEW_PROJECT),ITEM("Open...\tCtrl+O",OPEN_PROJECT),
         ITEM("Save\tCtrl+S",SAVE_PROJECT),ITEM("Save as...",SAVE_AS),ITEM("Import...",IMPORT_ASSET),ITEM("Exit",QUIT),{0}};
-    static const Choice edit[]={ITEM("Undo\tCtrl+Z",UNDO),ITEM("Redo\tCtrl+Y",REDO),ITEM("Copy\tCtrl+C",COPY_OBJECT),
+    static const Choice edit[]={ITEM("Preferences...",PREFERENCES),ITEM("Undo\tCtrl+Z",UNDO),ITEM("Redo\tCtrl+Y",REDO),ITEM("Copy\tCtrl+C",COPY_OBJECT),
         ITEM("Paste\tCtrl+V",PASTE_OBJECT),ITEM("Duplicate\tCtrl+D",DUPLICATE),ITEM("Rename\tF2",RENAME),
         ARG("Move to root",UNPARENT,NO_ID),ITEM("Delete\tDel",DELETE_OBJECT),{0}};
     static const Choice view[]={ARG("Hierarchy",PANEL_TAB,TREE),ARG("Inspector",PANEL_TAB,INSPECTOR),

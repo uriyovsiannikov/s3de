@@ -44,6 +44,7 @@ bool paint(Editor *e) {
     if(!canvas_begin(e,e->main_canvas,rc.right,rc.bottom)) return false;
     e->hit_count=0;
     fill(e,(Area){0,0,e->width+1,e->height+1},BASE);
+    if(e->page) { home_draw(e); return canvas_end(e); }
     toolbar(e);
     for(int i=0;i<3;i++) tabs(e,i);
     Area v=e->viewport;

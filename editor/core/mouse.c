@@ -7,7 +7,8 @@ static void press(Editor *e,int x,int y,bool right) {
     e->sx=x; e->sy=y;
     e->pressed=target(e,x,y);
     Area v=e->viewport;
-    if(inside(v,x,y)) {
+    if(e->page) { if(!right && e->pressed.action) e->drag=1; }
+    else if(inside(v,x,y)) {
         if(e->previewing || e->game) return;
         x-=v.x; y-=v.y;
         e->sx=x; e->sy=y;
@@ -106,7 +107,7 @@ void mouse(Editor *e,HWND win,UINT msg,WPARAM key,LPARAM data) {
         edit_finish(e,true);
         press(e,x,y,msg==WM_RBUTTONDOWN);
     }
-    if(msg==WM_MOUSEWHEEL) wheel(e,x,y,GET_WHEEL_DELTA_WPARAM(key)>0?-1:1);
+    if(!e->page && msg==WM_MOUSEWHEEL) wheel(e,x,y,GET_WHEEL_DELTA_WPARAM(key)>0?-1:1);
     if(msg==WM_LBUTTONUP || msg==WM_RBUTTONUP) release(e,x,y);
     if(msg==WM_LBUTTONDBLCLK) {
         Hit h=target(e,x,y);
