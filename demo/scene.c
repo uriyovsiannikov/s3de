@@ -18,14 +18,22 @@ bool scene(Renderer *r,World *w,unsigned ids[LAMPS]) {
         if(abs(x)>3) h+=.17f*((x*x+z*13)%11);
         cube(w,(Vec3){x*1.6f,h,z*1.6f},(Vec3){.69f,h,.69f},(Vec3){.57f,.68f,.84f});
     }
-    return demo_assets(r,w,ids,floor_id);
+    for(unsigned i=0;i<LAMPS;i++) {
+        Entity pivot=spawn(w,(Vec3){(i%3)*7.f-7,3.7f,i/3*4.f});
+        Entity child={ids[i],w->generation[ids[i]]};
+        if(!alive(w,pivot) || !set_parent(w,child,pivot)) return false;
+    }
+    if(!demo_assets(r,w,ids,floor_id)) return false;
+    animate(w,ids,0);
+    return true;
 }
 void animate(World *w,const unsigned ids[LAMPS],float t) {
     const Vec3 palette[]={{.12f,2,4},{4,.55f,.13f},{2,.18f,4}};
     for(unsigned i=0;i<LAMPS;i++) {
         unsigned id=ids[i];
         float phase=t*.7f+i*2.4f;
-        w->local[id].position=(Vec3){(i%3)*7.f-7+3*sinf(phase),3.7f+cosf(phase),i/3*4.f+2*cosf(phase)};
+        w->local[id].position=(Vec3){3*sinf(phase),cosf(phase),2*cosf(phase)};
+        w->local[id].rotation=axis_angle((Vec3){1,0,1},.4f*sinf(phase));
         w->light[id]=(Light){palette[i%3],7};
         w->box[id].color=palette[i%3];
         w->mask[id]|=LIGHT;
