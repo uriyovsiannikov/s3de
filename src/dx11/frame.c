@@ -13,7 +13,7 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     for(unsigned i=0;i<CAPACITY && f.count<MAX_LIGHTS;i++) {
         if(!(w->mask[i]&LIGHT)) continue;
         Light l=w->light[i];
-        if(l.radius>0) f.lights[f.count++]=(Lamp){transform_point(&r->view,w->position[i]),l.radius,l.color,0};
+        if(l.radius>0) f.lights[f.count++]=(Lamp){transform_point(&r->view,w->local[i].position),l.radius,l.color,0};
     }
     double gathered=cpu_ms();
     r->stats.gather_ms=gathered-start;

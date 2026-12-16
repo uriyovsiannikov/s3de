@@ -10,14 +10,16 @@ static unsigned sample(Renderer *r,World *w,Camera c) {
     return pixel;
 }
 void test_graphics(Renderer *r,World *w) {
-    *w=(World){0};
+    world_reset(w);
+    spawn(w,(Vec3){0});
+    spawn(w,(Vec3){0});
     Camera top={{0,4,0},0,-1.57079633f};
     w->mask[0]=POSITION|BOX;
-    w->position[0]=(Vec3){0,-1,0};
+    w->local[0].position=(Vec3){0,-1,0};
     w->box[0]=(Box){{5,1,5},0,{1,1,1}};
     unsigned lit=sample(r,w,top)&255;
     w->mask[1]=POSITION|BOX;
-    w->position[1]=(Vec3){1.75f,3.5f,-.875f};
+    w->local[1].position=(Vec3){1.75f,3.5f,-.875f};
     w->box[1]=(Box){{.24f,.24f,.24f},0,{1,1,1}};
     unsigned shade=sample(r,w,top)&255;
     FrameStats stats=renderer_stats(r);
@@ -36,8 +38,8 @@ void test_graphics(Renderer *r,World *w) {
     for(unsigned i=0;i<TEX_SIZE*TEX_SIZE;i++) green[i]=0xff00ff00;
     unsigned layer=texture_upload(r,green);
     assert(layer>0 && layer<MAX_TEXTURES);
-    w->position[0]=(Vec3){0,0,9};
-    w->position[1]=(Vec3){0,0,2};
+    w->local[0].position=(Vec3){0,0,9};
+    w->local[1].position=(Vec3){0,0,2};
     w->mesh[1]=id;
     w->material[1]=(Material){layer,1,1};
     unsigned pixel=sample(r,w,(Camera){0});

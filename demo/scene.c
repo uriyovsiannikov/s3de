@@ -25,7 +25,7 @@ void animate(World *w,const unsigned ids[LAMPS],float t) {
     for(unsigned i=0;i<LAMPS;i++) {
         unsigned id=ids[i];
         float phase=t*.7f+i*2.4f;
-        w->position[id]=(Vec3){(i%3)*7.f-7+3*sinf(phase),3.7f+cosf(phase),i/3*4.f+2*cosf(phase)};
+        w->local[id].position=(Vec3){(i%3)*7.f-7+3*sinf(phase),3.7f+cosf(phase),i/3*4.f+2*cosf(phase)};
         w->light[id]=(Light){palette[i%3],7};
         w->box[id].color=palette[i%3];
         w->mask[id]|=LIGHT;

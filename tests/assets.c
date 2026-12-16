@@ -37,8 +37,9 @@ void test_assets(Renderer *r,World *w,Arena *scratch) {
         "vt .5 .5\r\nvn 0 0 1\nf -4/1/1 -3/1/1 -2/1/1 -1/1/1 # quad");
     unsigned layer=texture_load(r,L"assets\\paving.bmp");
     assert(mesh<MAX_MESHES && layer<MAX_TEXTURES);
-    *w=(World){0};
-    w->position[0]=(Vec3){0,0,2};
+    world_reset(w);
+    spawn(w,(Vec3){0});
+    w->local[0].position=(Vec3){0,0,2};
     w->mask[0]=POSITION|BOX;
     w->mesh[0]=mesh;
     w->box[0]=(Box){{1,1,1},0,{1,1,1}};

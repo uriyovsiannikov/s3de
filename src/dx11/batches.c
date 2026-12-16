@@ -10,14 +10,14 @@ static void gather(void *ctx,unsigned group) {
     for(unsigned i=first;i<first+CHUNK;i++) {
         if(!(w->mask[i]&BOX) || w->mesh[i]>=r->mesh_count) continue;
         Box b=w->box[i];
-        Vec3 center=transform_point(&r->view,w->position[i]);
+        Vec3 center=transform_point(&r->view,w->local[i].position);
         float scale=fmaxf(b.size.x,fmaxf(b.size.y,b.size.z));
         float radius=scale*r->meshes[w->mesh[i]].radius;
         r->visible[first+n]=in_frustum(center,radius,(float)r->width/r->height);
         r->keys[first+n]=w->mesh[i];
         Material mat=w->material[i];
         if(mat.texture>=r->layers) mat.texture=0;
-        r->scratch[first+n++]=(Instance){w->position[i],b.yaw,b.size,0,b.color,0,mat,0};
+        r->scratch[first+n++]=(Instance){w->local[i].position,b.yaw,b.size,0,b.color,0,mat,0};
     }
     r->counts[group]=n;
 }

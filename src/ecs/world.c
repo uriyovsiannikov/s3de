@@ -1,18 +1,23 @@
+#include <string.h>
 #include "s3de/world.h"
 
+void world_reset(World *w) {
+    memset(w,0,sizeof(*w));
+    for(unsigned i=0;i<CAPACITY;i++) w->next[i]=i+1;
+}
 World *world_create(Arena *a) {
     World *w=TAKE(a,World,1);
-    if(w) {
-        *w=(World){0};
-        for(unsigned i=0;i<CAPACITY;i++) w->next[i]=i+1;
-    }
+    if(w) world_reset(w);
     return w;
 }
 Entity spawn(World *w,Vec3 p) {
     unsigned i=w->head;
     if(i==CAPACITY) return (Entity){CAPACITY,0};
     w->head=w->next[i];
-    w->position[i]=p;
+    w->local[i]=transform_at(p);
+    w->parent[i]=(Entity){CAPACITY,0};
+    w->box[i]=(Box){{1,1,1},0,{1,1,1}};
+    w->light[i]=(Light){0};
     w->mesh[i]=0;
     w->material[i]=(Material){0,1,0};
     w->mask[i]=POSITION;
