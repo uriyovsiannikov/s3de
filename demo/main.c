@@ -3,6 +3,7 @@
 #include <math.h>
 #include "input.h"
 #include "scene.h"
+#include "stats.h"
 
 static LRESULT CALLBACK window_proc(HWND window,UINT msg,WPARAM key,LPARAM param) {
     input_event(window,msg,param);
@@ -61,12 +62,14 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
             if(!renderer_resize(r,width,height)) goto end;
         }
         QueryPerformanceCounter(&now);
-        float dt=fminf(.05f,(float)(now.QuadPart-last.QuadPart)/freq.QuadPart);
+        double elapsed=(double)(now.QuadPart-last.QuadPart)/freq.QuadPart;
+        float dt=fminf(.05f,(float)elapsed);
         last=now;
         if(GetForegroundWindow()==win) fly(&cam,dt);
         if(!paused) t+=dt;
         animate(w,ids,t);
         if(!render_camera(r,w,jobs,cam)) goto end;
+        update_title(win,renderer_stats(r),elapsed);
     }
 end:
     if(status && !smoke) MessageBoxW(win,L"Check Direct3D 11 and forward.hlsl next to S3DE.exe.",L"S3DE",MB_ICONERROR);
