@@ -136,7 +136,7 @@ set "STUDIO=editor\main.c"
 for %%D in (core ui panels viewport gizmos assets commands project icons tools tests) do (
     for %%F in (editor\%%D\*.c) do call set "STUDIO=%%STUDIO%% %%F"
 )
-"%ZIG%" cc %CFLAGS% %SHARED% %STUDIO% %LIBS% -lgdi32 -lshell32 -lcomdlg32 -s -Wl,--subsystem,windows -o "out\S3DE Editor.exe" || exit /b 1
+"%ZIG%" cc %CFLAGS% %SHARED% %STUDIO% %LIBS% -lpsapi -lgdi32 -lshell32 -lcomdlg32 -s -Wl,--subsystem,windows -o "out\S3DE Editor.exe" || exit /b 1
 if /i "%~1"=="editor-test" (
     start "" /wait "out\S3DE Editor.exe" --smoke
     exit /b
