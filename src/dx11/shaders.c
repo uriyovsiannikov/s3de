@@ -54,6 +54,7 @@ bool shaders(Renderer *r) {
         {"blurX",.ps=&r->post.blur_x},
         {"blurY",.ps=&r->post.blur_y},
         {"decodeBC",.ps=&r->decode_bc},
+        {"volumePS",.ps=&r->post.volume},
         {"outdoorPS",.ps=&r->post.outdoor},
         {"temporalPS",.ps=&r->post.resolve},
         {"exposurePS",.ps=&r->post.expose},

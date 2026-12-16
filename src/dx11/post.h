@@ -8,12 +8,12 @@ typedef struct {
 } Image;
 
 typedef struct {
-    Image sky,scene,history[2],meter[2];
+    Image mist,sky,scene,history[2],meter[2];
     ID3D11PixelShader *resolve,*expose;
     Mat4 previous;
     unsigned sequence;
     float shift[2];
-    ID3D11PixelShader *atmosphere,*outdoor;
+    ID3D11PixelShader *atmosphere,*outdoor,*volume;
     Image hdr,glow,scratch,ao;
     ID3D11PixelShader *occlusion;
     ID3D11PixelShader *bright,*blur_x,*blur_y;

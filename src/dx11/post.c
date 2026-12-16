@@ -33,10 +33,15 @@ void post_finish(Renderer *r) {
     if(r->outdoors && !r->mode) {
         CTX(OMSetRenderTargets,0,NULL,NULL);
         CTX(PSSetShaderResources,1,1,&r->depth);
+        ID3D11ShaderResourceView *none=NULL;
+        if(r->env.fog>0) {
+            fullscreen(r,p->volume,p->mist.rt,NULL,p->mist.width,p->mist.height);
+            CTX(PSSetShaderResources,20,1,&p->mist.srv);
+        }
         fullscreen(r,p->outdoor,p->scene.rt,source,r->width,r->height);
+        CTX(PSSetShaderResources,20,1,&none);
         source=p->scene.srv;
         unsigned next=p->sequence++%2;
-        ID3D11ShaderResourceView *none=NULL;
         if(r->env.taa) {
             CTX(PSSetShaderResources,18,1,&p->history[1-next].srv);
             fullscreen(r,p->resolve,p->history[next].rt,source,r->width,r->height);
