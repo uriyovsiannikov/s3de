@@ -29,7 +29,7 @@ static void settings(UI *u,Hud *hud) {
     }
     RenderSettings *s=hud->settings;
     if(ui_button(&p,L"Свечение",s->bloom>0)) effects_key(hud->renderer,s,'B');
-    if(ui_button(&p,L"Затенение SSAO",s->occlusion>0)) effects_key(hud->renderer,s,'O');
+    if(ui_button(&p,L"Затенение GTAO",s->occlusion>0)) effects_key(hud->renderer,s,'O');
     if(ui_button(&p,L"Мягкие тени",s->shadow_softness>0)) effects_key(hud->renderer,s,'H');
 }
 void hud_draw(UI *u,void *context,float w,float h) {
