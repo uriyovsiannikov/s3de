@@ -15,6 +15,17 @@ bool editor_smoke(Editor *e) {
     VERIFY(draw_view(e,0));
     VERIFY(file_join(file,e->exe,L"editor.bmp") && snapshot(e,file));
     VERIFY(e->hit_count>20 && current(e));
+    action(e,HOME_PAGE,0);
+    VERIFY(file_join(file,e->exe,L"projects.bmp") && snapshot(e,file));
+    action(e,PREFERENCES,0);
+    action(e,THEME,1);
+    action(e,BIND_KEY,14);
+    SendMessageW(e->window,WM_KEYDOWN,'K',0);
+    VERIFY(file_join(file,e->exe,L"settings.bmp") && snapshot(e,file));
+    VERIFY(e->prefs.keys[14]=='K' && palette(e,ACCENT)!=ACCENT);
+    action(e,DEFAULT_KEYS,0);
+    action(e,THEME,0);
+    action(e,RESUME,0);
     VERIFY(test_scene(e));
     wchar_t temp[260],name[64];
     swprintf(name,64,L"EditorTest-%lu-%llu",GetCurrentProcessId(),GetTickCount64());
@@ -66,7 +77,9 @@ bool editor_smoke(Editor *e) {
     action(e,STOP,0); VERIFY(!e->running && read_field(e,1)==y);
     VERIFY(project_save(e,file));
     action(e,DELETE_OBJECT,0);
-    VERIFY(project_load(e,file) && e->doc->items[6].mask);
+    action(e,HOME_PAGE,0);
+    action(e,RECENT,0);
+    VERIFY(!e->page && e->doc->items[6].mask);
     wchar_t folder[260];
     VERIFY(export_game(e,folder));
     fwprintf(log,L"%ls\n",folder);

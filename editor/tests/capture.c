@@ -32,8 +32,8 @@ bool snapshot(Editor *e,const wchar_t *file) {
     if(!pixels) return false;
     Area a=e->viewport;
     bool ok=copy_pixels(r,e->main_canvas->buffer,pixels,w) &&
-        r->output_w==(unsigned)a.w && r->output_h==(unsigned)a.h &&
-        copy_pixels(r,r->color,pixels+a.y*w+a.x,w);
+        (e->page || (r->output_w==(unsigned)a.w && r->output_h==(unsigned)a.h &&
+        copy_pixels(r,r->color,pixels+a.y*w+a.x,w)));
     FILE *f=ok?_wfopen(file,L"wb"):NULL;
     ok=f && fwrite(&header,14,1,f) && fwrite(&info,40,1,f) && fwrite(pixels,bytes,1,f);
     if(f) fclose(f);
