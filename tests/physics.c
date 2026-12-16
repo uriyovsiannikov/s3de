@@ -49,6 +49,11 @@ void test_physics(World *w) {
     assert(physics_sync(p));
     physics_step(p,origin);
     assert(w->body[a.id].velocity.z==0 && w->body[other.id].velocity.z==60);
+    despawn(w,other);
+    Entity recycled=body(w,100,1);
+    w->body[recycled.id].inverse_mass=1;
+    physics_step(p,(Vec3){0,-12,0});
+    assert(w->body[recycled.id].velocity.y==0);
     test_character(p,w);
     arena_free(&temp);
     world_reset(w);

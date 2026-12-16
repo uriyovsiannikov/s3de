@@ -37,15 +37,21 @@ static void integrate(Physics *p,unsigned id) {
     bvh_refit(p,id);
 }
 
+static bool active(const Physics *p,unsigned id) {
+    const World *w=p->world;
+    return (w->mask[id]&COLLIDER) && w->body[id].inverse_mass>0 &&
+           alive(w,p->nodes[p->leaf[id]].entity);
+}
+
 void physics_step(Physics *p,Vec3 gravity) {
     World *w=p->world;
     Vec3 dv=vscale(gravity,PHYSICS_DT);
     for(unsigned j=0;j<p->count;j++) {
         unsigned i=p->order[j].id;
-        if(w->body[i].inverse_mass>0) w->body[i].velocity=vadd(w->body[i].velocity,dv);
+        if(active(p,i)) w->body[i].velocity=vadd(w->body[i].velocity,dv);
     }
     for(unsigned j=0;j<p->count;j++) {
         unsigned i=p->order[j].id;
-        if(w->body[i].inverse_mass>0) integrate(p,i);
+        if(active(p,i)) integrate(p,i);
     }
 }
