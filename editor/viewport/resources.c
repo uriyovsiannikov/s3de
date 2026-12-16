@@ -52,7 +52,7 @@ static bool shader(Editor *e,const wchar_t *file,const char *name,ID3D11VertexSh
     return true;
 fail:
     if(errors) {
-        FILE *log=_wfopen(L"editor-shader.log",L"w");
+        FILE *log=file_join(path,e->exe,L"editor-shader.log")?_wfopen(path,L"w"):NULL;
         if(log) { fprintf(log,"%s",(char*)ID3D10Blob_GetBufferPointer(errors)); fclose(log); }
     }
     DROP(code); DROP(errors);
