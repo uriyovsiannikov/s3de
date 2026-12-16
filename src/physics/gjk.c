@@ -32,7 +32,7 @@ static unsigned tetrahedron(Support *s,Vec3 *d) {
         Support b=s[1+i],c=s[1+(i+1)%3],other=s[1+(i+2)%3];
         Vec3 n=cross3(diff(b.p,a),diff(c.p,a));
         if(dot3(n,diff(other.p,a))>0) n=neg(n);
-        if(dot3(n,a)<-1e-7f) {
+        if(dot3(n,a)<-1e-6f*sqrtf(len2(n))) {
             s[1]=b; s[2]=c;
             return triangle(s,d);
         }
