@@ -11,11 +11,11 @@ static Particles *pool;
 static float previous;
 
 static AnimatedModel *load(const wchar_t *path,bool packed) {
-    if(!packed) return animation_load(&storage,path,0);
+    if(!packed) return animation_open(&storage,path);
     const Archive *a=archive_open(path);
     size_t size=0;
-    const void *data=archive_find(a,L"moth.gltf",&size);
-    AnimatedModel *m=animation_decode(&storage,data,size,0);
+    const void *data=archive_find(a,L"moth.s3rig",&size);
+    AnimatedModel *m=animation_unpack(&storage,data,size);
     archive_close(a);
     return m;
 }

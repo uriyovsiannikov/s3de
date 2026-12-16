@@ -1,12 +1,20 @@
 #include "s3de/archive.h"
+#include "s3de/animation.h"
 #include "s3de/binary.h"
 #include <stdio.h>
 #include <wchar.h>
 
 int wmain(int argc,wchar_t **argv) {
+    if(argc==4 && !wcscmp(argv[1],L"rig")) {
+        Arena scratch;
+        if(!arena_init(&scratch,128*1024*1024)) return 1;
+        bool converted=animation_pack(&scratch,argv[2],0,argv[3]);
+        arena_free(&scratch);
+        return converted?0:1;
+    }
     if(argc>=4 && !wcscmp(argv[1],L"pak")) return archive_pack(argv[2],argv+3,argc-3)?0:1;
     if(argc!=4 || (wcscmp(argv[1],L"mesh") && wcscmp(argv[1],L"texture"))) {
-        fputs("Usage: s3pack mesh|texture source output\n",stderr);
+        fputs("Usage: s3pack mesh|texture|rig source output\n",stderr);
         return 2;
     }
     bool ok;

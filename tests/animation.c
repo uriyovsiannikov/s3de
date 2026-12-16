@@ -6,10 +6,12 @@ void test_animation(Renderer *r,World *w) {
     Arena a;
     assert(arena_init(&a,256*1024));
     test_glb(&a);
-    const wchar_t *path=L"out/assets/moth.gltf";
+    const wchar_t *path=L"assets/moth.gltf";
     assert(!animation_load(&a,path,3) && a.used==0);
     AnimatedModel *m=animation_load(&a,path,0);
     assert(m && animation_count(m)==1 && animation_duration(m,0)==1.2f);
+    AnimatedModel *packed=animation_open(&a,L"out/assets/moth.s3rig");
+    assert(packed && animation_sample(packed,0,.3f,false));
     unsigned n;
     const MeshVertex *v=animation_vertices(m,&n);
     assert(v && n==120 && fabsf(v[0].position.x-(.2f-.02f*sinf(.9f)))<.0001f);
@@ -31,6 +33,7 @@ void test_animation(Renderer *r,World *w) {
     assert(fabsf(v[1].position.x-(.2f+.65f*cosf(.425f)))<.0001f);
     assert(animation_sample(m,0,.3f,false) && animation_update(r,mesh,m));
     assert(animation_vertices(copy,NULL)[1].position.z==folded.z);
+    for(unsigned i=0;i<n;i++) assert(v[i].position.x==animation_vertices(packed,NULL)[i].position.x);
     unsigned after=red_pixel(r,w,cam,settings);
     printf("Skinning WARP red %u -> %u\n",before,after);
     fflush(stdout);

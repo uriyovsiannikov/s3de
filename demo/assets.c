@@ -56,6 +56,6 @@ bool demo_assets(Renderer *r,World *w,const unsigned ids[LAMPS],unsigned floor_i
         w->material[ids[i]].emission=2.2f;
     }
     w->material[floor_id]=(Material){layer,32,0};
-    if(!asset_path(path,packed?L"demo.s3pak":L"moth.gltf")) return false;
+    if(!asset_path(path,packed?L"demo.s3pak":L"moth.s3rig")) return false;
     return demo_surfaces(r,w,floor_id) && flight_init(r,w,path,packed);
 }
