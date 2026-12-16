@@ -2,6 +2,11 @@
 
 void viewport_overlay(UI *ui,void *context,float w,float h) {
     Editor *e=context;
+    if(e->previewing) {
+        ui_fill(ui,(Rect){12,12,250,27},0xd3171d27);
+        ui_text(ui,(Rect){22,12,230,27},e->files[e->asset].name,0xffedf2fa,false);
+        return;
+    }
     if(e->game) return;
     handles(e,ui);
     ui_fill(ui,(Rect){12,12,105,27},0xd3171d27);
@@ -35,6 +40,13 @@ bool draw_view(Editor *e,float dt) {
     if(!renderer_resize(gpu,MulDiv(a.w,e->dpi,96),MulDiv(a.h,e->dpi,96))) return false;
     if(e->running && !e->paused && !sim_step(&e->sim,dt)) {
         play_end(e); notice(e,L"Simulation stopped on script or physics error");
+    }
+    if(e->previewing && !e->running) {
+        e->preview_angle+=dt*.64f;
+        e->preview->local[0].rotation=axis_angle((Vec3){0,1,0},e->preview_angle);
+        ui_overlay(gpu,viewport_overlay,e,e->dpi);
+        Environment sky=environment(e->doc,0);
+        return renderer_environment(gpu,&sky) && render_camera(gpu,e->preview,e->jobs,(Camera){{0,2.1f,-3},0,-.23f});
     }
     move_camera(e,dt);
     if(!e->game) {

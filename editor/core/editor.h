@@ -60,6 +60,10 @@ typedef struct {
     NavMesh *navigation;
     AssetFile files[FILES_MAX];
     int file_count,asset;
+    World *preview;
+    bool previewing;
+    float preview_angle;
+    uint64_t asset_stamp;
     NodeEdit nodes[STEPS];
     unsigned node_count;
     wchar_t script[80];
