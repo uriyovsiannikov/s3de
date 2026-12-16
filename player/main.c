@@ -1,7 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <windowsx.h>
-#include "play.h"
+#include "s3de/runtime.h"
 #include "s3de/project.h"
 static LRESULT CALLBACK proc(HWND window,UINT msg,WPARAM key,LPARAM data) {
     static POINT last;

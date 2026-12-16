@@ -1,4 +1,4 @@
-#include "generated.h"
+#include "../../demo/runtime/generated.h"
 
 bool stage_apply(Stage *s,const Document *d) {
     if(!s || !document_valid(d)) return false;

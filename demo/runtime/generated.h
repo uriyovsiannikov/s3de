@@ -1,10 +1,10 @@
 #pragma once
-#include "document.h"
-#include "../../demo/alpine/life.h"
-#include "../../demo/harbor/harbor.h"
-#include "../../demo/scene.h"
-#include "../../demo/flight.h"
-#include "../../demo/player.h"
+#include "s3de/stage.h"
+#include "../alpine/life.h"
+#include "../harbor/harbor.h"
+#include "../scene.h"
+#include "../flight.h"
+#include "../player.h"
 
 typedef struct Generated {
     unsigned kind,first,end;

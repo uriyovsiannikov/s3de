@@ -1,7 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include "generated.h"
-#include "play.h"
+#include "s3de/runtime.h"
 
 void generated_look(Stage *s,int dx,int dy) {
     if(!s->generated) return;

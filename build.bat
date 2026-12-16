@@ -129,8 +129,8 @@ exit /b %errorlevel%
 
 :studio
 set "CFLAGS=%CFLAGS% -DUNICODE -D_UNICODE"
-set "SHARED=%HARBOR% %ALPINE% demo\scene.c demo\hall.c demo\assets.c demo\surfaces.c demo\flight.c editor\runtime\controllers.c editor\runtime\capture.c editor\runtime\generated.c editor\runtime\document.c editor\runtime\bind.c editor\runtime\terrain.c editor\runtime\play.c"
-"%ZIG%" cc %CFLAGS% %SHARED% editor\runtime\player.c %LIBS% -s -Wl,--subsystem,windows -o out\Player.exe || exit /b 1
+set "SHARED=%HARBOR% %ALPINE% demo\scene.c demo\hall.c demo\assets.c demo\surfaces.c demo\flight.c demo\runtime\controllers.c demo\runtime\capture.c demo\runtime\generated.c src\runtime\document.c src\runtime\bind.c src\runtime\terrain.c src\runtime\play.c"
+"%ZIG%" cc %CFLAGS% %SHARED% player\main.c %LIBS% -s -Wl,--subsystem,windows -o out\Player.exe || exit /b 1
 if /i "%~1"=="player" exit /b 0
 if not exist out\Workspace mkdir out\Workspace
 for %%F in (lantern.obj paving.bmp beacon.s3s moth.gltf) do if not exist out\Workspace\%%F copy /y assets\%%F out\Workspace\ >nul

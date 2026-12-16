@@ -1,5 +1,5 @@
 #include "project.h"
-#include "../runtime/generated.h"
+#include "../../demo/runtime/generated.h"
 
 bool samples(Editor *e,const wchar_t *folder) {
     wchar_t root[260],file[260],path[260];

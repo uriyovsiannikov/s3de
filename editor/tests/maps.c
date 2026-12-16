@@ -1,5 +1,5 @@
 #include "../project/project.h"
-#include "../runtime/generated.h"
+#include "../../demo/runtime/generated.h"
 #include "../ui/ui.h"
 
 bool meridian_snapshot(const wchar_t *,World *,Camera *,bool);

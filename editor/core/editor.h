@@ -4,7 +4,7 @@
 #include <windowsx.h>
 #include <wchar.h>
 #include <stdio.h>
-#include "../runtime/play.h"
+#include "s3de/runtime.h"
 #include "s3de/project.h"
 
 enum { HISTORY=24, FILES_MAX=256, LOGS=48, HITS=2048 };

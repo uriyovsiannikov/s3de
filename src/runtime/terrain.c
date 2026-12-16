@@ -1,4 +1,4 @@
-#include "document.h"
+#include "s3de/stage.h"
 #include <string.h>
 unsigned stream_mesh(Renderer *,const MeshVertex *,unsigned,const unsigned *,unsigned);
 bool stream_update(Renderer *,unsigned,const MeshVertex *,unsigned,unsigned);

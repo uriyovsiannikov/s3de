@@ -1,5 +1,5 @@
 #pragma once
-#include "document.h"
+#include "stage.h"
 typedef struct {
     Arena memory;
     Physics *physics;

@@ -1,5 +1,5 @@
-#include "play.h"
-#include "generated.h"
+#include "s3de/runtime.h"
+#include "../../demo/runtime/generated.h"
 #include "s3de/project.h"
 #include <string.h>
 
