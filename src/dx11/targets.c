@@ -14,6 +14,7 @@ void renderer_destroy(Renderer *r) {
         DROP(r->meshes[i].vertices);
         DROP(r->meshes[i].indices);
     }
+    lines_destroy(&r->lines);
     timer_destroy(&r->timer);
     cull_destroy(&r->cull);
     post_destroy(&r->post);

@@ -58,6 +58,7 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     CTX(CSSetShaderResources,10,1,&none);
     timer_mark(r,PASS_SHADING);
     post_finish(r);
+    lines_draw(r);
     timer_mark(r,PASS_POST);
     double submitted=cpu_ms();
     r->stats.submit_ms=submitted-gathered;

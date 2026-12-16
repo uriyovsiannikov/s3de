@@ -9,6 +9,7 @@
 #include "post.h"
 #include "cull.h"
 #include "timing.h"
+#include "lines.h"
 
 typedef struct { Vec3 pos; float radius; Vec3 color; float pad; } Lamp;
 typedef struct { float width,height,aspect; unsigned count; Lamp lights[MAX_LIGHTS]; Mat4 view; RenderSettings settings; unsigned mode[4]; } Frame;
@@ -27,6 +28,7 @@ enum { SHADOW_SIZE=1024 };
 struct Renderer {
     unsigned shader_hash,mode;
     FrameStats stats;
+    Lines lines;
     Timer timer;
     Post post;
     Culling cull;

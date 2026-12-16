@@ -35,6 +35,8 @@ bool shaders(Renderer *r) {
         {"csMain",.cs=&r->cs},
         {"psMain",.ps=&r->ps},
         {"shadowMain",.vs=&r->shadow_vs},
+        {"lineVS",.vs=&r->lines.vs},
+        {"linePS",.ps=&r->lines.ps},
         {"fullVS",.vs=&r->post.fullscreen},
         {"aoPS",.ps=&r->post.occlusion},
         {"brightPS",.ps=&r->post.bright},

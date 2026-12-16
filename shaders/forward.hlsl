@@ -34,3 +34,4 @@ struct Vertex {
 #include "occlusion.hlsli"
 #include "lighting.hlsli"
 #include "cull.hlsli"
+#include "lines.hlsli"

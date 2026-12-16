@@ -6,3 +6,7 @@ typedef enum {
     VIEW_BLOOM, VIEW_HIZ, VIEW_COUNT
 } DebugView;
 void debug_view(Renderer *,DebugView);
+
+bool debug_reserve(Renderer *,unsigned lines);
+bool debug_line(Renderer *,Vec3 start,Vec3 end,Vec3 color);
+bool debug_screen_line(Renderer *,Vec3 start,Vec3 end,Vec3 color);
