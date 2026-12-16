@@ -72,7 +72,7 @@ exit /b 0
 set "TESTS="
 set "TESTS=%TESTS% tests\nature.c tests\outdoor.c tests\stream.c tests\particles.c tests\animated_glb.c tests\animation.c tests\console.c"
 set "TESTS=%TESTS% demo\console.c demo\input.c tests\ui.c tests\game.c tests\test.c tests\physics.c"
-set "TESTS=%TESTS% tests\character.c tests\ai.c tests\audio.c tests\motion.c tests\pairs.c tests\rigid.c tests\convex.c"
+set "TESTS=%TESTS% tests\character.c tests\ai.c tests\audio.c tests\motion.c tests\pairs.c tests\mechanics.c tests\rigid.c tests\convex.c"
 set "TESTS=%TESTS% tests\iocp.c tests\tasks.c tests\growth.c tests\scene.c tests\hierarchy.c tests\math.c"
 set "TESTS=%TESTS% tests\graphics.c tests\limits.c tests\debug.c tests\culling.c tests\gltf.c tests\reload.c"
 set "TESTS=%TESTS% tests\catalog.c tests\resources.c tests\hdr.c tests\regions.c tests\probes.c tests\material.c tests\surface.c tests\assets.c tests\binary.c"

@@ -14,7 +14,9 @@ static float gap(RigidBody *b,RigidJoint j) {
     Vec3 d=vadd(p,vscale(q,-1));
     return sqrtf(dot3(d,d));
 }
+void test_mechanics(void);
 void test_rigid(Jobs *jobs) {
+    test_mechanics();
     RigidBody b[2];
     Convex ball={.type=SHAPE_SPHERE,.rotation.w=1,.radius=.25f};
     Convex wall={.type=SHAPE_BOX,.rotation.w=1,.half={.02f,3,3},.center={3,0,0}};
