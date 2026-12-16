@@ -10,7 +10,7 @@ typedef struct { unsigned id; float key; } Split;
 
 struct Physics {
     World *world;
-    unsigned count,used;
+    unsigned count,used,age,capacity;
     Node *nodes;
     unsigned *leaf;
     Split *order;

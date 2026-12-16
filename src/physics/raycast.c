@@ -26,7 +26,7 @@ static bool slabs(Aabb box,Vec3 origin,Vec3 dir,float limit,bool moving,RayHit *
 }
 bool sweep(const Physics *p,Vec3 origin,Vec3 half,Vec3 dir,float limit,unsigned skip,RayHit *hit) {
     if(!p->count) return false;
-    unsigned stack[16]={1},depth=1;
+    unsigned stack[32]={1},depth=1;
     bool found=false,moving=half.x>0;
     while(depth) {
         const Node *node=&p->nodes[stack[--depth]];

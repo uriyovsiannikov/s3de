@@ -7,7 +7,7 @@ static bool inside(Aabb b,Vec3 pos) {
 }
 bool penetration(const Physics *p,Vec3 center,Vec3 half,unsigned skip,RayHit *hit) {
     if(!p->count) return false;
-    unsigned stack[16]={1},depth=1;
+    unsigned stack[32]={1},depth=1;
     float deepest=0;
     while(depth) {
         const Node *node=&p->nodes[stack[--depth]];

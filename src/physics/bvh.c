@@ -64,19 +64,33 @@ void bvh_refit(Physics *p,unsigned id) {
 }
 bool physics_sync(Physics *p) {
     World *w=p->world;
-    p->count=p->used=0;
+    bool reuse=p->count && p->age<120;
     if(!column_commit(p->nodes,2*w->capacity*sizeof(Node)) ||
        !column_commit(p->order,w->capacity*sizeof(Split)) ||
        !column_commit(p->leaf,w->capacity*sizeof(unsigned))) return false;
-    memset(p->leaf,0,w->capacity*sizeof(unsigned));
     if(!update_transforms(w)) return false;
     unsigned count=0;
     for(unsigned i=0;i<w->capacity;i++) {
         if(!(w->mask[i]&COLLIDER)) continue;
         if(!valid_body(w->body[i])) return false;
         if(w->body[i].inverse_mass>0 && w->parent[i].id!=UINT32_MAX) return false;
+        if(reuse && (i>=p->capacity || !p->leaf[i] ||
+           p->nodes[p->leaf[i]].entity.generation!=w->generation[i])) reuse=false;
         p->order[count++].id=i;
     }
+    if(reuse && count==p->count) {
+        for(unsigned i=0;i<count;i++) {
+            unsigned id=p->order[i].id;
+            Node *node=p->nodes+p->leaf[id];
+            Aabb box=body_bounds(w->global[id],w->body[id].half);
+            if(memcmp(&box,&node->bounds,sizeof(box))) bvh_refit(p,id);
+        }
+        p->age++;
+        return true;
+    }
+    memset(p->leaf,0,w->capacity*sizeof(unsigned));
+    p->capacity=w->capacity;
+    p->age=p->used=0;
     if(count) build(p,p->order,count,0);
     p->count=count;
     return true;
@@ -84,7 +98,7 @@ bool physics_sync(Physics *p) {
 Physics *physics_create(Arena *a,World *w) {
     Physics *p=TAKE(a,Physics,1);
     if(!p) return NULL;
-    p->world=w;
+    *p=(Physics){.world=w};
     p->nodes=arena_column(a,2*w->limit*sizeof(Node));
     p->order=arena_column(a,w->limit*sizeof(Split));
     p->leaf=arena_column(a,w->limit*sizeof(unsigned));
