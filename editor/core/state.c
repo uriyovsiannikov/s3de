@@ -1,0 +1,56 @@
+#include "editor.h"
+#include <string.h>
+void notice(Editor *e,const wchar_t *text) {
+    swprintf(e->status,160,L"%.155ls",text);
+    wcscpy(e->log[e->logged++%LOGS],e->status);
+}
+void select_item(Editor *e,unsigned id,bool multi) {
+    if(!multi) memset(e->selected,0,sizeof(e->selected));
+    if(id<OBJECTS && e->doc->items[id].mask) {
+        e->selected[id]=!e->selected[id];
+        if(e->selected[id]) { e->primary=id; return; }
+    }
+    e->primary=NO_ID;
+    for(unsigned i=0;i<OBJECTS;i++) if(e->selected[i] && e->doc->items[i].mask) e->primary=i;
+}
+bool sync_scene(Editor *e) {
+    return stage_apply(&e->scene,e->doc) && physics_sync(e->physics);
+}
+bool editor_init(Editor *e,Renderer *gpu) {
+    Arena *a=&e->memory;
+    e->scene=(Stage){.gpu=gpu,.world=world_create_limit(a,OBJECTS),.arena=a};
+    e->play.world=world_create_limit(a,OBJECTS);
+    e->jobs=jobs_create(a,4);
+    e->doc=TAKE(a,Document,1);
+    if(!e->scene.world || !e->play.world || !e->jobs || !e->doc || !debug_reserve(gpu,16384)) return false;
+    e->physics=physics_create(a,e->scene.world);
+    for(int i=0;i<HISTORY;i++) if(!(e->history.states[i]=TAKE(a,Document,1))) return false;
+    e->asset=-1;
+    e->axis=-1;
+    e->tool=MOVE_TOOL;
+    e->brush=1;
+    starter(e->doc);
+    e->camera=e->doc->camera;
+    select_item(e,2,false);
+    history_reset(e);
+    refresh_files(e);
+    notice(e,L"Scene ready");
+    return e->physics && sync_scene(e);
+}
+bool play_begin(Editor *e) {
+    if(e->running) return true;
+    World *copy=e->play.world;
+    if(!world_copy(copy,e->scene.world)) return false;
+    e->play=e->scene;
+    e->play.world=copy;
+    if(!sim_start(&e->sim,&e->play,e->doc)) { notice(e,L"Play failed. Check scripts and colliders."); return false; }
+    e->running=e->game=true;
+    e->paused=false;
+    notice(e,L"Playing a copy of the scene");
+    return true;
+}
+void play_end(Editor *e) {
+    sim_end(&e->sim);
+    e->running=e->paused=e->game=false;
+    notice(e,L"Stopped");
+}
