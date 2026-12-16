@@ -8,7 +8,7 @@ static unsigned line(Support *s,Vec3 *d) {
     Vec3 a=s[0].p,ab=diff(s[1].p,a);
     if(dot3(ab,a)>=0) { *d=neg(a); return 1; }
     *d=cross3(cross3(ab,neg(a)),ab);
-    if(len2(*d)<1e-18f) *d=perpendicular(ab);
+    if(len2(*d)<=1e-12f*len2(ab)*len2(ab)*len2(a)) *d=perpendicular(ab);
     return 2;
 }
 static unsigned triangle(Support *s,Vec3 *d) {
