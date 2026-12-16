@@ -39,6 +39,11 @@ static float *slot(Fiber *f,unsigned index) {
     }
 }
 static ScriptStatus execute(Fiber *f,Instruction op,float dt) {
+    if(op.op==CONTROL) {
+        if(!f->host) return VM_ERROR;
+        f->host->controller=op.target;
+        return VM_RUNNING;
+    }
     if(op.op==SCENE || op.op==KEY) {
         if(!f->host) return VM_ERROR;
         if(op.op==KEY) { f->reg[op.dest]=f->host->keys[op.target]; return VM_RUNNING; }

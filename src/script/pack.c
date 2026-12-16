@@ -10,11 +10,12 @@ bool script_cook(const wchar_t *source,const wchar_t *output,unsigned *error) {
             (Block){s.code,s.count*sizeof(Instruction)},(Block){0});
 }
 static bool valid(Instruction op,unsigned count) {
-    if(!op.line || op.op>SCENE || !isfinite(op.value) ||
+    if(!op.line || op.op>CONTROL || !isfinite(op.value) ||
        (op.src>FIELD_DT && op.src!=IMMEDIATE)) return false;
     if(op.op<=MUL) return op.dest<FIELD_DT;
     if(op.op==JUMP || op.op==POSITIVE) return op.target<count;
     if(op.op==KEY) return op.dest<8 && op.target && op.target<256;
+    if(op.op==CONTROL) return op.target<3;
     if(op.op==SCENE) return op.target && op.target<=128;
     if(op.op==EMIT || op.op==AWAIT) return op.target && op.target<=65535;
     return true;

@@ -4,6 +4,8 @@
 typedef struct {
     Arena memory,level;
     ScriptHost host;
+    Character body;
+    bool walking,jump_down;
     const Project *project;
     unsigned active;
     Physics *physics;
@@ -30,6 +32,8 @@ void sim_end(Simulation *);
 Environment environment(const Document *,float);
 bool scene_render(Stage *,const Document *,Simulation *,Camera,float,bool,bool);
 void generated_key(Stage *,unsigned);
+Vec3 camera_move(Camera *,const bool keys[256],float dt,bool walk);
+bool camera_step(Simulation *);
 void game_look(Simulation *,int,int);
 bool game_begin(Simulation *,Stage *,const Document *,const Project *,unsigned active);
 bool game_frame(Simulation *,Camera view,float dt,bool controlled,bool game);

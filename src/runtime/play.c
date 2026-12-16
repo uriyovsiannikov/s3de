@@ -52,7 +52,7 @@ bool sim_step(Simulation *s,float dt) {
         GameEvent ev;
         while(event_receive(&s->events,&ev))
             for(unsigned i=0;i<OBJECTS;i++) if(s->fibers[i]) script_event(s->fibers[i],ev);
-        if(!physics_sync(s->physics)) return false;
+        if(!physics_sync(s->physics) || !camera_step(s)) return false;
         physics_step(s->physics,s->gravity);
         s->tick++;
         if(s->host.next_scene) break;

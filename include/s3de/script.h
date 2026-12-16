@@ -4,6 +4,7 @@
 #include "camera.h"
 typedef struct {
     Camera camera;
+    unsigned controller; // 0 scripted, 1 free flight, 2 walking
     bool keys[256];
     unsigned next_scene; // 1-based project index, zero when idle
 } ScriptHost;

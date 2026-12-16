@@ -22,12 +22,17 @@ static bool operand(Instruction *op,const char *s) {
 }
 typedef struct { char name[32]; unsigned pc; } Label;
 static bool parse(Instruction *op,int n,char words[4][32],char *jump) {
-    static const char *names[]={"set","add","mul","jump","positive","wait","await","emit","end","key","scene"};
-    static const int arity[]={3,3,3,2,3,2,2,3,1,3,2};
+    static const char *names[]={"set","add","mul","jump","positive","wait","await","emit","end","key","scene","control"};
+    static const int arity[]={3,3,3,2,3,2,2,3,1,3,2,2};
     unsigned i=0;
-    while(i<=SCENE && strcmp(words[0],names[i])) i++;
-    if(i>SCENE || n!=arity[i]) return false;
+    while(i<=CONTROL && strcmp(words[0],names[i])) i++;
+    if(i>CONTROL || n!=arity[i]) return false;
     op->op=i;
+    if(i==CONTROL) {
+        const char *modes[]={"script","fly","walk"};
+        for(unsigned j=0;j<3;j++) if(!strcmp(words[1],modes[j])) { op->target=j; return true; }
+        return false;
+    }
     if(i==KEY || i==SCENE) {
         const char *arg=words[n-1];
         if(i==KEY) {

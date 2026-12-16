@@ -27,18 +27,6 @@ void sample_key(Stage *s,unsigned key) {
         }
     }
 }
-static Vec3 movement(Camera *c,float dt,bool walk) {
-#define DOWN(k) ((GetAsyncKeyState(k)&0x8000)!=0)
-    c->yaw+=(DOWN(VK_RIGHT)-DOWN(VK_LEFT))*dt*1.6f;
-    c->pitch=fmaxf(-1.55f,fminf(1.55f,c->pitch+(DOWN(VK_UP)-DOWN(VK_DOWN))*dt*1.6f));
-    Vec3 d={DOWN('D')-DOWN('A'),0,DOWN('W')-DOWN('S')};
-    if(walk) return vscale(rotate3(axis_angle((Vec3){0,1,0},c->yaw),unit3(d)),DOWN(VK_SHIFT)?8:4);
-    d=rotate3(orientation(*c),d);
-    d.y+=DOWN('E')-DOWN('Q');
-    c->position=vadd(c->position,vscale(unit3(d),dt*(DOWN(VK_SHIFT)?21:7)));
-    return (Vec3){0};
-#undef DOWN
-}
 static void tour(Harbor *h) {
     float a=h->time*.19f;
     GlobalPoint p={27+4*cosf(a),5+2*sinf(a),29+11*sinf(a)};
@@ -52,8 +40,8 @@ bool sample_frame(Stage *s,Simulation *sim,Camera camera,float dt,bool controlle
     Generated *g=s->generated;
     Life *l=&g->life;
     Vec3 move={0};
-    if(sim && controlled && dt>0)
-        move=movement(&g->camera,dt,g->kind==ALPINE?!l->flying:g->player.walking);
+    if(sim && controlled && dt>0 && !sim->host.controller)
+        move=camera_move(&g->camera,sim->host.keys,dt,g->kind==ALPINE?!l->flying:g->player.walking);
     if(g->kind==ALPINE) {
         if(sim && dt>0) {
             if(controlled && !g->audio) { ambience_start(l,&g->arena); g->audio=true; }
@@ -80,6 +68,7 @@ bool sample_frame(Stage *s,Simulation *sim,Camera camera,float dt,bool controlle
         }
         if(sim && !flight_frame(r,w,g->time)) return false;
     }
+    if(sim && sim->host.controller) g->camera=sim->host.camera;
     g->player.jump=false;
     return render_camera(r,w,s->jobs,sim && game?g->camera:camera);
 }

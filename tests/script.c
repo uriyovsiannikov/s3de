@@ -39,11 +39,11 @@ void test_script(World *w) {
     assert(script_compile(s,"key r0 W\nset cam_z r0\nadd yaw .5\nscene 2",&error));
     assert(script_tick(f,0,10)==VM_DONE && host.next_scene==2);
     assert(host.camera.position.z==1 && host.camera.yaw==.5f);
-    replace_source("set x 15\nscene 3");
+    replace_source("control fly\nset x 15\nscene 3");
     assert(script_cook(path,L"out/test.s3bc",&error));
     assert(script_load(s,L"out/test.s3bc"));
     host.next_scene=0;
-    assert(script_tick(f,0,10)==VM_DONE && host.next_scene==3 && w->local[e.id].position.x==15);
+    assert(script_tick(f,0,10)==VM_DONE && host.controller==1 && host.next_scene==3 && w->local[e.id].position.x==15);
     despawn(w,e);
     assert(script_tick(f,0,10)==VM_ERROR);
     arena_free(&a);
