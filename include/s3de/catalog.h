@@ -19,3 +19,6 @@ unsigned catalog_add(AssetCatalog *,AssetId,AssetRecipe,const wchar_t *source,co
 bool catalog_depends(AssetCatalog *,unsigned asset,unsigned dependency);
 const AssetRecord *catalog_find(const AssetCatalog *,AssetId);
 Resource catalog_acquire(const AssetCatalog *,Resources *,AssetId,const wchar_t *archive);
+
+// Dependencies must be registered before their consumers.
+bool catalog_build(AssetCatalog *,const AssetCatalog *previous,Arena *scratch,unsigned *rebuilt);
