@@ -22,3 +22,17 @@ typedef struct {
     Vec3 axis_a,axis_b;     // Local hinge axes
     float length,stiffness,damping;
 } RigidJoint;
+
+typedef struct {
+    RigidBody *bodies;
+    unsigned count;
+    RigidJoint *joints;
+    unsigned joint_count;
+    Vec3 gravity;
+    HeightFn height;
+    void *height_context;
+    PhysicalMaterial ground;
+    bool continuous;
+} RigidScene;
+// Use a fixed timestep. Height samples can run concurrently on worker threads.
+bool rigid_step(RigidScene *,Jobs *,float dt);

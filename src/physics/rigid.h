@@ -18,3 +18,5 @@ void resolve_contact(RigidBody *,RigidBody *,Contact);
 void terrain_contact(RigidBody *,HeightFn,void *,PhysicalMaterial);
 
 void solve_joint(RigidBody *,const RigidJoint *,float dt);
+
+void rigid_move(RigidScene *,float dt);
