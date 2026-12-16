@@ -6,6 +6,10 @@ static unsigned children(Editor *e) {
     return n;
 }
 bool test_prefab(Editor *e) {
+    wchar_t file[260];
+    if(!file_join(file,e->scene.root,L"legacy.s3project") ||
+       !save_write(file,0x53335002,e->doc,offsetof(Document,prefab)) ||
+       !stage_read(file,e->doc) || *e->doc->prefab[2]) return false;
     select_item(e,2,false);
     unsigned n=children(e);
     action(e,MAKE_PREFAB,0);
@@ -22,5 +26,9 @@ bool test_prefab(Editor *e) {
     action(e,UNLINK_PREFAB,0);
     if(*e->doc->prefab[e->primary]) return false;
     action(e,UNDO,0);
-    return *e->doc->prefab[e->primary]!=0;
+    unsigned id=e->primary;
+    if(!file_join(file,e->scene.root,L"linked.s3project") || !project_save(e,file) ||
+       !project_load(e,file) || !*e->doc->prefab[id]) return false;
+    select_item(e,id,false);
+    return children(e)==n;
 }
