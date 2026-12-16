@@ -32,8 +32,10 @@ void test_game(World *);
 void test_growth(Renderer *,Jobs *);
 void test_tasks(Jobs *);
 void test_iocp(void);
+void test_convex(void);
 int main(void) {
     test_math();
+    test_convex();
     test_iocp();
     Arena a;
     assert(arena_init(&a,3*1024*1024));
