@@ -3,7 +3,11 @@
 #include "body.h"
 #include "material.h"
 
-enum { CAPACITY=4096, MAX_LIGHTS=64, POSITION=1, BOX=2, LIGHT=4, COLLIDER=8 };
+#ifndef S3_CAPACITY
+#define S3_CAPACITY 4096
+#endif
+_Static_assert(S3_CAPACITY>=16 && S3_CAPACITY<=32768 && S3_CAPACITY%16==0,"ECS chunk layout");
+enum { CAPACITY=S3_CAPACITY, MAX_LIGHTS=64, POSITION=1, BOX=2, LIGHT=4, COLLIDER=8 };
 typedef struct { Vec3 color; float radius; } Light;
 typedef struct { Vec3 size; float yaw; Vec3 color; } Box;
 typedef struct { unsigned id, generation; } Entity;

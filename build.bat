@@ -7,16 +7,22 @@ if not exist out mkdir out
 set "ZIG_GLOBAL_CACHE_DIR=%CD%\out\cache"
 set "ZIG_LOCAL_CACHE_DIR=%CD%\out\local"
 set "CFLAGS=-target x86_64-windows-gnu -std=c17 -Iinclude -Wall -Wextra -Werror -Os -g0"
-set "LIBS=out\s3de.lib -ld3d11 -ldxguid -ld3dcompiler_47 -luser32 -lole32 -lwindowscodecs -luuid -lcrypt32"
+set "ENGINE=s3de"
+if /i "%~1"=="bench" (
+    set "ENGINE=stress"
+    set "CFLAGS=%CFLAGS% -DS3_CAPACITY=32768"
+)
+set "LIBS=out\%ENGINE%.lib -ld3d11 -ldxguid -ld3dcompiler_47 -luser32 -lole32 -lwindowscodecs -luuid -lcrypt32"
 set "MODULES=gltf\gltf gltf\access gltf\primitive gltf\buffer gltf\document gltf\json gltf\fields resources\pump resources\refs resources\decode resources\worker physics\overlay physics\bounds physics\bvh physics\raycast physics\overlap physics\dynamics physics\character scene\save scene\load io\archive io\bundle io\map io\write assets\obj assets\obj_faces assets\obj_tokens assets\file assets\binary assets\pack assets\import assets\image core\accounting core\arena core\jobs ecs\world ecs\hierarchy dx11\box dx11\timing dx11\profile dx11\shadow dx11\textures dx11\mesh dx11\post dx11\post_targets dx11\device dx11\targets dx11\cull_buffers dx11\cache dx11\shaders dx11\hiz dx11\draw dx11\batches dx11\lines dx11\tiles dx11\frame dx11\readback"
 set "OBJECTS="
 for %%M in (%MODULES%) do (
     "%ZIG%" cc %CFLAGS% -c src\%%M.c -o out\%%~nxM.obj || exit /b 1
     call set "OBJECTS=%%OBJECTS%% out\%%~nxM.obj"
 )
-if exist out\s3de.lib del out\s3de.lib
-"%ZIG%" ar rcs out\s3de.lib %OBJECTS% || exit /b 1
+if exist out\%ENGINE%.lib del out\%ENGINE%.lib
+"%ZIG%" ar rcs out\%ENGINE%.lib %OBJECTS% || exit /b 1
 copy /y shaders\*.hlsl* out\ >nul || exit /b 1
+if /i "%~1"=="bench" goto benchmark
 if not exist out\assets mkdir out\assets
 "%ZIG%" cc %CFLAGS% tools\pack.c %LIBS% -municode -s -o out\s3pack.exe || exit /b 1
 out\s3pack.exe mesh assets\lantern.obj out\assets\lantern.s3mesh || exit /b 1
@@ -35,4 +41,8 @@ exit /b %errorlevel%
 :capture
 "%ZIG%" cc %CFLAGS% tests\capture.c demo\scene.c demo\assets.c demo\surfaces.c %LIBS% -o out\capture.exe || exit /b 1
 out\capture.exe
+exit /b %errorlevel%
+:benchmark
+"%ZIG%" cc %CFLAGS% tools\bench.c %LIBS% -o out\bench.exe || exit /b 1
+out\bench.exe
 exit /b %errorlevel%
