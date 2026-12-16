@@ -53,6 +53,8 @@ typedef struct {
     HWND floating[PANEL_COUNT];
     struct Canvas *surfaces[PANEL_COUNT];
     int hit_offset;
+    Hit hover;
+    ULONGLONG hover_start;
     Layout layout;
     Hit hits[HITS],pressed,editing;
     int hit_count,scroll[PANEL_COUNT],sx,sy,axis,tool,drag;

@@ -30,7 +30,7 @@ void toolbar(Editor *e) {
     int center=max(470,w/2);
     for(int i=0;i<4;i++) {
         Area a={center-76+i*39,42,36,28};
-        round_box(e,a,inside(a,e->mx,e->my)?HOVER:(i==1 && e->paused)?ACTIVE:RAISED,4);
+        round_box(e,a,hover_color(e,a,(i==1 && e->paused)?ACTIVE:RAISED),4);
         icon(e,PLAY_ICON+i,a.x+17,56,!i?GREEN:i==2 && e->running?RED:e->running?TEXT:MUTED);
         hit(e,a,PLAY+i,0);
     }
@@ -67,6 +67,7 @@ bool paint(Editor *e) {
     else swprintf(info,128,L"%ls   /   %.0f FPS    CPU %.2f ms    GPU %.2f ms    %u draws    DX11",
         e->paused?L"Paused":e->running?L"Play":L"Edit",e->fps,cpu,gpu,renderer_stats(e->scene.gpu).draws);
     label(e,(Area){e->width-435,y,419,23},info,TEXT,e->small,DT_RIGHT);
+    hint(e,e->width,e->height);
     bool ok=canvas_end(e);
     paint_windows(e);
     return ok;

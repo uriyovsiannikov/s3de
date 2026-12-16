@@ -35,3 +35,7 @@ void shortcut(Editor *e,WPARAM key) {
     }
     InvalidateRect(e->window,NULL,FALSE);
 }
+unsigned shortcut_for(Editor *e,int cmd) {
+    for(int i=0;i<20;i++) if(commands[i]==cmd) return e->prefs.keys[i];
+    return 0;
+}

@@ -26,8 +26,7 @@ Hit target(Editor *e,int x,int y) {
     return (Hit){0};
 }
 void button(Editor *e,Area a,const wchar_t *s,int cmd,int value,bool on) {
-    bool hover=inside(a,e->mx,e->my);
-    round_box(e,a,on?ACTIVE:hover?HOVER:RAISED,4);
+    round_box(e,a,hover_color(e,a,on?ACTIVE:RAISED),5);
     label(e,a,s,on?ACCENT:TEXT,e->bold,DT_CENTER);
     hit(e,a,cmd,value);
 }

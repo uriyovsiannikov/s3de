@@ -54,6 +54,7 @@ void paint_windows(Editor *e) {
         e->mx=mouse-e->hit_offset;
         e->docks[i+3]=(Area){0,0,MulDiv(rc.right,96,e->dpi),MulDiv(rc.bottom,96,e->dpi)};
         tabs(e,i+3);
+        hint(e,e->docks[i+3].w,e->docks[i+3].h);
         canvas_end(e);
     }
     e->hit_offset=0;

@@ -16,6 +16,12 @@ static LRESULT CALLBACK proc(HWND win,UINT msg,WPARAM key,LPARAM data) {
         SetWindowLongPtrW(win,GWLP_USERDATA,(LONG_PTR)e);
     }
     if(!e || !e->window) return DefWindowProcW(win,msg,key,data);
+    if(msg==WM_TIMER && key==71) {
+        ULONGLONG age=GetTickCount64()-e->hover_start;
+        if(age>=540) KillTimer(win,71);
+        if(age<190 || age>=540) InvalidateRect(win,NULL,FALSE);
+        return 0;
+    }
     if(msg==WM_ERASEBKGND) return 1;
     if(win!=e->window && win!=e->view) for(int i=0;i<PANEL_COUNT;i++) if(e->floating[i]==win) {
         if(msg==WM_CLOSE) { dock_tab(e,i,min(2,i)); return 0; }

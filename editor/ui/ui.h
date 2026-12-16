@@ -57,3 +57,7 @@ void mouse_point(Editor *,HWND,UINT,POINT *);
 void cover(Editor *,int,int);
 void settings_draw(Editor *,int,int);
 unsigned palette(Editor *,unsigned);
+unsigned hover_color(Editor *,Area,unsigned);
+void hover_update(Editor *);
+void hint(Editor *,int,int);
+unsigned shortcut_for(Editor *,int);

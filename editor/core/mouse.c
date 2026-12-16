@@ -122,5 +122,6 @@ void mouse(Editor *e,HWND win,UINT msg,WPARAM key,LPARAM data) {
         if(h.action==ASSET) attach_asset(e,h.value);
         if(h.action==SELECT_ROW) focus_object(e);
     }
+    hover_update(e);
     InvalidateRect(e->window,NULL,FALSE);
 }
