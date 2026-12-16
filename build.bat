@@ -51,6 +51,7 @@ for %%M in (%MODULES%) do (
 if exist out\%ENGINE%.lib del out\%ENGINE%.lib
 "%ZIG%" ar rcs out\%ENGINE%.lib %OBJECTS% || exit /b 1
 copy /y shaders\*.hlsl* out\ >nul || exit /b 1
+if /i "%~1"=="scale" goto scale
 if /i "%~1"=="population" goto population
 if /i "%~1"=="bench" goto benchmark
 if not exist out\assets mkdir out\assets
@@ -117,4 +118,9 @@ exit /b %errorlevel%
 :population
 "%ZIG%" cc %CFLAGS% tools\population.c %LIBS% -o out\population.exe || exit /b 1
 out\population.exe
+exit /b %errorlevel%
+
+:scale
+"%ZIG%" cc %CFLAGS% tools\scale.c %ALPINE% %LIBS% -lpsapi -o out\scale.exe || exit /b 1
+out\scale.exe
 exit /b %errorlevel%
