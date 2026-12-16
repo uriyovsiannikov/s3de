@@ -8,6 +8,35 @@ static int compare(const void *x,const void *y) {
     double a=*(const double*)x,b=*(const double*)y;
     return (a>b)-(a<b);
 }
+static void travel(Harbor *h,GlobalPoint p) {
+    h->camera.position=regions_local(h->land,p);
+    for(unsigned i=0;i<120;i++) {
+        assert(harbor_frame(h,1.f/60));
+        if(!regions_busy(h->land)) {
+            GlobalPoint base=regions_origin(h->land);
+            assert(base.x==floor(p.x/128)*128 && base.z==floor(p.z/128)*128);
+            return;
+        }
+        Sleep(1);
+    }
+    assert(false);
+}
+static void verify_stream(Harbor *h) {
+    Placement tree=h->trees[2*113];
+    size_t mark=h->streams.used;
+    ID3D11ShaderResourceView *resident=h->gpu->populations.slots[0].vertices;
+    ID3D11ShaderResourceView_AddRef(resident);
+    travel(h,(GlobalPoint){131,20,23});
+    assert(fabsf(h->trees[0].position.x+128-tree.position.x)<.001f);
+    assert(h->trees[0].position.z==tree.position.z);
+    travel(h,(GlobalPoint){-8191,22,4099});
+    travel(h,(GlobalPoint){29.7,4.2,23});
+    assert(h->streams.used==mark && h->gpu->populations.slots[0].vertices==resident);
+    assert(!memcmp(&tree,h->trees+2*113,sizeof(tree)));
+    assert(h->world->local[h->beacon].position.x==34 && h->world->local[h->beacon].position.z==47);
+    DROP(resident);
+    puts("Harbor round trip, shared forest tiles and resident vertex storage OK");
+}
 int main(void) {
     Arena a;
     assert(arena_init(&a,9*1024*1024));
@@ -41,6 +70,7 @@ int main(void) {
     h.night=true;
     for(int i=0;i<30;i++) assert(harbor_frame(&h,1.f/60));
     assert(write_frame(gpu,"out/night.bmp"));
+    verify_stream(&h);
     harbor_destroy(&h);
     jobs_stop(jobs);
     renderer_destroy(gpu);
