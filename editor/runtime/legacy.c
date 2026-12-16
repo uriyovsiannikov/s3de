@@ -1,5 +1,6 @@
 #include "legacy.h"
 #include <string.h>
+#include <wchar.h>
 
 static bool snapshot_read(const wchar_t *file,Document *d,Arena *arena) {
     World *w=world_create(arena);
