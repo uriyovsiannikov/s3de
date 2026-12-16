@@ -7,11 +7,11 @@ static Renderer *create(Arena *a,void *hwnd,unsigned w,unsigned h,D3D_DRIVER_TYP
     if(!graph_compile(r)) return NULL;
     r->settings=render_defaults();
     D3D_FEATURE_LEVEL level=D3D_FEATURE_LEVEL_11_0;
-    DXGI_SWAP_CHAIN_DESC sc={.BufferDesc={.Width=w,.Height=h,.Format=DXGI_FORMAT_R8G8B8A8_UNORM},
+    DXGI_SWAP_CHAIN_DESC sc={.BufferDesc={.Width=w,.Height=h,.Format=DXGI_FORMAT_B8G8R8A8_UNORM},
         .SampleDesc.Count=1,.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT,
         .BufferCount=2,.OutputWindow=hwnd,.Windowed=TRUE,.SwapEffect=DXGI_SWAP_EFFECT_FLIP_DISCARD};
     CHECK(D3D11CreateDeviceAndSwapChain(NULL,driver,
-        NULL,0,&level,1,D3D11_SDK_VERSION,hwnd?&sc:NULL,hwnd?&r->swap:NULL,&r->d,NULL,&r->c));
+        NULL,D3D11_CREATE_DEVICE_BGRA_SUPPORT,&level,1,D3D11_SDK_VERSION,hwnd?&sc:NULL,hwnd?&r->swap:NULL,&r->d,NULL,&r->c));
     if(!cull_create(r) || !post_init(r) || !create_shadow(r) || !create_textures(r) || !create_box(r) || !shaders(r)) goto fail;
     D3D11_DEPTH_STENCIL_DESC state={.DepthEnable=TRUE,.DepthFunc=D3D11_COMPARISON_EQUAL,
         .DepthWriteMask=D3D11_DEPTH_WRITE_MASK_ZERO};

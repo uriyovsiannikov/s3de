@@ -30,7 +30,7 @@ bool renderer_resize(Renderer *r,unsigned w,unsigned h) {
     release_views(r);
     ID3D11Texture2D *tex=NULL;
     D3D11_TEXTURE2D_DESC t={.Width=w,.Height=h,.MipLevels=1,.ArraySize=1,
-        .Format=DXGI_FORMAT_R8G8B8A8_UNORM,.SampleDesc.Count=1,.BindFlags=D3D11_BIND_RENDER_TARGET};
+        .Format=DXGI_FORMAT_B8G8R8A8_UNORM,.SampleDesc.Count=1,.BindFlags=D3D11_BIND_RENDER_TARGET};
     if(r->swap) {
         CHECK(IDXGISwapChain_ResizeBuffers(r->swap,0,w,h,DXGI_FORMAT_UNKNOWN,0));
         CHECK(IDXGISwapChain_GetBuffer(r->swap,0,&IID_ID3D11Texture2D,(void**)&r->color));

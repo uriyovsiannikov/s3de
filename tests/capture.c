@@ -21,7 +21,7 @@ static bool write_frame(Renderer *r,const char *path) {
     for(unsigned y=0;y<t.Height && ok;y++) {
         const unsigned char *src=(const unsigned char*)m.pData+y*m.RowPitch;
         for(unsigned x=0;x<t.Width;x++,src+=4) {
-            unsigned char pixel[]={src[2],src[1],src[0],255};
+            unsigned char pixel[]={src[0],src[1],src[2],255};
             if(!fwrite(pixel,4,1,f)) { ok=false; break; }
         }
     }
