@@ -31,7 +31,8 @@ void population_draw(Renderer *r,bool shadow) {
         Population *p=r->populations.slots+i;
         if(!p->count) continue;
         unsigned n=p->count*p->clusters;
-        unsigned batch[]={p->clusters,n,population_stride(p),r->cull.occlusion};
+        unsigned tasks=p->clusters<8?n:p->count*((p->clusters+7)/8);
+        unsigned batch[]={p->clusters,tasks,population_stride(p),r->cull.occlusion};
         CTX(UpdateSubresource,(ID3D11Resource*)r->batch,0,NULL,batch,0,0);
         ID3D11ShaderResourceView *views[]={p->placements,p->bounds,p->vertices,p->visible};
         if(!shadow) {
@@ -43,7 +44,7 @@ void population_draw(Renderer *r,bool shadow) {
             CTX(CSSetShader,r->populations.filter,NULL,0);
             ID3D11UnorderedAccessView *u[]={p->counts,p->output};
             CTX(CSSetUnorderedAccessViews,1,2,u,NULL);
-            CTX(Dispatch,(n+63)/64,1,1);
+            CTX(Dispatch,(tasks+63)/64,1,1);
             u[0]=u[1]=NULL;
             CTX(CSSetUnorderedAccessViews,1,2,u,NULL);
         }

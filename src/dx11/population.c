@@ -34,12 +34,35 @@ void cluster_measure(ClusterBound *b,const MeshVertex *flat,unsigned width) {
     }
     *b=(ClusterBound){.center=center,.radius=sqrtf(radius)};
 }
+static bool hierarchy(Renderer *r,const ClusterBound *leaves,unsigned n,ID3D11ShaderResourceView **out) {
+    if(n<8) return buffer(r,leaves,sizeof(*leaves),n,out);
+    unsigned parents=(n+7)/8;
+    Arena a;
+    if(!arena_init(&a,(n+parents)*sizeof(*leaves))) return false;
+    ClusterBound *tree=TAKE(&a,ClusterBound,n+parents);
+    memcpy(tree,leaves,n*sizeof(*leaves));
+    for(unsigned i=0;i<parents;i++) {
+        unsigned begin=i*8,end=min(n,begin+8);
+        Vec3 center={0};
+        for(unsigned j=begin;j<end;j++) center=vadd(center,leaves[j].center);
+        center=vscale(center,1.f/(end-begin));
+        float radius=0;
+        for(unsigned j=begin;j<end;j++) {
+            Vec3 delta=vadd(center,vscale(leaves[j].center,-1));
+            radius=fmaxf(radius,sqrtf(dot3(delta,delta))+leaves[j].radius);
+        }
+        tree[n+i]=(ClusterBound){.center=center,.radius=radius+.0001f};
+    }
+    bool ok=buffer(r,tree,sizeof(*tree),n+parents,out);
+    arena_free(&a);
+    return ok;
+}
 bool population_upload(Renderer *r,unsigned slot,const MeshVertex *flat,const ClusterBound *bounds,
                        unsigned clusters,unsigned width,const Placement *items,unsigned n) {
     if((uint64_t)n*clusters>65535*64) return false;
     Population p={.count=n,.width=width,.clusters=clusters};
     bool ok=buffer(r,flat,sizeof(*flat),width*clusters,&p.vertices) &&
-        buffer(r,bounds,sizeof(*bounds),clusters,&p.bounds) &&
+        hierarchy(r,bounds,clusters,&p.bounds) &&
         buffer(r,items,sizeof(*items),n,&p.placements) && population_buffers(r,&p);
     if(!ok) { clear(&p); return false; }
     population_clear(r,slot);

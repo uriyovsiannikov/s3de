@@ -30,21 +30,29 @@ bool selected(Placement obj,ClusterBound node) {
     return node.error*projected<=1 && (node.parent==0 || node.parent*projected>1);
 }
 #if COMPUTE
-[numthreads(64,1,1)]
-void meshletCS(uint id:SV_DispatchThreadID) {
-    if(id>=batchSize) return;
-    Placement obj=placements[id/offset];
-    ClusterBound node=bounds[id%offset];
-    if(!selected(obj,node)) return;
-    float4 sphere=node.sphere;
+bool visibleSphere(Placement obj,float4 sphere) {
     float3 c=mul(float4(obj.pos+turn(sphere.xyz,obj.yaw)*obj.size,1),view).xyz;
     float radius=sphere.w*obj.size+(isFoliage()?wind*1.05:0);
     if(c.z+radius<.1 || abs(c.y)>c.z+1.414214*radius ||
-       abs(c.x)>aspect*c.z+sqrt(1+aspect*aspect)*radius) return;
-    if(useHiZ && hidden(c,radius)) return;
-    uint slot;
-    args.InterlockedAdd(4,1,slot);
-    survivors[slot]=id;
+       abs(c.x)>aspect*c.z+sqrt(1+aspect*aspect)*radius) return false;
+    return !useHiZ || !hidden(c,radius);
+}
+[numthreads(64,1,1)]
+void meshletCS(uint id:SV_DispatchThreadID) {
+    if(id>=batchSize) return;
+    uint stride=offset<8?1:8;
+    uint groups=(offset+stride-1)/stride;
+    uint instance=id/groups;
+    Placement obj=placements[instance];
+    uint group=id%groups;
+    if(stride==8 && !visibleSphere(obj,bounds[offset+group].sphere)) return;
+    [loop] for(uint j=group*stride;j<min(offset,(group+1)*stride);j++) {
+        ClusterBound node=bounds[j];
+        if(!selected(obj,node) || !visibleSphere(obj,node.sphere)) continue;
+        uint slot;
+        args.InterlockedAdd(4,1,slot);
+        survivors[slot]=instance*offset+j;
+    }
 }
 #endif
 Vertex patchVS(uint v:SV_VertexID,uint i:SV_InstanceID) {
