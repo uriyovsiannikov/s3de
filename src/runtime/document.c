@@ -1,4 +1,4 @@
-#include "../../demo/runtime/generated.h"
+#include "s3de/runtime.h"
 
 bool stage_apply(Stage *s,const Document *d) {
     if(!s || !document_valid(d)) return false;
@@ -7,16 +7,21 @@ bool stage_apply(Stage *s,const Document *d) {
         if(!stage_terrain(s,d->heights)) return false;
         break;
     }
-    if(!generated_reset(s,d)) return false;
+    if(d->generator) {
+        if(!s->driver || !s->driver->reset(s,d)) return false;
+    } else {
+        generated_close(s);
+        world_reset(w);
+    }
     bool used[OBJECTS]={0};
     for(unsigned i=0;i<OBJECTS;i++) {
         const Object *o=d->items+i;
         s->ids[i]=ENTITY_NONE;
         if(!o->mask) continue;
         Entity e;
-        if(o->source && s->generated) {
+        if(o->source && s->base) {
             unsigned k=o->source-1;
-            if(k>=OBJECTS || k<s->generated->first || k>=s->generated->end || k>=w->capacity || !w->mask[k] || used[k]) return false;
+            if(k>=OBJECTS || k<s->first || k>=s->end || k>=w->capacity || !w->mask[k] || used[k]) return false;
             used[k]=true;
             e=(Entity){k,w->generation[k]};
         } else e=spawn(w,o->transform.position);
@@ -31,8 +36,8 @@ bool stage_apply(Stage *s,const Document *d) {
         w->material[k]=o->material;
         w->surface[k]=o->surface;
         if(!stage_bind(s,o,k)) return false;
-        if(o->source && s->generated) {
-            World *base=s->generated->base;
+        if(o->source && s->base) {
+            const World *base=s->base;
             if(!*o->model && !o->terrain) w->mesh[k]=base->mesh[k];
             if(!*o->texture && !w->material[k].texture) w->material[k].texture=base->material[k].texture;
             w->surface[k].normal_map=base->surface[k].normal_map;

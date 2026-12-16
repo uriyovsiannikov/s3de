@@ -1,4 +1,5 @@
 #include "editor.h"
+extern const StageDriver sample_driver;
 #include <string.h>
 void notice(Editor *e,const wchar_t *text) {
     swprintf(e->status,160,L"%.155ls",text);
@@ -18,7 +19,7 @@ bool sync_scene(Editor *e) {
 }
 bool editor_init(Editor *e,Renderer *gpu) {
     Arena *a=&e->memory;
-    e->scene=(Stage){.gpu=gpu,.world=world_create_limit(a,OBJECTS),.arena=a};
+    e->scene=(Stage){.driver=&sample_driver,.gpu=gpu,.world=world_create_limit(a,OBJECTS),.arena=a};
     e->play.world=world_create_limit(a,OBJECTS);
     e->scene.jobs=e->jobs=jobs_create(a,4);
     e->doc=TAKE(a,Document,1);

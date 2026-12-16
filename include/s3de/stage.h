@@ -11,7 +11,10 @@ typedef struct {
     unsigned terrain_mesh;
     float baked[TILE_SIDE*TILE_SIDE];
     struct Library *library;
+    const struct StageDriver *driver;
     struct Generated *generated;
+    const World *base;
+    unsigned first,end;
     Jobs *jobs;
 } Stage;
 bool stage_apply(Stage *,const Document *);
@@ -21,5 +24,4 @@ void stage_clear(Stage *);
 bool stage_terrain(Stage *,const float *);
 bool stage_reload(Stage *);
 
-bool generate(Stage *,unsigned);
 void generated_close(Stage *);

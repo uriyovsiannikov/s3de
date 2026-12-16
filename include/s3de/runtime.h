@@ -8,9 +8,18 @@ typedef struct {
     Fiber *fibers[OBJECTS];
     Stage *stage;
     const Document *document;
+    Vec3 gravity;
     float accumulator;
     unsigned tick;
 } Simulation;
+typedef struct StageDriver {
+    bool (*reset)(Stage *,const Document *);
+    void (*close)(Stage *);
+    void (*start)(Simulation *);
+    bool (*frame)(Stage *,Simulation *,Camera,float,bool,bool);
+    void (*key)(Stage *,unsigned);
+    void (*look)(Stage *,int,int);
+} StageDriver;
 bool sim_start(Simulation *,Stage *,const Document *);
 bool sim_step(Simulation *,float);
 void sim_end(Simulation *);

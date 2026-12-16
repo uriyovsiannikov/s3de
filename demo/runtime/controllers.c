@@ -3,13 +3,13 @@
 #include "generated.h"
 #include "s3de/runtime.h"
 
-void generated_look(Stage *s,int dx,int dy) {
+void sample_look(Stage *s,int dx,int dy) {
     if(!s->generated) return;
     Camera *c=&s->generated->camera;
     c->yaw+=dx*.005f;
     c->pitch=fmaxf(-1.55f,fminf(1.55f,c->pitch-dy*.005f));
 }
-void generated_key(Stage *s,unsigned key) {
+void sample_key(Stage *s,unsigned key) {
     Generated *g=s->generated;
     if(!g) return;
     Life *l=&g->life;
@@ -51,14 +51,10 @@ static void tour(Harbor *h) {
     h->camera.yaw=atan2f((float)(31-p.x),(float)(47-p.z));
     h->camera.pitch=-.11f;
 }
-bool scene_render(Stage *s,const Document *d,Simulation *sim,Camera camera,float dt,bool controlled,bool game) {
+bool sample_frame(Stage *s,Simulation *sim,Camera camera,float dt,bool controlled,bool game) {
     World *w=s->world;
     Renderer *r=s->gpu;
     Generated *g=s->generated;
-    if(!g) {
-        Environment env=environment(d,sim?sim->tick*PHYSICS_DT:0);
-        return renderer_environment(r,&env) && render_camera(r,w,s->jobs,camera);
-    }
     Life *l=&g->life;
     Vec3 move={0};
     if(sim && controlled && dt>0)

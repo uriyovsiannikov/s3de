@@ -3,6 +3,7 @@
 #include <windowsx.h>
 #include "s3de/runtime.h"
 #include "s3de/project.h"
+extern const StageDriver sample_driver;
 static LRESULT CALLBACK proc(HWND window,UINT msg,WPARAM key,LPARAM data) {
     static POINT last;
     Stage *s=(Stage*)GetWindowLongPtrW(window,GWLP_USERDATA);
@@ -32,7 +33,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     if(!win || !arena_init(&a,32*1024*1024)) return 1;
     Document *d=TAKE(&a,Document,1);
     static Stage stage;
-    stage=(Stage){.world=world_create_limit(&a,OBJECTS),.arena=&a};
+    stage=(Stage){.driver=&sample_driver,.world=world_create_limit(&a,OBJECTS),.arena=&a};
     stage.jobs=jobs_create(&a,4);
     Renderer *gpu=stage.gpu=renderer_create(&a,win,1280,720);
     wchar_t exe[260],file[260];

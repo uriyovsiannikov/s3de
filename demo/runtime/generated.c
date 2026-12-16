@@ -13,7 +13,7 @@ static bool alpine(Generated *g,Stage *s) {
     herd_step(l,w,0);
     return true;
 }
-void generated_close(Stage *s) {
+void sample_close(Stage *s) {
     Generated *g=s->generated;
     if(!g) return;
     Renderer *r=s->gpu;

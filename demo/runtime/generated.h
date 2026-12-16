@@ -1,5 +1,5 @@
 #pragma once
-#include "s3de/stage.h"
+#include "s3de/runtime.h"
 #include "../alpine/life.h"
 #include "../harbor/harbor.h"
 #include "../scene.h"
@@ -20,7 +20,11 @@ typedef struct Generated {
     float time;
     bool meshes[MAX_MESHES],textures[MAX_TEXTURES];
 } Generated;
+extern const StageDriver sample_driver;
+bool generate(Stage *,unsigned);
+bool sample_frame(Stage *,Simulation *,Camera,float,bool,bool);
+void sample_look(Stage *,int,int);
 bool generated_reset(Stage *,const Document *);
 bool generated_capture(Stage *,unsigned,Document *);
-void generated_key(Stage *,unsigned);
-void generated_close(Stage *);
+void sample_key(Stage *,unsigned);
+void sample_close(Stage *);
