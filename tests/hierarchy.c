@@ -19,6 +19,7 @@ void test_hierarchy(World *w) {
     assert(update_transforms(w) && w->global[child.id].position.x==1);
     world_reset(w);
     Entity first=spawn(w,(Vec3){0,1,0}),last=first;
+    assert(!alive(w,child));
     for(unsigned i=1;i<CAPACITY;i++) {
         Entity node=spawn(w,(Vec3){0,1,0});
         assert(set_parent(w,last,node));

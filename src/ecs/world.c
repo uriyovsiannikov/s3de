@@ -2,12 +2,18 @@
 #include "s3de/world.h"
 
 void world_reset(World *w) {
-    memset(w,0,sizeof(*w));
-    for(unsigned i=0;i<CAPACITY;i++) w->next[i]=i+1;
+    w->head=0;
+    for(unsigned i=0;i<CAPACITY;i++) {
+        w->mask[i]=0;
+        w->next[i]=i+1;
+    }
 }
 World *world_create(Arena *a) {
     World *w=TAKE(a,World,1);
-    if(w) world_reset(w);
+    if(w) {
+        memset(w,0,sizeof(*w));
+        world_reset(w);
+    }
     return w;
 }
 Entity spawn(World *w,Vec3 p) {
