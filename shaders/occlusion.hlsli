@@ -38,7 +38,7 @@ float ambientVisibility(float2 pixel,float z) {
     float weighted=0,total=0;
     [unroll] for(int j=0;j<4;j++) {
         int2 d=int2(j&1,j>>1);
-        int2 coord=min(base+d,(int2(resolution)-1)/2);
+        int2 coord=min(base+d,(int2(resolution)-1)>>1);
         float2 sampleAO=aoDepth.Load(int3(coord,0));
         float2 w=lerp(1-f,f,float2(d));
         float weight=w.x*w.y*saturate(1-abs(sampleAO.y-z)/max(.08,.02*z));
