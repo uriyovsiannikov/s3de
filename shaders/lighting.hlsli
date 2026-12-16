@@ -4,7 +4,8 @@ SamplerState wrapUV : register(s0);
 #include "normals.hlsli"
 float4 psMain(Vertex v):SV_Target {
     uint2 bits=tileMask.Load(int3(uint2(v.clip.xy)/16,0));
-    float3 base=albedo.Sample(wrapUV,v.material.xyz).rgb*v.color;
+    float3 encoded=albedo.Sample(wrapUV,v.material.xyz).rgb;
+    float3 base=lerp(encoded/12.92,pow((encoded+.055)/1.055,2.4),step(.04045,encoded))*v.color;
     Shading s=prepareSurface(mappedNormal(v),v.pos,saturate(base),v.surface.xy);
     float3 sunDir=mul(normalize(sun),(float3x3)view);
     float3 sum=.075*s.base*(1-s.metal)+.035*s.f0;
@@ -21,5 +22,5 @@ float4 psMain(Vertex v):SV_Target {
             sum+=directLight(s,delta/dist)*l.rgb.xyz*PI*falloff*falloff;
         }
     }
-    return float4(sqrt(saturate(sum+v.material.w*base)),1);
+    return float4(clamp(sum+v.material.w*base,0,65504),1);
 }

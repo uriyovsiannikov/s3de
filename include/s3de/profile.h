@@ -3,6 +3,6 @@
 
 typedef struct {
     double gather_ms,submit_ms,present_ms;
-    unsigned submitted,visible,draws,triangles,lights;
+    unsigned submitted,visible,draws,triangles,lights,post_draws;
 } FrameStats;
 FrameStats renderer_stats(const Renderer *);

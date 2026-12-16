@@ -29,3 +29,4 @@ struct Vertex {
 #include "geometry.hlsli"
 #include "tiles.hlsli"
 #include "lighting.hlsli"
+#include "post.hlsli"

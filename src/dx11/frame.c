@@ -49,9 +49,9 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     CTX(CSSetUnorderedAccessViews,0,1,&off,NULL);
     CTX(CSSetShaderResources,1,1,&none);
 
-    const float sky[]={0.045f,0.065f,0.11f,1};
-    CTX(ClearRenderTargetView,r->target,sky);
-    CTX(OMSetRenderTargets,1,&r->target,r->z);
+    const float sky[]={0.006f,0.012f,0.028f,1};
+    CTX(ClearRenderTargetView,r->post.hdr.rt,sky);
+    CTX(OMSetRenderTargets,1,&r->post.hdr.rt,r->z);
     CTX(OMSetDepthStencilState,r->equal,0);
     CTX(PSSetConstantBuffers,0,1,&r->frame);
     CTX(PSSetShaderResources,2,1,&r->mask);
@@ -59,6 +59,7 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     CTX(PSSetSamplers,0,1,&r->wrap);
     CTX(PSSetShader,r->ps,NULL,0);
     draw_batches(r,false);
+    post_finish(r);
     double submitted=cpu_ms();
     r->stats.submit_ms=submitted-gathered;
     bool ok=!r->swap || SUCCEEDED(IDXGISwapChain_Present(r->swap,1,0));

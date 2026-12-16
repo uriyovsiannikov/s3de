@@ -16,3 +16,4 @@ bool post_init(Renderer *);
 bool post_resize(Renderer *,unsigned width,unsigned height);
 void post_release_views(Post *);
 void post_destroy(Post *);
+void post_finish(Renderer *);
