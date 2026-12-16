@@ -51,12 +51,10 @@ bool props_step(Life *l,World *w,Jobs *jobs,float dt) {
         if(!rigid_step(&scene,jobs,PHYSICS_DT)) return false;
         l->accumulator-=PHYSICS_DT;
     }
-    bool changed=false;
     for(unsigned i=0;i<CRATES;i++) {
         Vec3 p=w->local[l->crates[i].id].position,q=l->bodies[i].shape.center;
         if(floorf(p.x)!=floorf(q.x) || floorf(p.z)!=floorf(q.z)) {
             block(l,p,false);
-            changed=true;
         }
     }
     for(unsigned i=0;i<CRATES;i++) {
@@ -64,7 +62,7 @@ bool props_step(Life *l,World *w,Jobs *jobs,float dt) {
         Transform *t=w->local+l->crates[i].id;
         t->position=c.center;
         t->rotation=c.rotation;
-        if(changed || !l->time) block(l,c.center,true);
+        block(l,c.center,true);
     }
     return physics_sync(l->obstacles);
 }
