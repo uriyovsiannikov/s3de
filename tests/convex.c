@@ -19,6 +19,11 @@ static void reference_pairs(void) {
         if(contact!=(length<1.5f)) fprintf(stderr,"Sphere case %u distance %g\n",i,length);
         assert(contact==(length<1.5f));
         if(length<1.5f && length>.4f) assert(fabsf(c.depth-(1.5f-length))<.003f);
+        b.type=SHAPE_CAPSULE;
+        b.half.y=0;
+        assert(convex_contact(&a,&b,&c)==(length<1.5f));
+        if(length<1.5f && length>.4f) assert(fabsf(c.depth-(1.5f-length))<.003f);
+        b.half.y=1;
         a.type=b.type=SHAPE_BOX;
         b.center=vscale(b.center,1.56f);
         bool overlap=fabsf(b.center.x)<2 && fabsf(b.center.y)<2 && fabsf(b.center.z)<2;
