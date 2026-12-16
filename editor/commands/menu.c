@@ -1,3 +1,4 @@
+#include "../project/project.h"
 #include "../ui/ui.h"
 typedef struct { const wchar_t *title; int action,value; } Choice;
 #define ITEM(n,a) {L##n,a,0}
