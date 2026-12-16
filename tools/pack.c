@@ -12,6 +12,7 @@ int wmain(int argc,wchar_t **argv) {
         arena_free(&scratch);
         return converted?0:1;
     }
+    if(argc>=4 && !wcscmp(argv[1],L"pakz")) return archive_pack_compressed(argv[2],argv+3,argc-3);
     if(argc>=4 && !wcscmp(argv[1],L"pak")) return archive_pack(argv[2],argv+3,argc-3)?0:1;
     if(argc!=4 || (wcscmp(argv[1],L"mesh") && wcscmp(argv[1],L"texture"))) {
         fputs("Usage: s3pack mesh|texture|rig source output\n",stderr);

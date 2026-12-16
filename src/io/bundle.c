@@ -1,7 +1,7 @@
 #include "archive.h"
 #include <stdio.h>
 
-bool archive_pack(const wchar_t *output,wchar_t **inputs,unsigned count) {
+static bool pack(const wchar_t *output,wchar_t **inputs,unsigned count,bool compress) {
     if(!count || count>65536 || !inputs) return false;
     Arena table,data={0};
     unsigned bytes=count*sizeof(Entry);
@@ -12,7 +12,7 @@ bool archive_pack(const wchar_t *output,wchar_t **inputs,unsigned count) {
     for(unsigned i=0;i<count;i++) {
         const wchar_t *name=inputs[i];
         for(const wchar_t *p=name;*p;p++) if(*p=='\\' || *p=='/') name=p+1;
-        if(!*name || wcslen(name)>=124) goto done;
+        if(!*name || wcslen(name)>=(compress?123u:124u)) goto done;
         for(unsigned j=0;j<i;j++) if(!_wcsicmp(name,entries[j].name)) goto done;
         wcscpy(entries[i].name,name);
         FILE *f=_wfopen(inputs[i],L"rb");
@@ -33,9 +33,18 @@ bool archive_pack(const wchar_t *output,wchar_t **inputs,unsigned count) {
         fclose(f);
         if(!read) goto done;
     }
-    ok=write_binary(output,S3_PAK,count,0,(Block){entries,bytes},(Block){data.data,total-bytes});
+    unsigned length=(unsigned)(total-bytes);
+    if(compress && !archive_compress(entries,count,data.data,&length)) goto done;
+    ok=write_binary(output,S3_PAK,count,compress,(Block){entries,bytes},(Block){data.data,length});
 done:
     arena_free(&data);
     arena_free(&table);
     return ok;
+}
+
+bool archive_pack(const wchar_t *output,wchar_t **inputs,unsigned count) {
+    return pack(output,inputs,count,false);
+}
+bool archive_pack_compressed(const wchar_t *output,wchar_t **inputs,unsigned count) {
+    return pack(output,inputs,count,true);
 }
