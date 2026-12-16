@@ -1,10 +1,11 @@
 #include "brdf.hlsli"
 Texture2DArray<float4> albedo : register(t4);
 SamplerState wrapUV : register(s0);
+#include "normals.hlsli"
 float4 psMain(Vertex v):SV_Target {
     uint2 bits=tileMask.Load(int3(uint2(v.clip.xy)/16,0));
     float3 base=albedo.Sample(wrapUV,v.material.xyz).rgb*v.color;
-    Shading s=prepareSurface(normalize(v.normal),v.pos,saturate(base),v.surface.xy);
+    Shading s=prepareSurface(mappedNormal(v),v.pos,saturate(base),v.surface.xy);
     float3 sunDir=mul(normalize(sun),(float3x3)view);
     float3 sum=.075*s.base*(1-s.metal)+.035*s.f0;
     sum+=directLight(s,sunDir)*visibility(v.shadow)*1.1;
