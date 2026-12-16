@@ -12,7 +12,7 @@ bool decode_task(TaskData *t,Arena *scratch) {
     if(*t->request.member) {
         size_t size;
         t->archive=archive_open(path);
-        const void *data=archive_find(t->archive,t->request.member,&size);
+        const void *data=archive_extract(t->archive,t->request.member,scratch,&size);
         const wchar_t *suffix=wcsrchr(t->request.member,L'.');
         if(!mesh && suffix && !_wcsicmp(suffix,L".dds")) return data && dds_view(data,size,&t->dds);
         return data && decode_binary(data,size,mesh,&t->decoded);

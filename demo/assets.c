@@ -42,6 +42,7 @@ bool demo_assets(Renderer *r,World *w,const unsigned ids[LAMPS],unsigned floor_i
     watch=watch_shaders();
     manager=resources_create(r,16,1024*1024);
     if(!manager || !asset_path(path,L"lantern.s3mesh")) return false;
+    resources_auto_budget(manager,64*1024*1024);
     bool packed=GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES;
     if(packed && !asset_path(path,L"demo.s3pak")) return false;
     lantern=resource_acquire(manager,ASSET_MESH,path,packed?L"lantern.s3mesh":NULL);

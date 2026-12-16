@@ -14,7 +14,7 @@ static AnimatedModel *load(const wchar_t *path,bool packed) {
     if(!packed) return animation_open(&storage,path);
     const Archive *a=archive_open(path);
     size_t size=0;
-    const void *data=archive_find(a,L"moth.s3rig",&size);
+    const void *data=archive_extract(a,L"moth.s3rig",&storage,&size);
     AnimatedModel *m=animation_unpack(&storage,data,size);
     archive_close(a);
     return m;

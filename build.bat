@@ -67,8 +67,8 @@ out\current.exe out\assets\moth.s3rig assets\moth.gltf src\animation\pack.c src\
     out\s3pack.exe rig assets\moth.gltf out\assets\moth.s3rig || exit /b 1
 )
 set "CONTENT=out\assets\lantern.s3mesh out\assets\paving.s3tex out\assets\moth.s3rig"
-out\current.exe out\assets\demo.s3pak %CONTENT% src\io\bundle.c || (
-    out\s3pack.exe pak out\assets\demo.s3pak %CONTENT% || exit /b 1
+out\current.exe out\assets\demo.s3pak %CONTENT% src\io\bundle.c src\io\compress.c || (
+    out\s3pack.exe pakz out\assets\demo.s3pak %CONTENT% || exit /b 1
 )
 if /i "%~1"=="shader-test" goto shader-test
 if /i "%~1"=="capture" goto capture
