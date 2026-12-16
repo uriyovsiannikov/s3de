@@ -1,4 +1,5 @@
 #include "assets.h"
+#include "../ui/ui.h"
 #include <string.h>
 static unsigned kind(const wchar_t *s) {
     const wchar_t *ext=wcsrchr(s,L'.');
