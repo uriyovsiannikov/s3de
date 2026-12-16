@@ -14,3 +14,10 @@ bool raycast(const Physics *,Vec3 origin,Vec3 direction,float distance,RayHit *h
 
 #define PHYSICS_DT (1.0f/120.0f)
 void physics_step(Physics *,Vec3 gravity);
+
+typedef struct {
+    Vec3 center,half,velocity;
+    bool grounded;
+} Character;
+
+bool character_step(const Physics *,Character *,Vec3 walk,float jump_speed,float gravity);
