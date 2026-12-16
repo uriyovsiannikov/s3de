@@ -13,3 +13,4 @@
 #include "s3de/levels.h"
 #include "s3de/saves.h"
 #include "s3de/controls.h"
+#include "s3de/module.h"
