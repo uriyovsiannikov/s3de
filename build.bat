@@ -134,6 +134,7 @@ set "SHARED=editor\runtime\document.c editor\runtime\files.c editor\runtime\bind
 if /i "%~1"=="player" exit /b 0
 if not exist out\Workspace mkdir out\Workspace
 for %%F in (lantern.obj paving.bmp beacon.s3s moth.gltf) do if not exist out\Workspace\%%F copy /y assets\%%F out\Workspace\ >nul
+copy /y editor\viewport\*.fx out\ >nul || exit /b 1
 set "STUDIO=editor\main.c"
 for %%D in (core ui panels viewport gizmos assets commands project icons tools tests) do (
     for %%F in (editor\%%D\*.c) do call set "STUDIO=%%STUDIO%% %%F"
