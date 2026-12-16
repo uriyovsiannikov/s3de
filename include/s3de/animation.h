@@ -14,3 +14,5 @@ AnimatedModel *animation_decode(Arena *,const void *bytes,size_t size,unsigned m
 // The source arena must outlive the new instance.
 AnimatedModel *animation_instance(Arena *,const AnimatedModel *source);
 bool animation_pack(Arena *scratch,const wchar_t *source,unsigned node,const wchar_t *output);
+AnimatedModel *animation_unpack(Arena *,const void *,size_t);
+AnimatedModel *animation_open(Arena *,const wchar_t *path);
