@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <wchar.h>
 
+bool meridian_snapshot(const wchar_t *,World *,Camera *,bool);
 static inline bool snapshot(World *w,Camera *camera,bool save) {
     wchar_t path[MAX_PATH];
     DWORD length=GetModuleFileNameW(NULL,path,MAX_PATH);
@@ -11,6 +12,5 @@ static inline bool snapshot(World *w,Camera *camera,bool save) {
     const wchar_t name[]=L"quick.s3scene";
     if(!leaf || (size_t)(leaf+1-path)+sizeof(name)/sizeof(*name)>MAX_PATH) return false;
     wcscpy(leaf+1,name);
-    if(save) return scene_save(path,w,*camera);
-    return scene_load(path,w,camera,NULL);
+    return meridian_snapshot(path,w,camera,save);
 }

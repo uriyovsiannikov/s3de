@@ -2,6 +2,7 @@
 #include "../runtime/generated.h"
 #include "../ui/ui.h"
 
+bool meridian_snapshot(const wchar_t *,World *,Camera *,bool);
 bool snapshot(Editor *,const wchar_t *);
 #define CHECK_MAP(expr) do { if(!(expr)) { fprintf(log,"Failed at %d: %s\n",__LINE__,#expr); fclose(log); return false; } } while(0)
 bool test_maps(Editor *e) {
@@ -60,6 +61,11 @@ bool test_maps(Editor *e) {
     CHECK_MAP(file_join(path,root,L"migration-test.s3scene"));
     CHECK_MAP(scene_save(path,e->scene.world,e->camera) && project_load(e,path));
     CHECK_MAP(e->doc->generator==MERIDIAN && draw_view(e,0));
+    CHECK_MAP(meridian_snapshot(path,e->scene.world,&e->camera,true));
+    Camera before=e->camera;
+    e->camera.position.x+=10;
+    CHECK_MAP(meridian_snapshot(path,e->scene.world,&e->camera,false) && e->camera.position.x==before.position.x);
+    CHECK_MAP(project_load(e,path) && draw_view(e,0));
     fprintf(log,"OK\n");
     fclose(log);
     return true;

@@ -72,7 +72,7 @@ if /i "%~1"=="player" goto studio
 call :game || exit /b 1
 set "DEMO=S3DE"
 if /i "%~1"=="preview" set "DEMO=S3DE-preview"
-"%ZIG%" cc %CFLAGS% demo\main.c demo\harbor\run.c %HARBOR% demo\alpine\run.c demo\loop.c demo\session.c demo\console.c demo\diagnostics.c demo\scene.c demo\hall.c %ALPINE% demo\flight.c demo\hud.c demo\assets.c demo\surfaces.c demo\input.c %LIBS% -Wl,--subsystem,windows -s -o out\%DEMO%.exe || exit /b 1
+"%ZIG%" cc %CFLAGS% demo\main.c demo\quick.c demo\harbor\run.c %HARBOR% demo\alpine\run.c demo\loop.c demo\session.c demo\console.c demo\diagnostics.c demo\scene.c demo\hall.c %ALPINE% demo\flight.c demo\hud.c demo\assets.c demo\surfaces.c demo\input.c %LIBS% -Wl,--subsystem,windows -s -o out\%DEMO%.exe || exit /b 1
 exit /b 0
 :test
 "%ZIG%" cc %CFLAGS% -shared demo\game.c -o out\test1.dll || exit /b 1
@@ -129,7 +129,7 @@ exit /b %errorlevel%
 
 :studio
 set "CFLAGS=%CFLAGS% -DUNICODE -D_UNICODE"
-set "SHARED=%HARBOR% %ALPINE% demo\scene.c demo\hall.c demo\assets.c demo\surfaces.c demo\flight.c editor\runtime\controllers.c editor\runtime\capture.c editor\runtime\generated.c editor\runtime\document.c editor\runtime\bind.c editor\runtime\terrain.c editor\runtime\play.c"
+set "SHARED=demo\quick.c %HARBOR% %ALPINE% demo\scene.c demo\hall.c demo\assets.c demo\surfaces.c demo\flight.c editor\runtime\controllers.c editor\runtime\capture.c editor\runtime\generated.c editor\runtime\document.c editor\runtime\bind.c editor\runtime\terrain.c editor\runtime\play.c"
 "%ZIG%" cc %CFLAGS% %SHARED% editor\runtime\player.c %LIBS% -s -Wl,--subsystem,windows -o out\Player.exe || exit /b 1
 if /i "%~1"=="player" exit /b 0
 if not exist out\Workspace mkdir out\Workspace
