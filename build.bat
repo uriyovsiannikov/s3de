@@ -104,7 +104,7 @@ if /i "%~2"=="gpu" set "METRIC=hardware"
 out\regression.exe out\ref-%METRIC%.csv out\%METRIC%.csv
 exit /b %errorlevel%
 :population
-"%ZIG%" cc %CFLAGS% tools\population.c %LIBS% -o out\population.exe || exit /b 1
+"%ZIG%" cc %CFLAGS% tools\population.c tools\geometry.c %LIBS% -o out\population.exe || exit /b 1
 out\population.exe
 exit /b %errorlevel%
 

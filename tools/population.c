@@ -2,6 +2,7 @@
 #undef NDEBUG
 #include <assert.h>
 
+void measure_geometry(Arena *,Renderer *,World *,Placement *);
 static void measure(Renderer *r,World *w,Placement *items,unsigned n) {
     MeshVertex v[]={{{-.35f,0,0},{0,0,-1},0,0},{{0,.8f,0},{0,0,-1},0,1},
                     {{.35f,0,0},{0,0,-1},1,0}};
@@ -42,6 +43,7 @@ int main(void) {
     renderer_gpu_culling(r,true);
     measure(r,w,items,100000);
     measure(r,w,items,1000000);
+    measure_geometry(&a,r,w,items);
     renderer_destroy(r);
     arena_free(&a);
     return arena_check()?0:1;
