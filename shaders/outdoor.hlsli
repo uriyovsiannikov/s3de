@@ -9,6 +9,7 @@ float3 skyColor(float3 d) {
     float3 disk=float3(10,7,3)*sunDisk*saturate(sun.y*10)*(1-clouds);
     return skyLight(d,0)+disk;
 }
+#include "reflection.hlsli"
 float3 volume(float3 color,float3 d,float distance,float2 pixel) {
     float len=min(550,distance),stepLen=len/10;
     float jitter=noiseHash(floor(pixel));
@@ -33,6 +34,14 @@ float4 outdoorPS(Screen s):SV_Target {
     float3 dir=normalize(ray);
     float dist=length(ray)*depth;
     float3 color=depth>9000?skyColor(dir):sourceImage.SampleLevel(clampUV,s.uv,0).rgb;
+    if(waterEnabled && ray.y<-.00001 && camera.y>waterLevel) {
+        float z=(waterLevel-camera.y)/ray.y;
+        if(z<depth) {
+            color=lake(ray,z,s.uv);
+            depth=z;
+            dist=length(ray)*z;
+        }
+    }
     if(fogDensity>0 && depth<9000) color=volume(color,dir,dist,s.pos.xy);
     if(rain>0) {
         float2 p=float2(s.pos.x+s.pos.y*.16,s.pos.y-clockTime*700)/float2(5,37);
