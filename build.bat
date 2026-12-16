@@ -14,7 +14,7 @@ if /i "%~1"=="bench" (
     set "ENGINE=stress"
     set "CFLAGS=%CFLAGS% -DS3_CAPACITY=32768"
 )
-set "ALPINE=demo\alpine\ambience.c demo\alpine\props.c demo\alpine\player.c demo\alpine\herd.c demo\alpine\figures.c demo\alpine\valley.c demo\alpine\height.c demo\alpine\forest.c demo\alpine\village.c"
+set "ALPINE=demo\alpine\foliage.c demo\alpine\ambience.c demo\alpine\props.c demo\alpine\player.c demo\alpine\herd.c demo\alpine\figures.c demo\alpine\valley.c demo\alpine\height.c demo\alpine\forest.c demo\alpine\village.c"
 set "LIBS=out\%ENGINE%.lib -ld3d11 -ldxguid -ld3dcompiler_47 -luser32 -lole32 -lwindowscodecs -luuid -lcrypt32 -ld2d1 -ldwrite -lxinput9_1_0"
 set "MODULES="
 set "MODULES=%MODULES% ai\navmesh ai\astar ai\follow ai\behavior ai\steering"

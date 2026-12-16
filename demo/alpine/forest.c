@@ -1,33 +1,5 @@
-#include "alpine.h"
+#include "foliage.h"
 
-typedef struct { MeshVertex v[192]; unsigned indices[192],count; } Shape;
-static void triangle(Shape *s,Vec3 a,Vec3 b,Vec3 c,float shade) {
-    Vec3 n=unit3(cross3(vadd(b,vscale(a,-1)),vadd(c,vscale(a,-1))));
-    Vec3 pts[]={a,b,c};
-    for(unsigned i=0;i<3;i++) {
-        unsigned j=s->count++;
-        s->v[j]=(MeshVertex){pts[i],n,shade,.17f*pts[i].y*pts[i].y};
-        s->indices[j]=j;
-    }
-}
-static void fir(Shape *s) {
-    for(unsigned layer=0;layer<5;layer++) {
-        float y=layer?.13f*layer:0,r=layer?.245f-.032f*layer:.042f;
-        for(unsigned j=0;j<6;j++) {
-            float a=j*1.04719755f+layer*.51f,b=a+1.04719755f;
-            Vec3 l={cosf(a)*r,y,sinf(a)*r},h={cosf(b)*r,y,sinf(b)*r};
-            triangle(s,l,(Vec3){0,y+(layer?.48f:.91f),0},h,layer?.51f+.13f*layer:.29f);
-        }
-    }
-}
-static void tuft(Shape *s) {
-    for(int i=0;i<3;i++) {
-        float x=.19f*cosf(i*2.1f),z=.19f*sinf(i*2.1f);
-        Vec3 a={-x,0,-z},b={x,0,z},tip={z,.7f+.15f*i,-x};
-        triangle(s,a,b,tip,1);
-        triangle(s,b,a,tip,1);
-    }
-}
 static unsigned scatter(Valley *v,Placement *items,bool tree) {
     int x=v->x,z=v->z;
     unsigned n=0,seed=v->seed+(tree?331:45);
@@ -45,8 +17,11 @@ static unsigned scatter(Valley *v,Placement *items,bool tree) {
         if(h<.45f || h>43-11*k) continue;
         Vec3 color=tree?(Vec3){.05f+.065f*k,.14f+.11f*k,.052f+.04f*k}:
                         (Vec3){.22f+.2f*k,.31f+.23f*k,.055f};
-        float height=tree?3.1f+5*k:.34f+.47f*k;
-        items[n++]=(Placement){{px,h-(tree?.85f:.085f),pz},height,color,k*6.28f};
+        float height=tree?3.1f+5*k:.27f+.39f*k;
+        float patch=valley_random((int)floorf(px*.23f),(int)floorf(pz*.23f),seed+3);
+        if(!tree) color=(Vec3){.118f+.16f*patch,.222f+.14f*k,.038f+.032f*patch};
+        else color=vscale(color,.68f+.48f*patch);
+        items[n++]=(Placement){{px,h-(tree?.85f:.085f),pz},height,color,valley_random(a,b,seed+4)*6.28f};
     }
     return n;
 }
