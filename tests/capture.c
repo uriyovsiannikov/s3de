@@ -63,6 +63,9 @@ int main(int argc,char **argv) {
                 life.time+=dt;
                 if(frame==15 && life.feet.y<=start_y+.35f) success=false;
             }
+            printf("Living Valley simulation ok=%d grounded=%d feet=%.3f %.3f %.3f crate=%.3f deer=%.3f\n",
+                success,life.grounded,life.feet.x,life.feet.y,life.feet.z,life.bodies[3].shape.center.y,
+                life.agents[0].position.z);
             if(!life.grounded || life.feet.z< -43.1f || life.bodies[3].shape.center.y>9 ||
                !finite3(life.agents[0].position)) success=false;
         }
