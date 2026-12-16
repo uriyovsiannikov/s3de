@@ -17,7 +17,7 @@ bool decode_task(TaskData *t,Arena *scratch) {
     }
     const wchar_t *ext=wcsrchr(path,L'.');
     if(!ext) return false;
-    if(mesh && !_wcsicmp(ext,L".obj")) return decode_obj(scratch,path,&t->decoded.mesh);
+    if(mesh && _wcsicmp(ext,L".s3mesh")) return decode_model(scratch,path,&t->decoded.mesh);
     if(!mesh && _wcsicmp(ext,L".s3tex")) {
         uint32_t *pixels=TAKE(scratch,uint32_t,TEX_SIZE*TEX_SIZE);
         t->decoded.pixels=pixels;

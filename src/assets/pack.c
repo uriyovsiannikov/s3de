@@ -6,7 +6,7 @@ bool pack_mesh(Arena *scratch,const wchar_t *obj,const wchar_t *output) {
     if(!scratch || !obj) return false;
     Arena temp=*scratch;
     MeshData m;
-    if(!decode_obj(&temp,obj,&m) || m.nv>UINT32_MAX/sizeof(MeshVertex) ||
+    if(!decode_model(&temp,obj,&m) || m.nv>UINT32_MAX/sizeof(MeshVertex) ||
        m.ni>UINT32_MAX/sizeof(unsigned)) return false;
     return write_binary(output,S3_MESH,m.nv,m.ni,
                         (Block){m.vertices,m.nv*sizeof(MeshVertex)},
