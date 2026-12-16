@@ -1,6 +1,7 @@
 #include "../assets/assets.h"
 #include "../ui/ui.h"
 #include "../viewport/view.h"
+bool test_prefab(Editor *);
 bool test_scene(Editor *);
 bool test_reload(Editor *);
 bool snapshot(Editor *,const wchar_t *);
@@ -33,6 +34,9 @@ bool editor_smoke(Editor *e) {
     select_item(e,6,false);
     for(int i=0;i<e->file_count;i++) if(!_wcsicmp(e->files[i].name,L"paving.bmp")) attach_asset(e,i);
     VERIFY(*current(e)->texture && project_save(e,file));
+    VERIFY(test_prefab(e));
+    VERIFY(project_load(e,file));
+    select_item(e,6,false);
     VERIFY(test_reload(e));
     wchar_t preset[260];
     Object sample=object_default(L"Test",(Vec3){0});
