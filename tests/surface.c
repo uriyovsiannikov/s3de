@@ -1,5 +1,6 @@
 #include "effects.h"
 
+void test_material(Renderer *,World *,unsigned);
 void test_surface(Renderer *r,World *w) {
     world_reset(w);
     Camera camera={0};
@@ -48,5 +49,6 @@ void test_surface(Renderer *r,World *w) {
     printf("Shadow edge: %u -> %u\n",hard,soft);
     fflush(stdout);
     assert(soft>85 && soft+5<hard);
+    test_material(r,w,map);
     assert(renderer_settings(r,render_defaults()));
 }
