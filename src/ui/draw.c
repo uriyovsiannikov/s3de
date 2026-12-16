@@ -85,3 +85,12 @@ void ui_text(UI *u,Rect b,const wchar_t *s,unsigned c,bool heading) {
     ID2D1RenderTarget_DrawText(u->target,s,(UINT32)wcslen(s),u->fonts[heading],&rect,ink(u,c),
                              D2D1_DRAW_TEXT_OPTIONS_CLIP,DWRITE_MEASURING_MODE_NATURAL);
 }
+
+void ui_line(UI *u,float x,float y,float ex,float ey,unsigned c,float width) {
+    D2D1_POINT_2F a={x,y},b={ex,ey};
+    ID2D1RenderTarget_DrawLine(u->target,a,b,ink(u,c),width,NULL);
+}
+void ui_circle(UI *u,float x,float y,float radius,unsigned c,float width) {
+    D2D1_ELLIPSE shape={{x,y},radius,radius};
+    ID2D1RenderTarget_DrawEllipse(u->target,&shape,ink(u,c),width,NULL);
+}
