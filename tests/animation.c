@@ -1,0 +1,39 @@
+#include "effects.h"
+#include "../src/animation/model.h"
+
+void test_animation(Renderer *r,World *w) {
+    Arena a;
+    assert(arena_init(&a,256*1024));
+    const wchar_t *path=L"out/assets/moth.gltf";
+    assert(!animation_load(&a,path,3) && a.used==0);
+    AnimatedModel *m=animation_load(&a,path,0);
+    assert(m && animation_count(m)==1 && animation_duration(m,0)==1.2f);
+    unsigned n;
+    const MeshVertex *v=animation_vertices(m,&n);
+    assert(v && n==120 && fabsf(v[0].position.x-.2f)<.0001f);
+    Vec3 folded=v[1].position;
+    unsigned mesh=animation_upload(r,m);
+    assert(mesh<MAX_MESHES && !animation_update(r,0,m));
+    world_reset(w);
+    unsigned id=block(w,(Vec3){0,0,3},(Vec3){1,1,1});
+    w->mesh[id]=mesh;
+    w->material[id].emission=2;
+    Camera cam={.position={1.18f,.68f,0}};
+    RenderSettings settings=render_defaults();
+    settings.bloom=0;
+    unsigned before=red_pixel(r,w,cam,settings);
+    assert(animation_sample(m,0,.15f,false));
+    assert(fabsf(v[0].position.y-.153125f)<.0001f);
+    assert(fabsf(v[1].position.x-(.2f+.65f*cosf(.425f)))<.0001f);
+    assert(animation_sample(m,0,.3f,false) && animation_update(r,mesh,m));
+    unsigned after=red_pixel(r,w,cam,settings);
+    printf("Skinning WARP red %u -> %u\n",before,after);
+    fflush(stdout);
+    assert(before<80 && after>180);
+    assert(animation_sample(m,0,1.2f,true));
+    assert(fabsf(v[1].position.z-folded.z)<.0001f);
+    assert(!animation_sample(m,1,0,false) && !animation_sample(m,0,NAN,true));
+    assert(renderer_settings(r,render_defaults()));
+    world_reset(w);
+    arena_free(&a);
+}
