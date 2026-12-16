@@ -13,6 +13,7 @@ static void modules(void) {
     GameModule m={0};
     float time=0;
     assert(module_refresh(&m,L"out/test1.dll",sizeof(time)));
+    assert(!module_refresh(&m,L"out/test1.dll",2));
     m.step(&time,1);
     assert(!module_refresh(&m,L"out/test2.dll",2));
     m.step(&time,1);

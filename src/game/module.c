@@ -17,8 +17,9 @@ bool module_refresh(GameModule *m,const wchar_t *path,unsigned bytes) {
     if(!length || length>=MAX_PATH || !GetFileAttributesExW(file,GetFileExInfoStandard,&attrs)) return false;
     FILETIME time=attrs.ftLastWriteTime;
     uint64_t stamp=((uint64_t)time.dwHighDateTime<<32)|time.dwLowDateTime;
-    if(m->handle && m->stamp==stamp) return true;
-    GameModule next={.stamp=stamp};
+    if(m->handle && m->stamp==stamp && !wcscmp(file,m->file)) return bytes==m->state_bytes;
+    GameModule next={.stamp=stamp,.state_bytes=bytes};
+    wcscpy(next.file,file);
     int n=swprintf(next.copy,MAX_PATH,L"%ls.%lu.%ld.dll",file,GetCurrentProcessId(),
                    InterlockedIncrement(&sequence));
     if(n<=0 || n>=MAX_PATH || !CopyFileW(file,next.copy,TRUE)) return false;
