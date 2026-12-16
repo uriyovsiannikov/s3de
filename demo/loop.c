@@ -3,6 +3,7 @@
 #include "stats.h"
 #include "input.h"
 #include "player.h"
+#include "effects.h"
 #include "snapshot.h"
 
 int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
@@ -14,11 +15,13 @@ int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
     float t=0,accumulator=0;
     bool paused=false;
     Player player={0};
+    RenderSettings effects=render_defaults();
     for(;;) {
         MSG m;
         while(PeekMessageW(&m,NULL,0,0,PM_REMOVE)) {
             if(m.message==WM_QUIT) return 0;
             if(m.message==WM_KEYDOWN && !(m.lParam&(1L<<30))) {
+                effects_key(r,&effects,m.wParam);
                 if(m.wParam=='F') toggle_walk(&player,cam);
                 if(m.wParam=='P' || (m.wParam==VK_SPACE && !player.walking)) paused=!paused;
                 if(m.wParam==VK_SPACE && player.walking) player.jump=true;
