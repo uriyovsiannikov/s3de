@@ -16,7 +16,7 @@ void jobs_run(Jobs *, Task, void *context, unsigned count);
 void jobs_stop(Jobs *);
 
 enum { CAPACITY=4096, MAX_LIGHTS=64, POSITION=1, BOX=2, LIGHT=4 };
-typedef struct { float x,y,z; } Vec3;
+#include "s3de/vector.h"
 typedef struct { Vec3 color; float radius; } Light;
 typedef struct { Vec3 size; float yaw; Vec3 color; } Box;
 typedef struct { unsigned id, generation; } Entity;
