@@ -9,15 +9,16 @@ static unsigned cube(World *w,Vec3 p,Vec3 half,Vec3 color) {
     return e.id;
 }
 
-void scene(World *w,unsigned ids[LAMPS]) {
+bool scene(Renderer *r,World *w,unsigned ids[LAMPS]) {
     for(unsigned i=0;i<LAMPS;i++)
         ids[i]=cube(w,(Vec3){0},(Vec3){.16f,.16f,.16f},(Vec3){1,1,1});
-    cube(w,(Vec3){0,-1,13},(Vec3){28,1,30},(Vec3){.32f,.38f,.51f});
+    unsigned floor_id=cube(w,(Vec3){0,-1,13},(Vec3){28,1,30},(Vec3){.32f,.38f,.51f});
     for(int z=0;z<20;z++) for(int x=-14;x<=14;x++) {
         float h=.22f+.16f*(1+cosf(x*.7f+z))+.09f*abs(x);
         if(abs(x)>3) h+=.17f*((x*x+z*13)%11);
         cube(w,(Vec3){x*1.6f,h,z*1.6f},(Vec3){.69f,h,.69f},(Vec3){.57f,.68f,.84f});
     }
+    return demo_assets(r,w,ids,floor_id);
 }
 void animate(World *w,const unsigned ids[LAMPS],float t) {
     const Vec3 palette[]={{.12f,2,4},{4,.55f,.13f},{2,.18f,4}};

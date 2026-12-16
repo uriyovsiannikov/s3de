@@ -1,5 +1,6 @@
 #pragma once
 #include "s3de.h"
 enum { LAMPS=24 };
-void scene(World *,unsigned ids[LAMPS]);
+bool demo_assets(Renderer *,World *,const unsigned ids[LAMPS],unsigned floor_id);
+bool scene(Renderer *,World *,unsigned ids[LAMPS]);
 void animate(World *,const unsigned ids[LAMPS],float t);

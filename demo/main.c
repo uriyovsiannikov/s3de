@@ -33,7 +33,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     int status=1;
     if(!r || !w || !jobs) goto end;
     unsigned ids[LAMPS];
-    scene(w,ids);
+    if(!scene(r,w,ids)) goto end;
     Camera cam={{0,5,-6},0,-.23f};
     if(smoke) {
         animate(w,ids,0);
