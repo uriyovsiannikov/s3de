@@ -19,3 +19,6 @@ unsigned resources_destroy(Resources *);
 
 bool resources_pump(Resources *,bool check_changes);
 bool resources_wait(Resources *,Resource,unsigned timeout_ms);
+// A zero budget restores immediate release. Referenced resources stay pinned.
+bool resources_budget(Resources *,size_t bytes);
+size_t resources_resident(const Resources *);

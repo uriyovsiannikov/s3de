@@ -43,7 +43,7 @@ unsigned resources_destroy(Resources *r) {
     unsigned leaked=0;
     for(unsigned i=0;i<r->capacity;i++) {
         Asset *a=&r->entries[i];
-        if(a->refs) {
+        if(a->refs || a->slot) {
             leaked+=a->refs;
             release_slot(r->renderer,a->type==ASSET_MESH,a->slot);
         }

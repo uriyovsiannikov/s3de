@@ -11,6 +11,8 @@ typedef struct {
     AssetType type;
     FILETIME stamp;
     bool pending,failed;
+    size_t bytes;
+    uint64_t age;
 } Asset;
 typedef struct {
     Asset request;
@@ -26,6 +28,8 @@ struct Resources {
     Arena table,scratch;
     Asset *entries;
     unsigned capacity,cursor;
+    size_t budget,resident;
+    uint64_t clock;
     HANDLE wake,done,worker;
     volatile LONG stop;
     bool busy;
@@ -35,3 +39,5 @@ Asset *lookup(Resources *,Resource);
 FILETIME file_stamp(const wchar_t *path);
 bool decode_task(TaskData *,Arena *);
 void finish_task(TaskData *);
+bool make_room(Resources *,size_t);
+void evict(Resources *,Asset *);

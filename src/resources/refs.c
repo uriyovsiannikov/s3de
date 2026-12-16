@@ -15,15 +15,21 @@ Resource resource_acquire(Resources *r,AssetType type,const wchar_t *path,const 
     unsigned slot=r->capacity;
     for(unsigned i=0;i<r->capacity;i++) {
         Asset *a=&r->entries[i];
-        if(!a->refs) {
-            if(slot==r->capacity) slot=i;
-        } else if(a->type==type && !_wcsicmp(a->path,full) && !_wcsicmp(a->member,member)) {
+        if((a->refs || a->slot) && a->type==type && !_wcsicmp(a->path,full) && !_wcsicmp(a->member,member)) {
+            if(!a->refs) {
+                a->generation++;
+                a->refs=1;
+                return (Resource){i,a->generation};
+            }
             Resource h={i,a->generation};
             return resource_retain(r,h)?h:NO_RESOURCE;
         }
+        if(!a->refs && (slot==r->capacity || (r->entries[slot].slot &&
+           (!a->slot || a->age<r->entries[slot].age)))) slot=i;
     }
     if(slot==r->capacity) return NO_RESOURCE;
     Asset *a=&r->entries[slot];
+    evict(r,a);
     *a=(Asset){.refs=1,.generation=a->generation+1,.type=type,.pending=true};
     wcscpy(a->path,full);
     wcscpy(a->member,member);
@@ -37,7 +43,10 @@ bool resource_retain(Resources *r,Resource h) {
 }
 void resource_release(Resources *r,Resource h) {
     Asset *a=lookup(r,h);
-    if(a && !--a->refs) release_slot(r->renderer,a->type==ASSET_MESH,a->slot);
+    if(a && !--a->refs) {
+        a->age=++r->clock;
+        if(!r->budget || a->pending) evict(r,a);
+    }
 }
 AssetState resource_state(Resources *r,Resource h) {
     Asset *a=lookup(r,h);

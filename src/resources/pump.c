@@ -1,13 +1,16 @@
 #include "internal.h"
 
-static bool publish(Renderer *r,Asset *a,const TaskData *task) {
+static bool publish(Resources *manager,Asset *a,const TaskData *task) {
     const Decoded *decoded=&task->decoded;
+    Renderer *r=manager->renderer;
+    size_t bytes=a->type==ASSET_TEXTURE?LAYER_BYTES:
+        decoded->mesh.nv*sizeof(MeshVertex)+decoded->mesh.ni*sizeof(unsigned);
+    if(bytes>a->bytes && !make_room(manager,bytes-a->bytes)) return false;
     if(task->dds.pixels) {
         unsigned id=dds_upload(r,&task->dds,a->slot);
         if(id==MAX_TEXTURES) return false;
         a->slot=id;
-    } else
-    if(a->type==ASSET_TEXTURE) {
+    } else if(a->type==ASSET_TEXTURE) {
         if(a->slot) {
             if(!texture_replace(r,a->slot,decoded->pixels)) return false;
         } else {
@@ -26,6 +29,8 @@ static bool publish(Renderer *r,Asset *a,const TaskData *task) {
             release_slot(r,true,id);
         } else a->slot=id;
     }
+    manager->resident=manager->resident-a->bytes+bytes;
+    a->bytes=bytes;
     a->revision++;
     return true;
 }
@@ -37,7 +42,7 @@ bool resources_pump(Resources *r,bool check) {
         if(a) {
             a->stamp=t->request.stamp;
             a->pending=false;
-            a->failed=!t->success || !publish(r->renderer,a,t);
+            a->failed=!t->success || !publish(r,a,t);
         }
         finish_task(t);
         r->busy=false;
