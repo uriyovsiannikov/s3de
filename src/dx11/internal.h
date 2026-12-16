@@ -17,6 +17,7 @@ struct Renderer {
     unsigned shader_hash,mode;
     FrameStats stats;
     Lines lines;
+    unsigned execution[PASS_COUNT];
     Timer timer;
     Post post;
     Culling cull;
@@ -74,3 +75,5 @@ void shadow_pass(Renderer *);
 
 double cpu_ms(void);
 void release_slot(Renderer *,bool mesh,unsigned slot);
+bool graph_compile(Renderer *);
+Sample *graph_execute(Renderer *);

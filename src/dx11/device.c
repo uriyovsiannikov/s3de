@@ -4,6 +4,7 @@ static Renderer *create(Arena *a,void *hwnd,unsigned w,unsigned h,D3D_DRIVER_TYP
     Renderer *r=TAKE(a,Renderer,1);
     if(!r) return NULL;
     memset(r,0,sizeof(*r));
+    if(!graph_compile(r)) return NULL;
     r->settings=render_defaults();
     D3D_FEATURE_LEVEL level=D3D_FEATURE_LEVEL_11_0;
     DXGI_SWAP_CHAIN_DESC sc={.BufferDesc={.Width=w,.Height=h,.Format=DXGI_FORMAT_R8G8B8A8_UNORM},
