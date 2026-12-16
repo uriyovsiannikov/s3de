@@ -34,6 +34,7 @@ static void integrate(Physics *p,unsigned id) {
         impulse(b,&w->body[hit.entity.id],hit.normal);
     }
     w->local[id].position=w->global[id].position=pos;
+    w->cached[id]=0;
     bvh_refit(p,id);
 }
 
