@@ -32,16 +32,16 @@ bool arena_budget(size_t bytes) {
     ReleaseSRWLockExclusive(&lock);
     return ok;
 }
-bool account_arena(size_t bytes,bool allocate) {
+bool account_memory(size_t bytes,bool allocate,bool owner) {
     AcquireSRWLockExclusive(&lock);
     if(allocate) {
         if(limit && bytes>limit-totals.bytes) { ReleaseSRWLockExclusive(&lock); return false; }
         if(!registered) registered=atexit(shutdown_report)==0;
-        totals.live++;
+        if(owner) totals.live++;
         totals.bytes+=bytes;
         if(totals.bytes>totals.peak) totals.peak=totals.bytes;
     } else {
-        totals.live--;
+        if(owner) totals.live--;
         totals.bytes-=bytes;
     }
     ReleaseSRWLockExclusive(&lock);
