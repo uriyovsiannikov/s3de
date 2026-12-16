@@ -19,7 +19,7 @@ void drag_axis(Editor *e,int x,int y) {
     Document *base=h->states[(h->first+h->position)%HISTORY];
     Vec3 dir=handle_axis(e,e->primary,k);
     float dx=x-e->sx,dy=y-e->sy;
-    Vec3 at=pivot(e,e->primary);
+    Vec3 at=e->drag_origin;
     Mat4 v=view_matrix(e->camera);
     Vec3 start=transform_point(&v,at);
     Vec3 d=transform_point(&v,vadd(at,dir));

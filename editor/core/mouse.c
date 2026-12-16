@@ -17,7 +17,10 @@ static void press(Editor *e,int x,int y,bool right) {
             if(e->tool==SCULPT) {
                 e->drag=4;
                 terrain_brush(e,x,y,GetKeyState(VK_SHIFT)&0x8000);
-            } else if((e->axis=pick_axis(e,x,y))>=0) e->drag=3;
+            } else if((e->axis=pick_axis(e,x,y))>=0) {
+                e->drag_origin=pivot(e,e->primary);
+                e->drag=3;
+            }
             else select_item(e,pick_object(e,x,y),(GetKeyState(VK_CONTROL)&0x8000)!=0);
         }
     } else if(right) {

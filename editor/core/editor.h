@@ -57,6 +57,7 @@ typedef struct {
     Document *doc;
     History history;
     Object clipboard;
+    Vec3 drag_origin;
     Camera camera;
     Simulation sim;
     Physics *physics;
