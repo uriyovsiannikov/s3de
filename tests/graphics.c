@@ -33,7 +33,7 @@ void test_graphics(Renderer *r,World *w) {
     for(unsigned i=0;i<TEX_SIZE*TEX_SIZE;i++) green[i]=0xff00ff00;
     unsigned layer=texture_upload(r,green);
     assert(layer>0 && layer<MAX_TEXTURES);
-    w->position[0]=(Vec3){0,0,6};
+    w->position[0]=(Vec3){0,0,9};
     w->position[1]=(Vec3){0,0,2};
     w->mesh[1]=id;
     w->material[1]=(Material){layer,1,1};
