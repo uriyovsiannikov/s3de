@@ -3,21 +3,21 @@
 typedef struct {
     Task task;
     void *context;
-    unsigned index,first,inputs,remaining;
+    unsigned index,first,inputs;
+    atomic_uint remaining;
 } Node;
 typedef struct { unsigned node,next; } Edge;
 struct TaskGraph {
-    SRWLOCK lock;
-    CONDITION_VARIABLE ready;
+    atomic_uint ready,finished;
     Node *nodes;
     Edge *edges;
     unsigned *queue;
-    unsigned capacity,edge_capacity,count,links,head,tail,finished;
+    unsigned capacity,edge_capacity,count,links,head,tail;
     bool validated;
 };
 
 TaskGraph *tasks_create(Arena *a,unsigned nodes,unsigned edges) {
-    if(!a || !nodes) return NULL;
+    if(!a || !nodes || nodes==UINT32_MAX) return NULL;
     TaskGraph *g=TAKE(a,TaskGraph,1);
     if(!g) return NULL;
     *g=(TaskGraph){.capacity=nodes,.edge_capacity=edges};
@@ -55,26 +55,46 @@ static void unlock_children(TaskGraph *g,Node *n) {
         if(!--g->nodes[child].remaining) g->queue[g->tail++]=child;
     }
 }
+// Nodes are published once per run. A popped ID cannot reappear until all
+// workers join, so a failed compare/exchange cannot encounter an ABA cycle.
+static void publish(TaskGraph *g,unsigned id) {
+    unsigned top=atomic_load(&g->ready);
+    do { g->queue[id]=top; } while(!atomic_compare_exchange_weak(&g->ready,&top,id));
+    WakeByAddressSingle(&g->ready);
+}
+static unsigned take_ready(TaskGraph *g) {
+    unsigned top=atomic_load(&g->ready);
+    while(top<g->count) {
+        unsigned next=g->queue[top];
+        if(atomic_compare_exchange_weak(&g->ready,&top,next)) return top;
+    }
+    return top;
+}
 static void execute(void *context,unsigned lane) {
     (void)lane;
     TaskGraph *g=context;
-    AcquireSRWLockExclusive(&g->lock);
-    while(g->finished<g->count) {
-        if(g->head==g->tail) {
-            SleepConditionVariableSRW(&g->ready,&g->lock,INFINITE,0);
+    for(;;) {
+        unsigned id=take_ready(g);
+        if(id==UINT32_MAX) {
+            if(atomic_load(&g->finished)==g->count) return;
+            WaitOnAddress(&g->ready,&id,sizeof(id),INFINITE);
             continue;
         }
-        Node *n=g->nodes+g->queue[g->head++];
-        ReleaseSRWLockExclusive(&g->lock);
+        if(id==g->count) return;
+        Node *n=g->nodes+id;
         Arena *scratch=job_scratch();
         if(scratch) scratch->used=0;
         n->task(n->context,n->index);
-        AcquireSRWLockExclusive(&g->lock);
-        unsigned previous=g->tail;
-        unlock_children(g,n);
-        if(++g->finished==g->count || previous!=g->tail) WakeAllConditionVariable(&g->ready);
+        for(unsigned i=n->first;i!=UINT32_MAX;i=g->edges[i].next) {
+            unsigned child=g->edges[i].node;
+            if(atomic_fetch_sub(&g->nodes[child].remaining,1)==1) publish(g,child);
+        }
+        if(atomic_fetch_add(&g->finished,1)+1==g->count) {
+            atomic_store(&g->ready,g->count);
+            WakeByAddressAll(&g->ready);
+            return;
+        }
     }
-    ReleaseSRWLockExclusive(&g->lock);
 }
 bool tasks_run(TaskGraph *g,Jobs *jobs) {
     if(!g) return false;
@@ -85,6 +105,8 @@ bool tasks_run(TaskGraph *g,Jobs *jobs) {
         g->validated=true;
         reset(g);
     }
+    atomic_store(&g->ready,UINT32_MAX);
+    for(unsigned i=g->count;i;i--) if(!g->nodes[i-1].inputs) publish(g,i-1);
     unsigned lanes=jobs && jobs->workers?jobs->workers:1;
     jobs_run(jobs,execute,g,lanes<g->count?lanes:g->count);
     return true;
