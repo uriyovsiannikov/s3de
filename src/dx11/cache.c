@@ -1,4 +1,6 @@
 #include "cache.h"
+#include "s3de/archive.h"
+#include "s3de/saves.h"
 #include "../io/container.h"
 #include <wchar.h>
 
@@ -7,6 +9,13 @@ unsigned shader_digest(WCHAR path[MAX_PATH]) {
     if(!n || n>=MAX_PATH) return 0;
     WCHAR *leaf=wcsrchr(path,L'\\');
     if(!leaf || ++leaf-path>MAX_PATH-48) return 0;
+    if(project_mounted()) {
+        unsigned digest;
+        wcscpy(leaf,L"Shaders.s3index");
+        if(!save_read(path,1,&digest,sizeof(digest))) return 0;
+        wcscpy(leaf,L"forward.hlsl");
+        return digest;
+    }
     wcscpy(leaf,L"*.hlsl*");
     WIN32_FIND_DATAW data;
     HANDLE files=FindFirstFileW(path,&data);
@@ -42,6 +51,7 @@ bool bytecode(const WCHAR *path,const char *entry,const char *profile,unsigned h
         return true;
     }
     close_binary(h);
+    if(project_mounted()) return false;
     const D3D_SHADER_MACRO macros[]={{"COMPUTE",profile[0]=='c'?"1":"0"},{NULL,NULL}};
     ID3DBlob *errors=NULL;
     HRESULT hr=D3DCompileFromFile(path,macros,D3D_COMPILE_STANDARD_FILE_INCLUDE,entry,profile,
