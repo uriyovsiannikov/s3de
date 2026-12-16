@@ -20,10 +20,14 @@ fail:
     return false;
 }
 unsigned texture_upload(Renderer *r,const uint32_t *rgba) {
-    if(!rgba || r->layers>=MAX_TEXTURES) return MAX_TEXTURES;
-    if(r->layers==r->allocated_layers && !grow(r)) return MAX_TEXTURES;
-    CTX(UpdateSubresource,(ID3D11Resource*)r->atlas,r->layers,NULL,rgba,TEX_SIZE*4,0);
-    return r->layers++;
+    unsigned id=0;
+    while(id<r->layers && r->occupied[id]) id++;
+    if(!rgba || id>=MAX_TEXTURES) return MAX_TEXTURES;
+    if(id==r->allocated_layers && !grow(r)) return MAX_TEXTURES;
+    CTX(UpdateSubresource,(ID3D11Resource*)r->atlas,id,NULL,rgba,TEX_SIZE*4,0);
+    r->occupied[id]=true;
+    if(id==r->layers) r->layers++;
+    return id;
 }
 bool create_textures(Renderer *r) {
     D3D11_SAMPLER_DESC s={.Filter=D3D11_FILTER_MIN_MAG_LINEAR_MIP_POINT,

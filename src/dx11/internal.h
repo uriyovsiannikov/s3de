@@ -18,6 +18,7 @@ typedef struct {
     ID3D11Buffer *indices;
     unsigned count;
     float radius;
+    size_t bytes;
 } Mesh;
 
 enum { SHADOW_SIZE=1024 };
@@ -33,6 +34,7 @@ struct Renderer {
     ID3D11ShaderResourceView *textures;
     ID3D11SamplerState *wrap;
     unsigned layers,allocated_layers;
+    bool occupied[MAX_TEXTURES];
     Mesh meshes[MAX_MESHES];
     unsigned mesh_count;
     ID3D11Device *d;
@@ -73,3 +75,4 @@ bool create_shadow(Renderer *);
 void shadow_pass(Renderer *);
 
 double cpu_ms(void);
+void release_slot(Renderer *,bool mesh,unsigned slot);

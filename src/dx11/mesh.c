@@ -1,10 +1,13 @@
 #include "internal.h"
 
 unsigned mesh_upload(Renderer *r,const MeshVertex *v,unsigned nv,const unsigned *indices,unsigned ni) {
-    if(!v || !indices || !nv || !ni || ni%3 || r->mesh_count>=MAX_MESHES ||
+    if(!v || !indices || !nv || !ni || ni%3 ||
        nv>UINT_MAX/sizeof(*v) || ni>UINT_MAX/sizeof(*indices)) return MAX_MESHES;
     for(unsigned i=0;i<ni;i++) if(indices[i]>=nv) return MAX_MESHES;
-    Mesh m={.count=ni};
+    unsigned id=0;
+    while(id<r->mesh_count && r->meshes[id].vertices) id++;
+    if(id==MAX_MESHES) return MAX_MESHES;
+    Mesh m={.count=ni,.bytes=nv*sizeof(*v)+ni*sizeof(*indices)};
     for(unsigned i=0;i<nv;i++) {
         float d=dot3(v[i].position,v[i].position);
         float normal2=dot3(v[i].normal,v[i].normal);
@@ -26,10 +29,24 @@ unsigned mesh_upload(Renderer *r,const MeshVertex *v,unsigned nv,const unsigned 
         .BindFlags=D3D11_BIND_INDEX_BUFFER};
     data.pSysMem=indices;
     CHECK(DEV(CreateBuffer,&b,&data,&m.indices));
-    r->meshes[r->mesh_count]=m;
-    return r->mesh_count++;
+    r->meshes[id]=m;
+    if(id==r->mesh_count) r->mesh_count++;
+    return id;
 fail:
     DROP(buffer);
     DROP(m.vertices);
     return MAX_MESHES;
+}
+
+void release_slot(Renderer *r,bool mesh,unsigned id) {
+    if(!id) return;
+    if(mesh && id<r->mesh_count) {
+        Mesh *m=&r->meshes[id];
+        DROP(m->vertices); DROP(m->indices);
+        *m=(Mesh){0};
+        while(r->mesh_count && !r->meshes[r->mesh_count-1].vertices) r->mesh_count--;
+    } else if(!mesh && id<r->layers) {
+        r->occupied[id]=false;
+        while(r->layers && !r->occupied[r->layers-1]) r->layers--;
+    }
 }

@@ -8,7 +8,7 @@ static void gather(void *ctx,unsigned group) {
     World *w=r->world;
     unsigned first=group*CHUNK,n=0;
     for(unsigned i=first;i<first+CHUNK;i++) {
-        if(!(w->mask[i]&BOX) || w->mesh[i]>=r->mesh_count) continue;
+        if(!(w->mask[i]&BOX) || w->mesh[i]>=r->mesh_count || !r->meshes[w->mesh[i]].vertices) continue;
         Box b=w->box[i];
         Transform shape=transform_at((Vec3){0});
         shape.rotation=axis_angle((Vec3){0,1,0},b.yaw);
@@ -22,10 +22,10 @@ static void gather(void *ctx,unsigned group) {
         r->visible[first+n]=in_frustum(center,radius,(float)r->width/r->height);
         r->keys[first+n]=w->mesh[i];
         Material mat=w->material[i];
-        if(mat.texture>=r->layers) mat.texture=0;
+        if(mat.texture>=r->layers || !r->occupied[mat.texture]) mat.texture=0;
         Surface surface=w->surface[i];
         if(!valid_surface(surface)) surface=default_surface();
-        if(surface.normal_map>=r->layers) surface.normal_map=0;
+        if(surface.normal_map>=r->layers || !r->occupied[surface.normal_map]) surface.normal_map=0;
         r->scratch[first+n++]=(Instance){model,b.color,0,mat,0,surface};
     }
     r->counts[group]=n;
