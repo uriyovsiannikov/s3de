@@ -3,7 +3,25 @@
 #undef NDEBUG
 #include <assert.h>
 
+static void reference_pairs(void) {
+    Contact c;
+    Convex a={.type=SHAPE_SPHERE,.rotation.w=1,.radius=.75f,.half={1,1,1}};
+    Convex b=a;
+    for(unsigned i=0;i<512;i++) {
+        float t=i*.087f;
+        b.center=(Vec3){1.64f*sinf(t),1.24f*cosf(t*1.63f),.8f*sinf(t*3.1f)};
+        float length=sqrtf(dot3(b.center,b.center));
+        a.type=b.type=SHAPE_SPHERE;
+        assert(convex_contact(&a,&b,&c)==(length<1.5f));
+        if(length<1.5f && length>.4f) assert(fabsf(c.depth-(1.5f-length))<.003f);
+        a.type=b.type=SHAPE_BOX;
+        b.center=vscale(b.center,1.56f);
+        bool overlap=fabsf(b.center.x)<2 && fabsf(b.center.y)<2 && fabsf(b.center.z)<2;
+        assert(convex_contact(&a,&b,&c)==overlap);
+    }
+}
 void test_convex(void) {
+    reference_pairs();
     Convex a={.type=SHAPE_SPHERE,.rotation.w=1,.radius=1};
     Convex b=a;
     Contact hit;
