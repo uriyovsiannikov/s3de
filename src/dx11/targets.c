@@ -1,0 +1,48 @@
+#include "internal.h"
+
+static void release_views(Renderer *r) {
+    if(r->c) ID3D11DeviceContext_ClearState(r->c);
+    DROP(r->target); DROP(r->color); DROP(r->z); DROP(r->depth);
+    DROP(r->mask); DROP(r->tiles);
+}
+void renderer_destroy(Renderer *r) {
+    if(!r) return;
+    release_views(r);
+    DROP(r->objects); DROP(r->instances); DROP(r->frame);
+    DROP(r->vs); DROP(r->cs); DROP(r->ps); DROP(r->equal);
+    DROP(r->swap); DROP(r->c); DROP(r->d);
+}
+bool renderer_resize(Renderer *r,unsigned w,unsigned h) {
+    if(!w || !h) return false;
+    release_views(r);
+    ID3D11Texture2D *tex=NULL;
+    D3D11_TEXTURE2D_DESC t={.Width=w,.Height=h,.MipLevels=1,.ArraySize=1,
+        .Format=DXGI_FORMAT_R8G8B8A8_UNORM,.SampleDesc.Count=1,.BindFlags=D3D11_BIND_RENDER_TARGET};
+    if(r->swap) {
+        CHECK(IDXGISwapChain_ResizeBuffers(r->swap,0,w,h,DXGI_FORMAT_UNKNOWN,0));
+        CHECK(IDXGISwapChain_GetBuffer(r->swap,0,&IID_ID3D11Texture2D,(void**)&r->color));
+    } else CHECK(DEV(CreateTexture2D,&t,NULL,&r->color));
+    CHECK(DEV(CreateRenderTargetView,(ID3D11Resource*)r->color,NULL,&r->target));
+    t.Format=DXGI_FORMAT_R32_TYPELESS;
+    t.BindFlags=D3D11_BIND_DEPTH_STENCIL|D3D11_BIND_SHADER_RESOURCE;
+    CHECK(DEV(CreateTexture2D,&t,NULL,&tex));
+    D3D11_DEPTH_STENCIL_VIEW_DESC ds={.Format=DXGI_FORMAT_D32_FLOAT,.ViewDimension=D3D11_DSV_DIMENSION_TEXTURE2D};
+    CHECK(DEV(CreateDepthStencilView,(ID3D11Resource*)tex,&ds,&r->z));
+    D3D11_SHADER_RESOURCE_VIEW_DESC sv={.Format=DXGI_FORMAT_R32_FLOAT,
+        .ViewDimension=D3D11_SRV_DIMENSION_TEXTURE2D,.Texture2D.MipLevels=1};
+    CHECK(DEV(CreateShaderResourceView,(ID3D11Resource*)tex,&sv,&r->depth));
+    DROP(tex);
+    t.Width=(w+15)/16; t.Height=(h+15)/16;
+    t.Format=DXGI_FORMAT_R32G32_UINT;
+    t.BindFlags=D3D11_BIND_SHADER_RESOURCE|D3D11_BIND_UNORDERED_ACCESS;
+    CHECK(DEV(CreateTexture2D,&t,NULL,&tex));
+    CHECK(DEV(CreateShaderResourceView,(ID3D11Resource*)tex,NULL,&r->mask));
+    CHECK(DEV(CreateUnorderedAccessView,(ID3D11Resource*)tex,NULL,&r->tiles));
+    DROP(tex);
+    r->width=w; r->height=h;
+    return true;
+fail:
+    DROP(tex);
+    release_views(r);
+    return false;
+}

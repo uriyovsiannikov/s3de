@@ -1,0 +1,42 @@
+#pragma once
+#define COBJMACROS
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <d3d11.h>
+#include <d3dcompiler.h>
+#include <stdio.h>
+#include "s3de.h"
+
+typedef struct { Vec3 pos; float radius; Vec3 color; float pad; } Lamp;
+typedef struct { float width,height,aspect; unsigned count; Lamp lights[MAX_LIGHTS]; } Frame;
+typedef struct { Vec3 pos; float yaw; Vec3 extent; float pad; Vec3 color; float unused; } Instance;
+_Static_assert(sizeof(Frame)==2064 && sizeof(Instance)==48,"HLSL layout");
+
+struct Renderer {
+    ID3D11Device *d;
+    ID3D11DeviceContext *c;
+    IDXGISwapChain *swap;
+    ID3D11VertexShader *vs;
+    ID3D11ComputeShader *cs;
+    ID3D11PixelShader *ps;
+    ID3D11DepthStencilState *equal;
+    ID3D11Buffer *frame,*instances;
+    ID3D11ShaderResourceView *objects,*depth,*mask;
+    ID3D11UnorderedAccessView *tiles;
+    ID3D11RenderTargetView *target;
+    ID3D11DepthStencilView *z;
+    ID3D11Texture2D *color;
+    unsigned width,height;
+    World *world;
+    Vec3 camera;
+    Instance data[CAPACITY];
+    unsigned counts[16];
+};
+#define DROP(x) do { if(x) { (x)->lpVtbl->Release(x); (x)=NULL; } } while(0)
+#define CHECK(expr) do { HRESULT hr_=(expr); if(FAILED(hr_)) { \
+    fprintf(stderr,"DX11 line %d: %08lx\n",__LINE__,(unsigned long)hr_); goto fail; } } while(0)
+#define DEV(method,...) r->d->lpVtbl->method(r->d,__VA_ARGS__)
+#define CTX(method,...) r->c->lpVtbl->method(r->c,__VA_ARGS__)
+
+
+bool shaders(Renderer *r);
