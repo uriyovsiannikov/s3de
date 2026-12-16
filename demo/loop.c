@@ -7,6 +7,7 @@
 #include "diagnostics.h"
 #include "snapshot.h"
 #include "session.h"
+#include "console.h"
 
 int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
              const unsigned ids[LAMPS],Camera cam,unsigned width,unsigned height) {
@@ -21,10 +22,12 @@ int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
     Diagnostics diagnostics={0};
     Player player={0};
     RenderSettings effects=render_defaults();
+    Hud hud={.renderer=r,.settings=&effects,.preset=1};
     for(;;) {
         MSG m;
         while(PeekMessageW(&m,NULL,0,0,PM_REMOVE)) {
             if(m.message==WM_QUIT) { module_close(&session.module); return 0; }
+            if(hud_event(&hud,&m,GetDpiForWindow(win))) continue;
             if(m.message==WM_KEYDOWN && !(m.lParam&(1L<<30))) {
                 diagnostic_key(&diagnostics,r,m.wParam);
                 effects_key(r,&effects,m.wParam);
@@ -59,7 +62,7 @@ int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
         float dt=fminf(.05f,(float)elapsed);
         last=now;
         Vec3 walk={0};
-        if(GetForegroundWindow()==win) {
+        if(!hud.console && !hud.menu && GetForegroundWindow()==win) {
             input_poll(&controls,0);
             if(controls.pressed&(1u<<WALK)) toggle_walk(&player,cam);
             if(controls.pressed&(1u<<PAUSE_GAME)) paused=!paused;
@@ -78,8 +81,13 @@ int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
         }
         advance_player(&player,&cam,physics,walk,dt);
         diagnostic_draw(&diagnostics,r,physics,win);
+        hud.paused=paused;
+        hud.walking=player.walking;
+        hud.profile=diagnostics.timing;
+        ui_overlay(r,hud_draw,&hud,GetDpiForWindow(win));
         demo_refresh(r);
         if(!render_camera(r,w,jobs,cam)) goto error;
+        hud.mouse.clicked=false;
         if(!diagnostics.timing) update_title(win,renderer_stats(r),elapsed,physics,cam,player.walking);
     }
 error:

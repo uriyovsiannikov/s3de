@@ -6,6 +6,12 @@
 #include "loop.h"
 
 static LRESULT CALLBACK window_proc(HWND window,UINT msg,WPARAM key,LPARAM param) {
+    if(msg==WM_DPICHANGED) {
+        RECT *area=(RECT*)param;
+        SetWindowPos(window,NULL,area->left,area->top,area->right-area->left,area->bottom-area->top,
+                     SWP_NOZORDER|SWP_NOACTIVATE);
+        return 0;
+    }
     input_event(window,msg,param);
     if(msg==WM_CLOSE || (msg==WM_KEYDOWN && key==VK_ESCAPE)) {
         PostQuitMessage(0);
@@ -17,7 +23,7 @@ static LRESULT CALLBACK window_proc(HWND window,UINT msg,WPARAM key,LPARAM param
 int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     (void)prev;
     bool smoke=strstr(args,"--smoke")!=NULL;
-    SetProcessDPIAware();
+    SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     WNDCLASSW wc={.hInstance=app,.lpfnWndProc=window_proc,.lpszClassName=L"S3DE",
         .hCursor=LoadCursorW(NULL,MAKEINTRESOURCEW(32512))};
     if(!RegisterClassW(&wc)) return 1;
