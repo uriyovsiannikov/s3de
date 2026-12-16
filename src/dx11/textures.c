@@ -76,3 +76,12 @@ bool texture_orm(Renderer *r,unsigned layer,unsigned map) {
     r->orm[layer]=map;
     return true;
 }
+
+bool texture_copy(Renderer *r,unsigned dst,unsigned src) {
+    if(!r || !dst || dst==src || dst>=r->layers || src>=r->layers ||
+       !r->occupied[dst] || !r->occupied[src]) return false;
+    for(unsigned i=0;i<ATLAS_MIPS;i++)
+        CTX(CopySubresourceRegion,(ID3D11Resource*)r->atlas,dst*ATLAS_MIPS+i,0,0,0,
+            (ID3D11Resource*)r->atlas,src*ATLAS_MIPS+i,NULL);
+    return true;
+}

@@ -34,3 +34,6 @@ bool material_save(const wchar_t *,MaterialDetail);
 bool material_load(const wchar_t *,MaterialDetail *);
 bool material_maps(Renderer *,unsigned side,unsigned layers,const uint32_t *rgba);
 bool material_detail(Renderer *,unsigned texture,MaterialDetail);
+
+// Copy pixels and mip levels into another occupied layer, preserving its material parameters.
+bool texture_copy(Renderer *,unsigned destination,unsigned source);

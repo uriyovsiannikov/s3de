@@ -10,9 +10,6 @@ struct Library {
     unsigned layers[OBJECTS],sources[OBJECTS];
     MaterialDetail details[OBJECTS];
 };
-void release_slot(Renderer *,bool,unsigned);
-bool texture_replace(Renderer *,unsigned,const uint32_t *);
-bool decode_image(const wchar_t *,uint32_t *);
 static struct Library *library(Stage *s) {
     if(!s->library) {
         s->library=TAKE(s->arena,struct Library,1);
@@ -66,18 +63,13 @@ bool stage_bind(Stage *s,const Object *o,unsigned k) {
         struct Library *lib=library(s);
         if(!lib) return false;
         if(!lib->layers[k] || lib->sources[k]!=tex) {
-            uint32_t pixels[TEX_SIZE*TEX_SIZE];
-            memset(pixels,255,sizeof(pixels));
-            if(tex) {
-                wchar_t path[260];
-                if(!file_join(path,s->root,o->texture) || !decode_image(path,pixels)) return false;
-            }
-            if(lib->layers[k]) texture_replace(s->gpu,lib->layers[k],pixels);
-            else {
+            if(!lib->layers[k]) {
+                uint32_t pixels[TEX_SIZE*TEX_SIZE]={0};
                 unsigned layer=texture_upload(s->gpu,pixels);
                 if(layer>=MAX_TEXTURES) return false;
                 lib->layers[k]=layer;
             }
+            if(!texture_copy(s->gpu,lib->layers[k],tex)) return false;
             lib->sources[k]=tex;
         }
         tex=lib->layers[k];
