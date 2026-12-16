@@ -6,6 +6,7 @@
 #include <d3dcompiler.h>
 #include <stdio.h>
 #include "s3de.h"
+#include "post.h"
 
 typedef struct { Vec3 pos; float radius; Vec3 color; float pad; } Lamp;
 typedef struct { float width,height,aspect; unsigned count; Lamp lights[MAX_LIGHTS]; Mat4 view; } Frame;
@@ -22,6 +23,7 @@ typedef struct {
 enum { SHADOW_SIZE=1024 };
 struct Renderer {
     FrameStats stats;
+    Post post;
     ID3D11DepthStencilView *shadow_depth;
     ID3D11ShaderResourceView *shadow_map;
     ID3D11SamplerState *compare;

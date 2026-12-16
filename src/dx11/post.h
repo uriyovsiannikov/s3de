@@ -1,0 +1,18 @@
+#pragma once
+
+typedef struct {
+    ID3D11RenderTargetView *rt;
+    ID3D11ShaderResourceView *srv;
+} Image;
+
+typedef struct {
+    Image hdr;
+    ID3D11SamplerState *clamp;
+    ID3D11VertexShader *fullscreen;
+    ID3D11PixelShader *tone;
+} Post;
+
+bool post_init(Renderer *);
+bool post_resize(Renderer *,unsigned width,unsigned height);
+void post_release_views(Post *);
+void post_destroy(Post *);

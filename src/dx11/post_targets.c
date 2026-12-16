@@ -1,0 +1,39 @@
+#include "internal.h"
+
+static bool image_create(Renderer *r,Image *out,unsigned w,unsigned h,DXGI_FORMAT format) {
+    ID3D11Texture2D *tex=NULL;
+    D3D11_TEXTURE2D_DESC t={.Width=w,.Height=h,.MipLevels=1,.ArraySize=1,.Format=format,
+        .SampleDesc.Count=1,.BindFlags=D3D11_BIND_RENDER_TARGET|D3D11_BIND_SHADER_RESOURCE};
+    CHECK(DEV(CreateTexture2D,&t,NULL,&tex));
+    CHECK(DEV(CreateRenderTargetView,(ID3D11Resource*)tex,NULL,&out->rt));
+    CHECK(DEV(CreateShaderResourceView,(ID3D11Resource*)tex,NULL,&out->srv));
+    DROP(tex);
+    return true;
+fail:
+    DROP(tex);
+    return false;
+}
+bool post_init(Renderer *r) {
+    D3D11_SAMPLER_DESC s={.Filter=D3D11_FILTER_MIN_MAG_LINEAR_MIP_POINT,
+        .AddressU=D3D11_TEXTURE_ADDRESS_CLAMP,.AddressV=D3D11_TEXTURE_ADDRESS_CLAMP,
+        .AddressW=D3D11_TEXTURE_ADDRESS_CLAMP,.MaxAnisotropy=1,.ComparisonFunc=D3D11_COMPARISON_NEVER};
+    CHECK(DEV(CreateSamplerState,&s,&r->post.clamp));
+    return true;
+fail:
+    return false;
+}
+bool post_resize(Renderer *r,unsigned w,unsigned h) {
+    return image_create(r,&r->post.hdr,w,h,DXGI_FORMAT_R16G16B16A16_FLOAT);
+}
+static void release_image(Image *image) {
+    DROP(image->srv);
+    DROP(image->rt);
+}
+void post_release_views(Post *p) {
+    release_image(&p->hdr);
+}
+void post_destroy(Post *p) {
+    DROP(p->tone);
+    DROP(p->fullscreen);
+    DROP(p->clamp);
+}
