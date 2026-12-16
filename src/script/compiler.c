@@ -1,3 +1,5 @@
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
 #include "bytecode.h"
 #include <stdlib.h>
 #include <string.h>
@@ -21,13 +23,28 @@ static bool operand(Instruction *op,const char *s) {
     return end!=s && !*end && isfinite(op->value);
 }
 typedef struct { char name[32]; unsigned pc; } Label;
-static bool parse(Instruction *op,int n,char words[4][32],char *jump) {
-    static const char *names[]={"set","add","mul","jump","positive","wait","await","emit","end","key","scene","control"};
-    static const int arity[]={3,3,3,2,3,2,2,3,1,3,2,2};
+bool sound_name(const wchar_t *name) {
+    if(name[31] || wcspbrk(name,L"\\/:*?\"<>|")) return false;
+    const wchar_t *ext=wcsrchr(name,L'.');
+    return ext && ext!=name && !_wcsicmp(ext,L".wav");
+}
+static bool parse(Script *script,Instruction *op,int n,char words[4][32],char *jump) {
+    static const char *names[]={"set","add","mul","jump","positive","wait","await","emit","end","key","scene","control","sound"};
+    static const int arity[]={3,3,3,2,3,2,2,3,1,3,2,2,2};
     unsigned i=0;
-    while(i<=CONTROL && strcmp(words[0],names[i])) i++;
-    if(i>CONTROL || n!=arity[i]) return false;
+    while(i<=SOUND && strcmp(words[0],names[i])) i++;
+    if(i>SOUND || n!=arity[i]) return false;
     op->op=i;
+    if(i==SOUND) {
+        wchar_t name[32]={0};
+        if(!MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,words[1],-1,name,32) || !sound_name(name)) return false;
+        for(unsigned j=0;j<script->clips;j++)
+            if(!_wcsicmp(script->sounds[j],name)) { op->target=j; return true; }
+        if(script->clips>=32) return false;
+        op->target=script->clips++;
+        wcscpy(script->sounds[op->target],name);
+        return true;
+    }
     if(i==CONTROL) {
         const char *modes[]={"script","fly","walk"};
         for(unsigned j=0;j<3;j++) if(!strcmp(words[1],modes[j])) { op->target=j; return true; }
@@ -91,7 +108,7 @@ bool script_compile(Script *s,const char *source,unsigned *error) {
         if(tmp.count==CODE_SIZE) goto fail;
         Instruction *op=tmp.code+tmp.count;
         op->line=line;
-        if(!parse(op,n,words,refs[tmp.count])) goto fail;
+        if(!parse(&tmp,op,n,words,refs[tmp.count])) goto fail;
         tmp.count++;
     }
     if(!tmp.count) goto fail;

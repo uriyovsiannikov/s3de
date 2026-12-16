@@ -39,6 +39,10 @@ static float *slot(Fiber *f,unsigned index) {
     }
 }
 static ScriptStatus execute(Fiber *f,Instruction op,float dt) {
+    if(op.op==SOUND) {
+        return f->host && f->host->sound && f->host->sound(f->host->context,
+            f->script->sounds[op.target])?VM_RUNNING:VM_ERROR;
+    }
     if(op.op==CONTROL) {
         if(!f->host) return VM_ERROR;
         f->host->controller=op.target;
