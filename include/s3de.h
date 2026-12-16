@@ -29,3 +29,4 @@
 #include "s3de/ai.h"
 #include "s3de/catalog.h"
 #include "s3de/probes.h"
+#include "s3de/regions.h"
