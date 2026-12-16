@@ -1,7 +1,9 @@
 #include "build.h"
 
-enum { PROFILE_VERSION=0x53334201 };
+enum { PROFILE_VERSION=0x53334202 };
 bool profile_valid(const Profile *p) {
+    if(p->packed && (!p->compile_scripts || !p->compile_shaders)) return false;
+    if(p->hot_reload && p->compile_scripts) return false;
     if(!*p->title || p->title[47] || p->company[47] || p->icon[259] || p->version[23] ||
        wcspbrk(p->title,L"\\/:*?\"<>|") || wcschr(L". ",p->title[wcslen(p->title)-1])) return false;
     for(const wchar_t *c=p->title;*c;c++) if(*c<32) return false;
@@ -18,12 +20,17 @@ static bool location(Editor *e,wchar_t *file) {
     return file_join(file,folder,name);
 }
 bool profile_read(Editor *e,Profile *p) {
-    *p=(Profile){.title=L"Game",.version=L"1.0.0"};
+    *p=(Profile){.title=L"Game",.version=L"1.0.0",.packed=1,.compile_scripts=1,.compile_shaders=1,.prune=1};
     wchar_t file[260];
     if(!*e->file) return true;
     if(!location(e,file)) return false;
     if(GetFileAttributesW(file)==INVALID_FILE_ATTRIBUTES) return true;
-    return save_read(file,PROFILE_VERSION,p,sizeof(*p)) && profile_valid(p);
+    if(!save_read(file,PROFILE_VERSION,p,sizeof(*p))) {
+        if(!save_read(file,0x53334201,p,offsetof(Profile,packed))) return false;
+        p->packed=p->compile_scripts=p->compile_shaders=!p->debug;
+        p->hot_reload&=p->debug;
+    }
+    return profile_valid(p);
 }
 bool profile_save(Editor *e,const Profile *p) {
     wchar_t file[260];

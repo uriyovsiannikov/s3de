@@ -26,7 +26,7 @@ bool build_game(Editor *e,wchar_t *dir,wchar_t *target) {
         if(i>=9999 || GetLastError()!=ERROR_ALREADY_EXISTS) return false;
     }
     wcscpy(root,dir);
-    if(!p.debug) {
+    if(p.packed) {
         wchar_t staging[260];
         if(!file_join(staging,builds,L"Intermediate")) return false;
         if(!CreateDirectoryW(staging,NULL) && GetLastError()!=ERROR_ALREADY_EXISTS) return false;
@@ -34,9 +34,9 @@ bool build_game(Editor *e,wchar_t *dir,wchar_t *target) {
         if(!file_join(root,staging,name) || !CreateDirectoryW(root,NULL)) return false;
     }
     bool native=false;
-    if(!build_data(e,&p,root,&native) || !bake_shaders(root)) return false;
+    if(!build_data(e,&p,root,&native) || (p.compile_shaders?!bake_shaders(root):!sources(e,dir))) return false;
     swprintf(name,80,L"%ls.s3pak",p.title);
-    if(p.debug?!sources(e,dir):(!file_join(archive,dir,name) || !package_game(root,archive))) return false;
+    if(p.packed && (!file_join(archive,dir,name) || !package_game(root,archive))) return false;
     swprintf(name,80,L"%ls.exe",p.title);
     return file_join(source,e->exe,native?L"SamplePlayer.exe":L"Player.exe") &&
         file_join(target,dir,name) && CopyFileW(source,target,TRUE) && brand_game(target,&p);

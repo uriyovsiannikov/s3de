@@ -9,9 +9,9 @@ unsigned shader_digest(WCHAR path[MAX_PATH]) {
     if(!n || n>=MAX_PATH) return 0;
     WCHAR *leaf=wcsrchr(path,L'\\');
     if(!leaf || ++leaf-path>MAX_PATH-48) return 0;
-    if(project_mounted()) {
+    wcscpy(leaf,L"Shaders.s3index");
+    if(project_mounted() || GetFileAttributesW(path)!=INVALID_FILE_ATTRIBUTES) {
         unsigned digest;
-        wcscpy(leaf,L"Shaders.s3index");
         if(!save_read(path,1,&digest,sizeof(digest))) return 0;
         wcscpy(leaf,L"forward.hlsl");
         return digest;

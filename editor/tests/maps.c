@@ -85,7 +85,8 @@ bool test_maps(Editor *e) {
     CHECK_MAP(test_branding(&profile,root));
     profile.excluded[0]=1;
     CHECK_MAP(profile_save(e,&profile) && export_game(e,path) && test_icon(path));
-    profile.debug=profile.hot_reload=1;
+    profile.debug=profile.hot_reload=profile.symbols=1;
+    profile.compile_scripts=profile.compile_shaders=profile.packed=profile.prune=0;
     CHECK_MAP(profile_save(e,&profile) && export_game(e,path) && test_icon(path));
     CHECK_MAP(project_load(e,e->file) && map_path(path,root,L"Meridian.s3scene"));
     e->project=(Project){0};

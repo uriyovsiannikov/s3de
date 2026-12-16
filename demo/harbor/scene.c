@@ -6,7 +6,8 @@ bool harbor_banks(Harbor *);
 Camera harbor_view(void) { return (Camera){{29.7f,4.2f,23},-.035f,-.095f}; }
 static bool refresh(Harbor *h) {
     wchar_t file[MAX_PATH];
-    if(project_mounted()) return harbor_path(file,L"beacon.s3bc") && script_load(h->script,file);
+    if(!harbor_path(file,L"beacon.s3bc")) return false;
+    if(project_mounted() || GetFileAttributesW(file)!=INVALID_FILE_ATTRIBUTES) return script_load(h->script,file);
     unsigned line;
     return harbor_path(file,L"beacon.s3s") && script_refresh(h->script,file,&line);
 }

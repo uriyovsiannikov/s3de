@@ -1,7 +1,6 @@
 #include "build.h"
 #include <string.h>
 
-bool dependencies(Editor *,const Document *,const wchar_t *,bool);
 static bool check_scripts(Editor *e,const Profile *p,const Document *d) {
     wchar_t file[260],error[160];
     for(unsigned i=0;i<OBJECTS;i++) {
@@ -18,7 +17,7 @@ static bool check_scripts(Editor *e,const Profile *p,const Document *d) {
     return true;
 }
 bool build_data(Editor *e,const Profile *p,const wchar_t *root,bool *native) {
-    Launch launch={.console=p->console,.hot_reload=p->debug && p->hot_reload};
+    Launch launch={.console=p->console,.hot_reload=p->hot_reload};
     wcscpy(launch.title,p->title);
     wcscpy(launch.company,p->company);
     wcscpy(launch.version,p->version);
@@ -35,8 +34,8 @@ bool build_data(Editor *e,const Profile *p,const wchar_t *root,bool *native) {
         else if(!map_path(path,e->scene.root,name) || !stage_read(path,d)) goto fail;
         if(!check_scripts(e,p,d)) goto fail;
         if(d->generator) *native=true;
-        if(!runtime_assets(e,d->generator,root,p->debug)) goto fail;
-        if(p->debug?!dependencies(e,d,root,false):!cook_scene(e,d,root)) goto fail;
+        if(!runtime_assets(e,d->generator,root,!p->compile_scripts)) goto fail;
+        if(!cook_scene(e,p,d,root)) goto fail;
         for(unsigned j=0;j<OBJECTS;j++) *d->items[j].prefab=0;
         if(!map_path(path,root,name) || !stage_write(path,d)) goto fail;
         if(i==e->project.startup) out.startup=out.count;
@@ -44,6 +43,7 @@ bool build_data(Editor *e,const Profile *p,const wchar_t *root,bool *native) {
         launch.scenes[i]=out.count;
     }
     arena_free(&a);
+    if(!p->prune && !cook_extra(e,p,root)) return false;
     return file_join(path,root,L"game.s3project") && manifest_write(path,&out) &&
         file_join(path,root,L"Settings\\Launch.s3config") && save_write(path,LAUNCH_VERSION,&launch,sizeof(launch));
 fail:
