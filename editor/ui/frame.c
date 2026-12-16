@@ -61,8 +61,12 @@ void paint(Editor *e,HDC dc) {
     round_box(e,(Area){12,y+8,7,7},e->running?GREEN:ACCENT,4);
     text_at(e,27,y,e->width-470,e->status,TEXT);
     wchar_t info[128];
-    swprintf(info,128,L"%ls    /    %.0f FPS     %.2f ms     %u draws    DX11",
-        e->paused?L"Paused":e->running?L"Play":L"Edit",e->fps,e->ms,renderer_stats(e->scene.gpu).draws);
+    Timeline t=renderer_timeline(e->scene.gpu);
+    double cpu=0,gpu=0;
+    for(int i=0;i<PASS_COUNT;i++) { cpu+=t.cpu[i]; gpu+=t.gpu[i]; }
+    if(!e->fps) wcscpy(info,L"DirectX 11    /    Forward+");
+    else swprintf(info,128,L"%ls   /   %.0f FPS    CPU %.2f ms    GPU %.2f ms    %u draws    DX11",
+        e->paused?L"Paused":e->running?L"Play":L"Edit",e->fps,cpu,gpu,renderer_stats(e->scene.gpu).draws);
     label(e,(Area){e->width-435,y,419,23},info,TEXT,e->small,DT_RIGHT);
     SetMapMode(dc,MM_TEXT);
 }
