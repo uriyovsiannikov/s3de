@@ -45,6 +45,12 @@ void measure_geometry(Arena *a,Renderer *r,World *w,Placement *items) {
     unsigned near_count=count_visible(r,w,16),far_count=count_visible(r,w,500);
     printf("4 LODs, near %u, far %u meshlets\n",near_count,far_count);
     assert(near_count==16 && far_count==1);
+    ID3D11ShaderResourceView *resident=r->populations.slots[0].vertices;
+    Placement moved=items[0];
+    moved.position.x=1000;
+    assert(!population_place(r,0,&moved,2) && population_place(r,0,&moved,1));
+    assert(count_visible(r,w,16)==0 && r->populations.slots[0].vertices==resident);
+    assert(population_place(r,0,items,1) && count_visible(r,w,16)==near_count);
     geometry_close(s);
     for(unsigned i=0;i<50000;i++) {
         items[i]=items[0];

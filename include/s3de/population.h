@@ -5,6 +5,8 @@ typedef struct { Vec3 position; float size; Vec3 color; float yaw; } Placement;
 enum { POPULATIONS=8 };
 bool population_set(Renderer *,unsigned slot,const MeshVertex *,unsigned nv,
                     const unsigned *indices,unsigned ni,const Placement *,unsigned count);
+// Replace placements for a resident population without changing its size.
+bool population_place(Renderer *,unsigned slot,const Placement *,unsigned count);
 void population_clear(Renderer *,unsigned slot);
 
 // Opt in after population_set. Vertex V stores flexibility from zero to one.

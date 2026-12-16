@@ -23,6 +23,16 @@ fail:
     DROP(b);
     return false;
 }
+bool population_place(Renderer *r,unsigned slot,const Placement *items,unsigned n) {
+    if(!r || slot>=POPULATIONS || !items || !n) return false;
+    Population *p=r->populations.slots+slot;
+    ID3D11ShaderResourceView *view=NULL;
+    if(n!=p->count || !buffer(r,items,sizeof(*items),n,&view)) return false;
+    DROP(p->placements);
+    p->placements=view;
+    r->shadow_valid=false;
+    return true;
+}
 void cluster_measure(ClusterBound *b,const MeshVertex *flat,unsigned width) {
     Vec3 center={0};
     for(unsigned j=0;j<width;j++) center=vadd(center,flat[j].position);
