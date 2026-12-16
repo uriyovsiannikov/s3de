@@ -12,9 +12,7 @@ unsigned dds_upload(Renderer *r,const Dds *d,unsigned slot) {
     D3D11_SUBRESOURCE_DATA data={d->pixels,d->pitch,0};
     CHECK(DEV(CreateTexture2D,&t,&data,&source));
     CHECK(DEV(CreateShaderResourceView,(ID3D11Resource*)source,NULL,&view));
-    D3D11_RENDER_TARGET_VIEW_DESC v={.Format=DXGI_FORMAT_R8G8B8A8_UNORM,
-        .ViewDimension=D3D11_RTV_DIMENSION_TEXTURE2DARRAY,.Texture2DArray={0,id,1}};
-    CHECK(DEV(CreateRenderTargetView,(ID3D11Resource*)r->atlas,&v,&target));
+    CHECK(DEV(CreateRenderTargetView,(ID3D11Resource*)r->mip_source,NULL,&target));
     D3D11_VIEWPORT vp={0,0,TEX_SIZE,TEX_SIZE,0,1};
     CTX(RSSetViewports,1,&vp);
     CTX(IASetPrimitiveTopology,D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);

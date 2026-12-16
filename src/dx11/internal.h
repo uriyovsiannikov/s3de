@@ -32,7 +32,8 @@ struct Renderer {
     ID3D11ShaderResourceView *shadow_map;
     ID3D11SamplerState *compare;
     ID3D11VertexShader *shadow_vs;
-    ID3D11Texture2D *atlas;
+    ID3D11Texture2D *atlas,*mip_source;
+    ID3D11ShaderResourceView *mip_view;
     ID3D11ShaderResourceView *textures;
     ID3D11SamplerState *wrap;
     unsigned layers,allocated_layers;

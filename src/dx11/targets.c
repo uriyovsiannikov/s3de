@@ -22,6 +22,7 @@ void renderer_destroy(Renderer *r) {
     post_release_views(&r->post);
     post_destroy(&r->post);
     DROP(r->shadow_depth); DROP(r->shadow_map); DROP(r->compare); DROP(r->shadow_vs);
+    DROP(r->mip_view); DROP(r->mip_source);
     DROP(r->textures); DROP(r->atlas); DROP(r->wrap);
     DROP(r->objects); DROP(r->instances); DROP(r->frame); DROP(r->batch);
     DROP(r->vs); DROP(r->cs); DROP(r->ps); DROP(r->decode_bc); DROP(r->equal);

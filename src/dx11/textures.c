@@ -5,6 +5,13 @@ static bool resize_atlas(Renderer *r,unsigned n) {
     ID3D11ShaderResourceView *view=NULL;
     D3D11_TEXTURE2D_DESC t={.Width=TEX_SIZE,.Height=TEX_SIZE,.MipLevels=ATLAS_MIPS,.ArraySize=n,
         .Format=DXGI_FORMAT_R8G8B8A8_UNORM,.SampleDesc.Count=1,.BindFlags=D3D11_BIND_SHADER_RESOURCE|D3D11_BIND_RENDER_TARGET,.MiscFlags=D3D11_RESOURCE_MISC_GENERATE_MIPS};
+    if(!r->mip_source) {
+        t.ArraySize=1;
+        CHECK(DEV(CreateTexture2D,&t,NULL,&r->mip_source));
+        CHECK(DEV(CreateShaderResourceView,(ID3D11Resource*)r->mip_source,NULL,&r->mip_view));
+        t.ArraySize=n;
+    }
+    t.MiscFlags=0;
     CHECK(DEV(CreateTexture2D,&t,NULL,&atlas));
     CHECK(DEV(CreateShaderResourceView,(ID3D11Resource*)atlas,NULL,&view));
     for(unsigned i=0;i<r->layers*ATLAS_MIPS;i++)
@@ -19,18 +26,14 @@ fail:
     return false;
 }
 bool generate_layer(Renderer *r,unsigned id) {
-    ID3D11ShaderResourceView *view=NULL;
-    D3D11_SHADER_RESOURCE_VIEW_DESC d={.Format=DXGI_FORMAT_R8G8B8A8_UNORM,
-        .ViewDimension=D3D11_SRV_DIMENSION_TEXTURE2DARRAY,.Texture2DArray={0,ATLAS_MIPS,id,1}};
-    CHECK(DEV(CreateShaderResourceView,(ID3D11Resource*)r->atlas,&d,&view));
-    CTX(GenerateMips,view);
-    DROP(view);
+    CTX(GenerateMips,r->mip_view);
+    for(unsigned i=0;i<ATLAS_MIPS;i++)
+        CTX(CopySubresourceRegion,(ID3D11Resource*)r->atlas,id*ATLAS_MIPS+i,0,0,0,
+            (ID3D11Resource*)r->mip_source,i,NULL);
     return true;
-fail:
-    return false;
 }
 bool texture_replace(Renderer *r,unsigned id,const uint32_t *pixels) {
-    CTX(UpdateSubresource,(ID3D11Resource*)r->atlas,id*ATLAS_MIPS,NULL,pixels,TEX_SIZE*4,0);
+    CTX(UpdateSubresource,(ID3D11Resource*)r->mip_source,0,NULL,pixels,TEX_SIZE*4,0);
     return generate_layer(r,id);
 }
 unsigned texture_upload(Renderer *r,const uint32_t *rgba) {
