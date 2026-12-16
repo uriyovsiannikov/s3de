@@ -9,6 +9,11 @@ static void press(Editor *e,int x,int y,bool right) {
     Area v=e->viewport;
     if(e->page) { if(!right && e->pressed.action) e->drag=1; }
     else if(inside(v,x,y)) {
+        if(e->game && e->running && e->play.generated && right) {
+            e->drag=6;
+            SetCapture(e->window);
+            return;
+        }
         if(e->previewing || e->game) return;
         x-=v.x; y-=v.y;
         e->sx=x; e->sy=y;
@@ -37,7 +42,8 @@ static void press(Editor *e,int x,int y,bool right) {
 static void motion(Editor *e,int x,int y) {
     Hit h=e->pressed;
     Area v=e->viewport;
-    if(e->drag==2) {
+    if(e->drag==6) generated_look(&e->play,x-e->mx,y-e->my);
+    else if(e->drag==2) {
         e->camera.yaw+=(x-e->mx)*.005f;
         e->camera.pitch=fminf(1.54f,fmaxf(-1.54f,e->camera.pitch-(y-e->my)*.005f));
     } else if(e->drag==3) drag_axis(e,x-v.x,y-v.y);

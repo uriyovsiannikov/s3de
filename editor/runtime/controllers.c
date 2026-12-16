@@ -3,6 +3,12 @@
 #include "generated.h"
 #include "play.h"
 
+void generated_look(Stage *s,int dx,int dy) {
+    if(!s->generated) return;
+    Camera *c=&s->generated->camera;
+    c->yaw+=dx*.005f;
+    c->pitch=fmaxf(-1.55f,fminf(1.55f,c->pitch-dy*.005f));
+}
 void generated_key(Stage *s,unsigned key) {
     Generated *g=s->generated;
     if(!g) return;

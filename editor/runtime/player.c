@@ -1,8 +1,21 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <windowsx.h>
 #include "play.h"
 #include "s3de/project.h"
 static LRESULT CALLBACK proc(HWND window,UINT msg,WPARAM key,LPARAM data) {
+    static POINT last;
+    Stage *s=(Stage*)GetWindowLongPtrW(window,GWLP_USERDATA);
+    if(msg==WM_RBUTTONDOWN) {
+        last=(POINT){GET_X_LPARAM(data),GET_Y_LPARAM(data)};
+        SetCapture(window);
+    }
+    if(msg==WM_RBUTTONUP && GetCapture()==window) ReleaseCapture();
+    if(s && msg==WM_MOUSEMOVE && GetCapture()==window) {
+        POINT p={GET_X_LPARAM(data),GET_Y_LPARAM(data)};
+        generated_look(s,p.x-last.x,p.y-last.y);
+        last=p;
+    }
     if(msg==WM_CLOSE || (msg==WM_KEYDOWN && key==VK_ESCAPE)) { PostQuitMessage(0); return 0; }
     return DefWindowProcW(window,msg,key,data);
 }
@@ -37,6 +50,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     if(!gpu || !stage.world || !GetModuleFileNameW(NULL,exe,260) ||
        !file_root(stage.root,exe) || !file_join(file,stage.root,L"game.s3project") ||
        !open_document(file,&project,&active,d) || (map && active+1!=strtoul(map+8,NULL,10)) || !stage_apply(&stage,d) || !sim_start(&sim,&stage,d)) goto done;
+    SetWindowLongPtrW(win,GWLP_USERDATA,(LONG_PTR)&stage);
     if(!test) ShowWindow(win,show);
     ULONGLONG last=GetTickCount64();
     for(;;) {

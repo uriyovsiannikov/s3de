@@ -17,3 +17,4 @@ void sim_end(Simulation *);
 Environment environment(const Document *,float);
 bool scene_render(Stage *,const Document *,Simulation *,Camera,float,bool,bool);
 void generated_key(Stage *,unsigned);
+void generated_look(Stage *,int,int);
