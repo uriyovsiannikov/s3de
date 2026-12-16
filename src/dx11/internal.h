@@ -8,9 +8,9 @@
 #include "s3de.h"
 
 typedef struct { Vec3 pos; float radius; Vec3 color; float pad; } Lamp;
-typedef struct { float width,height,aspect; unsigned count; Lamp lights[MAX_LIGHTS]; } Frame;
+typedef struct { float width,height,aspect; unsigned count; Lamp lights[MAX_LIGHTS]; Mat4 view; } Frame;
 typedef struct { Vec3 pos; float yaw; Vec3 extent; float pad; Vec3 color; float unused; } Instance;
-_Static_assert(sizeof(Frame)==2064 && sizeof(Instance)==48,"HLSL layout");
+_Static_assert(sizeof(Frame)==2128 && sizeof(Instance)==48,"HLSL layout");
 
 struct Renderer {
     ID3D11Device *d;
@@ -28,7 +28,7 @@ struct Renderer {
     ID3D11Texture2D *color;
     unsigned width,height;
     World *world;
-    Vec3 camera;
+    Mat4 view;
     Instance data[CAPACITY];
     unsigned counts[16];
 };

@@ -1,8 +1,5 @@
 #include "internal.h"
 
-static Vec3 relative(Vec3 p,Vec3 c) {
-    return (Vec3){p.x-c.x,p.y-c.y,p.z-c.z};
-}
 enum { CHUNK=CAPACITY/16 };
 static void gather(void *ctx,unsigned group) {
     Renderer *r=ctx;
@@ -11,24 +8,27 @@ static void gather(void *ctx,unsigned group) {
     for(unsigned i=first;i<first+CHUNK;i++) {
         if(!(w->mask[i]&BOX)) continue;
         Box b=w->box[i];
-        r->data[first+n++]=(Instance){relative(w->position[i],r->camera),b.yaw,b.size,0,b.color,0};
+        r->data[first+n++]=(Instance){w->position[i],b.yaw,b.size,0,b.color,0};
     }
     r->counts[group]=n;
 }
 bool render(Renderer *r,World *w,Jobs *jobs,Vec3 camera) {
+    return render_camera(r,w,jobs,(Camera){.position=camera});
+}
+bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     r->world=w;
-    r->camera=camera;
+    r->view=view_matrix(camera);
     jobs_run(jobs,gather,r,16);
     unsigned n=0;
     for(unsigned g=0;g<16;g++) {
         memmove(r->data+n,r->data+g*CHUNK,r->counts[g]*sizeof(Instance));
         n+=r->counts[g];
     }
-    Frame f={.width=r->width,.height=r->height,.aspect=(float)r->width/r->height};
+    Frame f={.view=r->view,.width=r->width,.height=r->height,.aspect=(float)r->width/r->height};
     for(unsigned i=0;i<CAPACITY && f.count<MAX_LIGHTS;i++) {
         if(!(w->mask[i]&LIGHT)) continue;
         Light l=w->light[i];
-        if(l.radius>0) f.lights[f.count++]=(Lamp){relative(w->position[i],camera),l.radius,l.color,0};
+        if(l.radius>0) f.lights[f.count++]=(Lamp){transform_point(&r->view,w->position[i]),l.radius,l.color,0};
     }
     CTX(UpdateSubresource,(ID3D11Resource*)r->frame,0,NULL,&f,0,0);
     D3D11_BOX range={0,0,0,n*sizeof(Instance),1,1};

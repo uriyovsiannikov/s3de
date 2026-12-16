@@ -5,6 +5,7 @@ cbuffer Frame : register(b0) {
     float aspect;
     uint lightCount;
     Lamp lights[64];
+    row_major float4x4 view;
 };
 StructuredBuffer<Instance> objects : register(t0);
 Texture2D<float> depthTex : register(t1);

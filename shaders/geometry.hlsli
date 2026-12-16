@@ -14,7 +14,8 @@ Vertex vsMain(uint v:SV_VertexID,uint i:SV_InstanceID) {
     float3 p=(n+x*tangent+y*cross(n,tangent))*obj.extent.xyz;
     Vertex o;
     o.pos=rotateY(p,obj.posYaw.w)+obj.posYaw.xyz;
-    o.normal=rotateY(n,obj.posYaw.w);
+    o.pos=mul(float4(o.pos,1),view).xyz;
+    o.normal=mul(rotateY(n,obj.posYaw.w),(float3x3)view);
     o.color=obj.rgb.xyz;
     // Infinite far plane, near = 0.1, vertical field of view = 90 degrees.
     o.clip=float4(o.pos.x/aspect,o.pos.y,o.pos.z-0.1,o.pos.z);
