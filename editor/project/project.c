@@ -51,6 +51,25 @@ bool project_load(Editor *e,const wchar_t *path) {
     wchar_t file[260];
     for(unsigned i=0;i<e->project.count;i++) if(map_path(file,e->scene.root,e->project.maps[i]) &&
         !_wcsicmp(file,path)) return load_map(e,e->file,i);
+    wchar_t folder[260],root[260],search[260];
+    const wchar_t *ext=wcsrchr(path,L'.');
+    if(ext && !_wcsicmp(ext,L".s3scene") && file_root(folder,path) &&
+       file_root(root,folder) && !_wcsicmp(wcsrchr(folder,L'\\')+1,L"Scenes") &&
+       file_join(search,root,L"*.s3project")) {
+        WIN32_FIND_DATAW f;
+        HANDLE h=FindFirstFileW(search,&f);
+        if(h!=INVALID_HANDLE_VALUE) {
+            do {
+                Project candidate;
+                if(!file_join(file,root,f.cFileName) || !manifest_read(file,&candidate)) continue;
+                for(unsigned i=0;i<candidate.count;i++) if(!_wcsicmp(candidate.maps[i],wcsrchr(path,L'\\')+1)) {
+                    FindClose(h);
+                    return load_map(e,file,i);
+                }
+            } while(FindNextFileW(h,&f));
+            FindClose(h);
+        }
+    }
     return load_map(e,path,UINT32_MAX);
 }
 static bool same_contents(const wchar_t *a,const wchar_t *b) {
