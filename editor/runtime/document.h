@@ -8,6 +8,7 @@ typedef struct {
     Transform transform;
     Box box;
     Material material;
+    MaterialDetail detail;
     Surface surface;
     Body body;
     Light light;

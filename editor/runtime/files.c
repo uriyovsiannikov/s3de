@@ -14,7 +14,7 @@ bool file_root(wchar_t *out,const wchar_t *path) {
     out[end-path]=0;
     return true;
 }
-enum { PROJECT_VERSION=0x53335001 };
+enum { PROJECT_VERSION=0x53335002 };
 bool stage_read(const wchar_t *file,Document *d) {
     Arena a;
     if(!arena_init(&a,sizeof(Document))) return false;

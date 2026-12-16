@@ -10,10 +10,10 @@ static float *address(Editor *e,int id) {
     Object *o=current(e);
     if(id>=40 && id<=42) return axis(&e->doc->sun,id-40);
     if(id>=50 && id<50+STEPS) return &e->nodes[id-50].value;
-    if(id==70) return &e->detail.coat;
-    if(id==71) return &e->detail.coat_roughness;
-    if(id==72) return &e->detail.anisotropy;
-    if(id==73) return &e->detail.subsurface;
+    if(id==70) return o?&o->detail.coat:NULL;
+    if(id==71) return o?&o->detail.coat_roughness:NULL;
+    if(id==72) return o?&o->detail.anisotropy:NULL;
+    if(id==73) return o?&o->detail.subsurface:NULL;
     if(!o || id<0 || id>=31) return NULL;
     if(id<3) return axis(&o->transform.position,id);
     if(id<6) return NULL;
