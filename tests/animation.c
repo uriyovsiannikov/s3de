@@ -38,6 +38,12 @@ void test_animation(Renderer *r,World *w) {
     printf("Skinning WARP red %u -> %u\n",before,after);
     fflush(stdout);
     assert(before<80 && after>180);
+    Vec3 saved=v[1].position;
+    assert(animation_pose(m,0,0,false) && animation_gpu(r,mesh,m));
+    assert(v[1].position.x==saved.x && red_pixel(r,w,cam,settings)==before);
+    assert(animation_pose(m,0,.3f,false) && animation_gpu(r,mesh,m));
+    assert(red_pixel(r,w,cam,settings)==after);
+    puts("GPU and CPU skinning reference pixels match");
     assert(animation_sample(m,0,1.2f,true));
     assert(fabsf(v[1].position.z-folded.z)<.0001f);
     assert(!animation_sample(m,1,0,false) && !animation_sample(m,0,NAN,true));
