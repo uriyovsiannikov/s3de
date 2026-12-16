@@ -71,7 +71,7 @@ exit /b 0
 "%ZIG%" cc %CFLAGS% -shared demo\game.c -DGAME_SPEED=2 -o out\test2.dll || exit /b 1
 set "TESTS="
 set "TESTS=%TESTS% tests\nature.c tests\outdoor.c tests\stream.c tests\particles.c tests\animated_glb.c tests\animation.c tests\console.c"
-set "TESTS=%TESTS% demo\console.c demo\input.c tests\ui.c tests\game.c tests\test.c tests\physics.c"
+set "TESTS=%TESTS% demo\console.c demo\input.c tests\ui.c tests\script.c tests\game.c tests\test.c tests\physics.c"
 set "TESTS=%TESTS% tests\character.c tests\ai.c tests\audio.c tests\motion.c tests\pairs.c tests\mechanics.c tests\rigid.c tests\convex.c"
 set "TESTS=%TESTS% tests\iocp.c tests\tasks.c tests\growth.c tests\scene.c tests\hierarchy.c tests\math.c"
 set "TESTS=%TESTS% tests\graphics.c tests\limits.c tests\debug.c tests\culling.c tests\gltf.c tests\reload.c"

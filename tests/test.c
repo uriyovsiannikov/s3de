@@ -30,6 +30,7 @@ void test_stream(Renderer *,World *);
 void test_particles(Renderer *,World *);
 void test_animation(Renderer *,World *);
 void test_ui(Renderer *,World *);
+void test_script(World *);
 void test_game(World *);
 void test_growth(Renderer *,Jobs *);
 void test_tasks(Jobs *);
@@ -54,6 +55,7 @@ int main(void) {
     assert(!arena_take(&a,SIZE_MAX,8));
     World *w=world_create(&a);
     assert(w);
+    test_script(w);
     test_game(w);
     test_hierarchy(w);
     test_scene(w);
