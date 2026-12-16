@@ -1,0 +1,14 @@
+#pragma once
+#include "../core/editor.h"
+bool project_load(Editor *,const wchar_t *);
+bool project_save(Editor *,const wchar_t *);
+void project_command(Editor *,int);
+void autosave(Editor *);
+bool export_game(Editor *,wchar_t *);
+bool choose_file(Editor *,wchar_t *,bool,const wchar_t *,const wchar_t *);
+bool confirm_discard(Editor *);
+void import_file(Editor *,const wchar_t *);
+void attach_asset(Editor *,int);
+void asset_command(Editor *,int);
+void script_open(Editor *,const wchar_t *);
+void script_save(Editor *);
