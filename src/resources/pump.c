@@ -35,12 +35,34 @@ static bool publish(Resources *manager,Asset *a,const TaskData *task) {
     return true;
 }
 bool resources_pump(Resources *r,bool check) {
+    if(r->streaming) {
+        TaskData *t=&r->task;
+        Asset *a=lookup(r,t->handle);
+        if(a && a->pending) {
+            Dds *d=&t->dds;
+            unsigned i=--d->count;
+            d->pixels=d->levels[i].pixels;
+            d->width=d->levels[i].width;
+            d->height=d->levels[i].height;
+            d->pitch=d->levels[i].pitch;
+            a->failed=!publish(r,a,t);
+            a->pending=!a->failed && i>0;
+            if(a->pending) return true;
+        }
+        finish_task(t);
+        r->streaming=false;
+    }
     if(r->busy) {
         if(WaitForSingleObject(r->done,0)!=WAIT_OBJECT_0) return true;
         TaskData *t=&r->task;
         Asset *a=lookup(r,t->handle);
         if(a) {
             a->stamp=t->request.stamp;
+            if(t->success && !a->slot && t->dds.count>1) {
+                r->busy=false;
+                r->streaming=true;
+                return true;
+            }
             a->pending=false;
             a->failed=!t->success || !publish(r,a,t);
         }

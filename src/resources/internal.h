@@ -32,7 +32,7 @@ struct Resources {
     uint64_t clock;
     HANDLE wake,done,worker;
     volatile LONG stop;
-    bool busy;
+    bool busy,streaming;
     TaskData task;
 };
 Asset *lookup(Resources *,Resource);

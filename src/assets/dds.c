@@ -32,12 +32,21 @@ bool dds_view(const void *bytes,size_t size,Dds *out) {
     if(format!=71 && format!=74 && format!=77 && format!=80 && format!=81 &&
        format!=83 && format!=84 && format!=95 && format!=96 && format!=98) return false;
     unsigned block=format==71 || format==80 || format==81?8:16;
+    *out=(Dds){0};
     for(unsigned i=0;i<levels;i++) {
         unsigned pitch=((w+3)/4)*block;
         size_t length=(size_t)pitch*((height+3)/4);
         if(offset>size || length>size-offset) return false;
-        if(!i || w>=TEX_SIZE || height>=TEX_SIZE)
-            *out=(Dds){NULL,(const unsigned char*)bytes+offset,w,height,pitch,format};
+        if(!i || w>=TEX_SIZE || height>=TEX_SIZE) {
+            out->count=0;
+            out->pixels=(const unsigned char*)bytes+offset;
+            out->width=w; out->height=height; out->pitch=pitch; out->format=format;
+        }
+        unsigned j=out->count++;
+        out->levels[j].pixels=(const unsigned char*)bytes+offset;
+        out->levels[j].width=w;
+        out->levels[j].height=height;
+        out->levels[j].pitch=pitch;
         offset+=(unsigned)length;
         if(w==1 && height==1 && i+1<levels) return false;
         if(w>1) w/=2;

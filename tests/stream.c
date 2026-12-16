@@ -15,12 +15,14 @@ void test_stream(Renderer *r,World *w) {
         release_slot(r,false,id);
     }
     data[32]=71; data[37]=0x0000f800;
+    data[7]=2; data[39]=0x000007e0;
     FILE *f=fopen("out/red.dds","wb");
     assert(f && fwrite(data,sizeof(data),1,f) && !fclose(f));
     Resources *m=resources_create(r,4,65536);
     assert(m && resources_budget(m,LAYER_BYTES));
     Resource h=resource_acquire(m,ASSET_TEXTURE,L"out/red.dds",NULL);
     assert(resources_wait(m,h,5000) && resources_resident(m)==LAYER_BYTES);
+    assert(resource_revision(m,h)==1 && resources_pump(m,false)==false && resource_revision(m,h)==2);
     world_reset(w);
     unsigned id=block(w,(Vec3){0,0,4},(Vec3){1,1,1});
     unsigned layer=resource_slot(m,h);
