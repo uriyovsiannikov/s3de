@@ -23,3 +23,14 @@ unsigned texture_upload(Renderer *,const uint32_t rgba[TEX_SIZE*TEX_SIZE]);
 unsigned texture_load(Renderer *,const wchar_t *path);
 // ORM channels: red occlusion, green roughness, blue metallic. Zero unbinds.
 bool texture_orm(Renderer *,unsigned albedo,unsigned orm);
+
+// HD slices are one-based. Base alpha stores height. Zero keeps the legacy atlas.
+typedef struct {
+    unsigned base,normal,orm,rock;
+    float height,world_scale,coat,coat_roughness;
+    float anisotropy,subsurface,slope,blend;
+} MaterialDetail;
+bool material_save(const wchar_t *,MaterialDetail);
+bool material_load(const wchar_t *,MaterialDetail *);
+bool material_maps(Renderer *,unsigned side,unsigned layers,const uint32_t *rgba);
+bool material_detail(Renderer *,unsigned texture,MaterialDetail);
