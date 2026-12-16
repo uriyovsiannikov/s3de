@@ -7,6 +7,7 @@ if not exist out mkdir out
 set "ZIG_GLOBAL_CACHE_DIR=%CD%\out\cache"
 set "ZIG_LOCAL_CACHE_DIR=%CD%\out\local"
 set "CFLAGS=-target x86_64-windows-gnu -std=c17 -Iinclude -Wall -Wextra -Werror -Os -g0"
+if /i "%~1"=="perf" goto perf
 if /i "%~1"=="game" goto game
 set "ENGINE=s3de"
 if /i "%~1"=="bench" (
@@ -73,4 +74,8 @@ out\shader-test\reload.exe
 exit /b %errorlevel%
 :game
 "%ZIG%" cc %CFLAGS% -shared demo\game.c -s -o out\game.dll
+exit /b %errorlevel%
+:perf
+call "%~f0" bench %2 || exit /b 1
+powershell.exe -NoProfile -File tools\regression.ps1 %2
 exit /b %errorlevel%
