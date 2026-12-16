@@ -24,6 +24,7 @@ bool stage_bind(Stage *,const Object *,unsigned);
 unsigned stage_mesh(Stage *,const wchar_t *,bool texture);
 void stage_clear(Stage *);
 bool stage_terrain(Stage *,const float *);
+unsigned stage_revision(Stage *,unsigned id,bool texture);
 bool stage_reload(Stage *);
 
 void generated_close(Stage *);

@@ -6,7 +6,7 @@
 #include <string.h>
 
 void release_slot(Renderer *,bool,unsigned);
-typedef struct { wchar_t file[260]; unsigned id; bool texture; FILETIME stamp; } Entry;
+typedef struct { wchar_t file[260]; Resource handle; unsigned id; bool texture; FILETIME stamp; } Entry;
 static FILETIME timestamp(const wchar_t *file) {
     WIN32_FILE_ATTRIBUTE_DATA data;
     if(GetFileAttributesExW(file,GetFileExInfoStandard,&data)) return data.ftLastWriteTime;
@@ -15,6 +15,7 @@ static FILETIME timestamp(const wchar_t *file) {
 struct Library {
     unsigned count;
     Entry entries[512];
+    Resources *manager;
     unsigned layers[OBJECTS],sources[OBJECTS];
     MaterialDetail details[OBJECTS];
 };
@@ -29,10 +30,11 @@ void stage_clear(Stage *s) {
     if(!s->library) return;
     for(unsigned i=0;i<s->library->count;i++) {
         Entry *item=s->library->entries+i;
-        release_slot(s->gpu,!item->texture,item->id);
+        resource_release(s->library->manager,item->handle);
     }
     for(unsigned i=0;i<OBJECTS;i++) if(s->library->layers[i])
         release_slot(s->gpu,false,s->library->layers[i]);
+    resources_destroy(s->library->manager);
     memset(s->library,0,sizeof(*s->library));
 }
 unsigned stage_mesh(Stage *s,const wchar_t *file,bool texture) {
@@ -43,24 +45,30 @@ unsigned stage_mesh(Stage *s,const wchar_t *file,bool texture) {
     if(!lib) return UINT32_MAX;
     for(unsigned i=0;i<lib->count;i++)
         if(lib->entries[i].texture==texture && !_wcsicmp(lib->entries[i].file,path)) return lib->entries[i].id;
-    const wchar_t *ext=wcsrchr(file,L'.');
-    if(!ext || lib->count>=512) return UINT32_MAX;
-    unsigned id;
-    if(texture) id=!_wcsicmp(ext,L".s3tex")?texture_load_binary(s->gpu,path):texture_load(s->gpu,path);
-    else if(!_wcsicmp(ext,L".s3mesh")) id=mesh_load_binary(s->gpu,path);
-    else {
-        Arena scratch;
-        if(!arena_init(&scratch,32*1024*1024)) return UINT32_MAX;
-        id=!_wcsicmp(ext,L".obj")?mesh_load_obj(s->gpu,&scratch,path):mesh_load_gltf(s->gpu,&scratch,path,0);
-        arena_free(&scratch);
+    if(lib->count>=512) return UINT32_MAX;
+    if(!lib->manager) lib->manager=resources_create(s->gpu,512,project_mounted()?65536:32*1024*1024);
+    if(!lib->manager) return UINT32_MAX;
+    Resource h=resource_acquire(lib->manager,texture?ASSET_TEXTURE:ASSET_MESH,path,NULL);
+    if(!resources_wait(lib->manager,h,15000)) {
+        resource_release(lib->manager,h);
+        return UINT32_MAX;
     }
-    if(id>=(texture?MAX_TEXTURES:MAX_MESHES)) return UINT32_MAX;
+    unsigned id=resource_slot(lib->manager,h);
     Entry *item=lib->entries+lib->count++;
     wcscpy(item->file,path);
+    item->handle=h;
     item->id=id;
     item->texture=texture;
     item->stamp=timestamp(path);
     return id;
+}
+unsigned stage_revision(Stage *s,unsigned id,bool texture) {
+    struct Library *lib=s->library;
+    if(lib) for(unsigned i=0;i<lib->count;i++) {
+        Entry *entry=lib->entries+i;
+        if(entry->id==id && entry->texture==texture) return resource_revision(lib->manager,entry->handle);
+    }
+    return 0;
 }
 bool stage_reload(Stage *s) {
     struct Library *lib=s->library;
@@ -70,14 +78,10 @@ bool stage_reload(Stage *s) {
         Entry *entry=lib->entries+i;
         FILETIME stamp=timestamp(entry->file);
         if(!CompareFileTime(&stamp,&entry->stamp)) continue;
-        Entry old=*entry;
-        entry->file[0]=0;
-        unsigned fresh=stage_mesh(s,wcsrchr(old.file,L'\\')+1,old.texture);
-        if(fresh==UINT32_MAX) { *entry=old; ok=false; continue; }
-        *entry=lib->entries[--lib->count];
-        release_slot(s->gpu,!old.texture,old.id);
-        if(old.texture) for(unsigned j=0;j<OBJECTS;j++)
-            if(lib->sources[j]==old.id) lib->sources[j]=UINT32_MAX;
+        if(!resource_refresh(lib->manager,entry->handle,15000)) { ok=false; continue; }
+        entry->stamp=stamp;
+        if(entry->texture) for(unsigned j=0;j<OBJECTS;j++)
+            if(lib->sources[j]==entry->id) lib->sources[j]=UINT32_MAX;
     }
     return ok;
 }

@@ -61,6 +61,8 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     sim_end(&e->sim);
     generated_close(&e->play);
     generated_close(&e->scene);
+    stage_clear(&e->scene);
+    if(e->play.library!=e->scene.library) stage_clear(&e->play);
     jobs_stop(e->jobs);
     close_windows(e);
     canvas_free(e->main_canvas);

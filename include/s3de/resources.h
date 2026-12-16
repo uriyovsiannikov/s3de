@@ -18,6 +18,7 @@ Resources *resources_create(Renderer *,unsigned capacity,size_t scratch_bytes);
 unsigned resources_destroy(Resources *);
 
 bool resources_pump(Resources *,bool check_changes);
+bool resource_refresh(Resources *,Resource,unsigned timeout_ms);
 bool resources_wait(Resources *,Resource,unsigned timeout_ms);
 // A zero budget restores immediate release. Referenced resources stay pinned.
 bool resources_budget(Resources *,size_t bytes);

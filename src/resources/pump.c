@@ -99,3 +99,17 @@ bool resources_wait(Resources *r,Resource h,unsigned timeout) {
     }
     return resource_state(r,h)==ASSET_READY;
 }
+
+bool resource_refresh(Resources *r,Resource h,unsigned timeout) {
+    Asset *a=lookup(r,h);
+    if(!a) return false;
+    ULONGLONG start=GetTickCount64();
+    a->pending=true;
+    while(a->pending) {
+        resources_pump(r,false);
+        if(!a->pending) break;
+        if(GetTickCount64()-start>=timeout) return false;
+        Sleep(1);
+    }
+    return !a->failed;
+}

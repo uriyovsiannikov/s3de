@@ -116,6 +116,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
 done:
     sim_end(&sim);
     generated_close(&stage);
+    stage_clear(&stage);
     jobs_stop(stage.jobs);
     renderer_destroy(gpu);
     arena_free(&a);
