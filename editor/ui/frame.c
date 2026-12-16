@@ -22,12 +22,8 @@ void toolbar(Editor *e) {
     top(e);
     int w=e->width;
     fill(e,(Area){0,36,w,40},PANEL);
-    button(e,(Area){10,42,38,28},L"↶",UNDO,0,false);
-    button(e,(Area){52,42,38,28},L"↷",REDO,0,false);
-    const wchar_t *names[]={L"Move",L"Rotate",L"Scale"};
-    for(int i=0;i<3;i++) button(e,(Area){107+68*i,42,64,28},names[i],MOVE_TOOL+i,0,e->tool==MOVE_TOOL+i);
-    button(e,(Area){324,42,64,28},e->layout.local?L"Local":L"Global",LOCAL_SPACE,0,e->layout.local);
-    int center=max(470,w/2);
+    transform_bar(e);
+    int center=max(494,w/2);
     for(int i=0;i<4;i++) {
         Area a={center-76+i*39,42,36,28};
         round_box(e,a,hover_color(e,a,(i==1 && e->paused)?ACTIVE:RAISED),4);

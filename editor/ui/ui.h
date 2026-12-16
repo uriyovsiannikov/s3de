@@ -61,3 +61,4 @@ unsigned hover_color(Editor *,Area,unsigned);
 void hover_update(Editor *);
 void hint(Editor *,int,int);
 unsigned shortcut_for(Editor *,int);
+void transform_bar(Editor *);
