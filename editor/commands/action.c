@@ -45,7 +45,7 @@ void action(Editor *e,int cmd,int value) {
     if(cmd==ABOUT) MessageBoxW(e->window,L"RMB + WASD   Free flight\nQ / E   Descend / ascend\n"
         L"F   Focus     W / E / R   Transform\nCtrl + click   Multi-select\nDrag rows to parent, tabs to dock\n"
         L"F5   Play     Shift + F5   Stop\nDrag files into Assets. Double-click to apply.",L"S3DE Editor",MB_OK);
-    if(e->running) return;
+    if(e->running && cmd!=COMMAND) return;
     if(cmd>=NEW_PROJECT && cmd<=EXPORT_GAME) project_command(e,cmd);
     if(cmd==UNDO || cmd==REDO) history_move(e,cmd==UNDO?-1:1);
     if((cmd>=DUPLICATE && cmd<=REMOVE_COMPONENT && cmd!=RENAME) || cmd==UNPARENT)
