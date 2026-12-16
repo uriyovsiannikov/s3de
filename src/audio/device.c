@@ -39,7 +39,9 @@ AudioDevice *audio_open(Arena *a,Audio *m) {
     d->library=LoadLibraryExW(L"xaudio2_9.dll",NULL,LOAD_LIBRARY_SEARCH_SYSTEM32);
     if(!d->library) d->library=LoadLibraryExW(L"xaudio2_8.dll",NULL,LOAD_LIBRARY_SEARCH_SYSTEM32);
     if(!d->library) goto fail;
-    CreateEngine create=(CreateEngine)GetProcAddress(d->library,"XAudio2Create");
+    FARPROC address=GetProcAddress(d->library,"XAudio2Create");
+    CreateEngine create;
+    memcpy(&create,&address,sizeof(create));
     if(!create || FAILED(create(&d->engine,0,XAUDIO2_DEFAULT_PROCESSOR))) goto fail;
     if(FAILED(IXAudio2_CreateMasteringVoice(d->engine,&d->master,2,AUDIO_RATE,0,NULL,NULL,AudioCategory_GameEffects)))
         goto fail;
