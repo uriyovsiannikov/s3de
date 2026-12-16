@@ -47,7 +47,8 @@ bool editor_smoke(Editor *e) {
     action(e,UNDO,0);
     select_item(e,6,false);
     for(int i=0;i<e->file_count;i++) if(!_wcsicmp(e->files[i].name,L"paving.bmp")) attach_asset(e,i);
-    VERIFY(*current(e)->texture && project_save(e,file));
+    for(int i=0;i<e->file_count;i++) if(!_wcsicmp(e->files[i].name,L"lantern.obj")) attach_asset(e,i);
+    VERIFY(*current(e)->model && *current(e)->texture && project_save(e,file));
     VERIFY(test_preferences(e,temp));
     VERIFY(test_prefab(e));
     VERIFY(project_load(e,file));
