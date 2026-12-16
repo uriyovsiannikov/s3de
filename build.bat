@@ -61,6 +61,8 @@ out\content.exe || exit /b 1
 if /i "%~1"=="shader-test" goto shader-test
 if /i "%~1"=="capture" goto capture
 if /i "%~1"=="test" goto test
+"%ZIG%" cc %CFLAGS% tools\shaders.c %LIBS% -s -o out\shaders.exe || exit /b 1
+out\shaders.exe || exit /b 1
 call :game || exit /b 1
 set "DEMO=S3DE"
 if /i "%~1"=="preview" set "DEMO=S3DE-preview"

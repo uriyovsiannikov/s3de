@@ -34,32 +34,9 @@ bool shaders(Renderer *r) {
     if(!hash) return false;
     if(hash==r->shader_hash) return true;
     Program programs[]={
-        {"vsMain",.vs=&r->vs},
-        {"reduceCS",.cs=&r->cull.reduce},
-        {"meshletCS",.cs=&r->populations.filter},
-        {"patchVS",.vs=&r->populations.vs},
-        {"patchShadow",.vs=&r->populations.shadow},
-        {"filterCS",.cs=&r->cull.filter},
-        {"skinCS",.cs=&r->skin},
-        {"csMain",.cs=&r->cs},
-        {"psMain",.ps=&r->ps},
-        {"shadowMain",.vs=&r->shadow_vs},
-        {"sparkVS",.vs=&r->sparks.vs},
-        {"sparkPS",.ps=&r->sparks.ps},
-        {"lineVS",.vs=&r->lines.vs},
-        {"linePS",.ps=&r->lines.ps},
-        {"fullVS",.vs=&r->post.fullscreen},
-        {"aoPS",.ps=&r->post.occlusion},
-        {"brightPS",.ps=&r->post.bright},
-        {"blurX",.ps=&r->post.blur_x},
-        {"blurY",.ps=&r->post.blur_y},
-        {"decodeBC",.ps=&r->decode_bc},
-        {"volumePS",.ps=&r->post.volume},
-        {"outdoorPS",.ps=&r->post.outdoor},
-        {"temporalPS",.ps=&r->post.resolve},
-        {"exposurePS",.ps=&r->post.expose},
-        {"skyPS",.ps=&r->post.atmosphere},
-        {"tonePS",.ps=&r->post.tone},
+#define SHADER(name,stage,slot) {#name,.stage=&r->slot},
+#include "programs.inc"
+#undef SHADER
     };
     enum { N=sizeof(programs)/sizeof(*programs) };
     IUnknown *old[N];
