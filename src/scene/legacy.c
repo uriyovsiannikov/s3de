@@ -8,6 +8,10 @@ static bool snapshot_read(const wchar_t *file,Document *d,Arena *arena) {
     d->sun=(Vec3){.5f,.8f,-.2f};
     unsigned *map=arena_take(arena,w->capacity*sizeof(unsigned),_Alignof(unsigned));
     if(!map) return false;
+    bool hall=w->capacity>=24;
+    for(unsigned i=0;hall && i<24;i++)
+        hall=(w->mask[i]&(LIGHT|BOX))==(LIGHT|BOX) && w->parent[i].id!=UINT32_MAX && w->mesh[i]!=0;
+    d->generator=hall?MERIDIAN:CUSTOM;
     unsigned n=0;
     for(unsigned i=0;i<w->capacity;i++) if(w->mask[i]) map[i]=n++;
     if(n>OBJECTS) return false;
@@ -20,13 +24,14 @@ static bool snapshot_read(const wchar_t *file,Document *d,Arena *arena) {
         o->transform=w->local[i];
         if(o->mask&BOX) {
             o->box=w->box[i]; o->material=w->material[i]; o->surface=w->surface[i];
-            if(w->mesh[i] || o->material.texture || o->surface.normal_map) d->generator=MERIDIAN;
+            // Legacy slots belong to the old renderer. Meridian rebinds them by source entity.
+            o->material.texture=0;
+            o->surface.normal_map=0;
         }
         if(o->mask&LIGHT) o->light=w->light[i];
         if(o->mask&COLLIDER) o->body=w->body[i];
-        o->source=i+1;
+        o->source=hall?i+1:0;
     }
-    if(!d->generator) for(unsigned i=0;i<n;i++) d->items[i].source=0;
     return true;
 }
 bool legacy_read(const wchar_t *file,Document *d) {
