@@ -1,0 +1,27 @@
+#include "alpine.h"
+
+bool valley_create(Valley *v,Arena *a,Renderer *r,World *w) {
+    *v=(Valley){.seed=879,.x=INT32_MAX,.z=INT32_MAX};
+    v->terrain=terrain_create(a,alpine_height,&v->seed);
+    v->items=TAKE(a,Placement,16000);
+    return v->terrain && v->items && village(r,w);
+}
+bool valley_frame(Valley *v,Renderer *r,World *w,Jobs *jobs,Camera cam,float dt) {
+    if(!terrain_stream(v->terrain,r,w,jobs,cam.position)) return false;
+    int x=(int)floorf(cam.position.x/24+.5f)*24;
+    int z=(int)floorf(cam.position.z/24+.5f)*24;
+    if(v->x!=x || v->z!=z) {
+        if(!forest(v,r,x,z)) return false;
+        v->x=x; v->z=z;
+    }
+    v->time+=dt;
+    float angle=.61f+v->time*.021f;
+    float clouds=.46f-.44f*cosf(v->time*.048f+v->weather);
+    Environment env={
+        .sun={-.68f*cosf(angle),sinf(angle),.73f*cosf(angle)},
+        .time=v->time,.clouds=clouds,.rain=fmaxf(0,(clouds-.64f)*3.65f),
+        .fog=.0036f+clouds*.009f,.water_level=0,.water=true,
+        .reflections=true,.taa=true,.auto_exposure=true
+    };
+    return renderer_environment(r,&env);
+}

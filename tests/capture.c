@@ -2,6 +2,8 @@
 #include "../demo/scene.h"
 #include "../demo/hud.h"
 #include "../demo/flight.h"
+#include "../demo/alpine/alpine.h"
+#include <stdlib.h>
 
 static bool write_frame(Renderer *r,const char *path) {
     ID3D11Texture2D *staging=NULL;
@@ -36,12 +38,27 @@ fail:
     return false;
 }
 
-int main(void) {
+int main(int argc,char **argv) {
     Arena a;
-    if(!arena_init(&a,3*1024*1024)) return 1;
+    if(!arena_init(&a,9*1024*1024)) return 1;
     World *w=world_create(&a);
     Renderer *r=renderer_create(&a,NULL,960,540);
     if(r) renderer_gpu_culling(r,true);
+    if(argc>1) {
+        Valley v;
+        Camera c=viewpoint();
+        Jobs *jobs=jobs_create(&a,4);
+        bool success=r && w && jobs && valley_create(&v,&a,r,w);
+        v.time=(float)atof(argv[1]);
+        if(argc>2) v.weather=(float)atof(argv[2]);
+        for(unsigned i=0;i<3 && success;i++)
+            success=valley_frame(&v,r,w,jobs,c,0) && render_camera(r,w,jobs,c);
+        if(success) success=write_frame(r,"out/valley.bmp");
+        jobs_stop(jobs);
+        renderer_destroy(r);
+        arena_free(&a);
+        return success?0:1;
+    }
     unsigned ids[LAMPS];
     bool ok=r && w && scene(r,w,ids);
     Physics *physics=ok?physics_create(&a,w):NULL;
