@@ -59,7 +59,10 @@ bool test_maps(Editor *e) {
     FILE *source=_wfopen(path,L"wb");
     CHECK_MAP(source && fputs("control fly\nset cam_x 12\nwait 0.02\nscene 3\n",source)>=0 && !fclose(source));
     wcscpy(e->doc->items[0].script,L"travel.s3s");
+    e->doc->items[1]=object_default(L"Second instance",(Vec3){4,0,0});
+    wcscpy(e->doc->items[1].script,L"travel.s3s");
     CHECK_MAP(project_save(e,file) && play_begin(e));
+    CHECK_MAP(e->sim.instances==2 && e->sim.unique==1 && e->sim.fibers[0]!=e->sim.fibers[1]);
     CHECK_MAP(draw_view(e,PHYSICS_DT) && e->sim.host.controller==1 && e->sim.host.camera.position.x==12);
     CHECK_MAP(draw_view(e,.05f) && e->running && e->sim.active==2 && e->play.generated);
     CHECK_MAP(e->sim.document->generator==HARBOR && e->doc->generator==CUSTOM);

@@ -12,6 +12,8 @@ typedef struct {
     Events events;
     Script *programs[OBJECTS];
     Fiber *fibers[OBJECTS];
+    unsigned scripted[OBJECTS],instances;
+    unsigned sources[OBJECTS],unique;
     Stage *stage;
     const Document *document;
     Vec3 gravity;

@@ -31,8 +31,19 @@ bool sim_start(Simulation *s,Stage *stage,const Document *d) {
     s->physics=physics_create(&s->memory,stage->world);
     if(!s->physics) goto fail;
     for(unsigned i=0;i<OBJECTS;i++) if(d->items[i].mask && *d->items[i].script) {
-        s->programs[i]=script_create(&s->memory);
-        if(!s->programs[i] || !reload(s,i)) goto fail;
+        for(unsigned j=0;j<s->unique;j++) {
+            unsigned k=s->sources[j];
+            if(!_wcsicmp(d->items[k].script,d->items[i].script)) {
+                s->programs[i]=s->programs[k];
+                break;
+            }
+        }
+        if(!s->programs[i]) {
+            s->programs[i]=script_create(&s->memory);
+            if(!s->programs[i] || !reload(s,i)) goto fail;
+            s->sources[s->unique++]=i;
+        }
+        s->scripted[s->instances++]=i;
         s->fibers[i]=script_start(&s->memory,s->programs[i],stage->world,stage->ids[i],&s->events);
         if(!s->fibers[i]) goto fail;
         script_host(s->fibers[i],&s->host);
@@ -45,13 +56,15 @@ fail:
 bool sim_step(Simulation *s,float dt) {
     s->accumulator+=fminf(.1f,dt);
     while(s->accumulator>=PHYSICS_DT) {
-        for(unsigned i=0;i<OBJECTS;i++) if(s->fibers[i]) {
-            if(!s->stage->disable_reload && !project_mounted() && s->tick && s->tick%120==0) reload(s,i);
+        if(s->unique && !s->stage->disable_reload && !project_mounted() && s->tick && s->tick%120==0)
+            for(unsigned j=0;j<s->unique;j++) reload(s,s->sources[j]);
+        for(unsigned j=0;j<s->instances;j++) {
+            unsigned i=s->scripted[j];
             if(script_tick(s->fibers[i],PHYSICS_DT,256)==VM_ERROR) return false;
         }
         GameEvent ev;
         while(event_receive(&s->events,&ev))
-            for(unsigned i=0;i<OBJECTS;i++) if(s->fibers[i]) script_event(s->fibers[i],ev);
+            for(unsigned j=0;j<s->instances;j++) script_event(s->fibers[s->scripted[j]],ev);
         if(!physics_sync(s->physics) || !camera_step(s)) return false;
         physics_step(s->physics,s->gravity);
         s->tick++;
