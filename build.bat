@@ -24,7 +24,7 @@ out\s3pack.exe texture assets\paving.bmp out\assets\paving.s3tex || exit /b 1
 if /i "%~1"=="test" goto test
 set "DEMO=S3DE"
 if /i "%~1"=="preview" set "DEMO=S3DE-preview"
-"%ZIG%" cc %CFLAGS% demo\main.c demo\loop.c demo\scene.c demo\assets.c demo\input.c %LIBS% -Wl,--subsystem,windows -s -o out\%DEMO%.exe || exit /b 1
+"%ZIG%" cc %CFLAGS% demo\main.c demo\loop.c demo\scene.c demo\assets.c demo\surfaces.c demo\input.c %LIBS% -Wl,--subsystem,windows -s -o out\%DEMO%.exe || exit /b 1
 exit /b 0
 :test
 "%ZIG%" cc %CFLAGS% tests\test.c tests\physics.c tests\character.c tests\scene.c tests\hierarchy.c tests\math.c tests\graphics.c tests\hdr.c tests\surface.c tests\assets.c tests\binary.c %LIBS% -o out\test.exe || exit /b 1

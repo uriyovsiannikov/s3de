@@ -23,8 +23,8 @@ bool demo_assets(Renderer *r,World *w,const unsigned ids[LAMPS],unsigned floor_i
     for(unsigned i=0;i<LAMPS;i++) {
         w->mesh[ids[i]]=id;
         w->box[ids[i]].size=(Vec3){.32f,.58f,.32f};
-        w->material[ids[i]].emission=.8f;
+        w->material[ids[i]].emission=2.2f;
     }
     w->material[floor_id]=(Material){layer,32,0};
-    return true;
+    return demo_surfaces(r,w,floor_id);
 }
