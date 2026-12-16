@@ -59,29 +59,10 @@ static void quay(Harbor *h) {
         }
     }
 }
-static bool boats(Harbor *h) {
-    World *w=h->world;
-    for(unsigned i=0;i<FLOATS;i++) {
-        Vec3 p={24.3f+2.35f*(i%3),.25f,28+7.f*(i/3)+1.4f*(i%3)};
-        Entity root=spawn(w,p);
-        h->boats[i]=root;
-        Convex shape={.type=SHAPE_BOX,.half={.62f,.32f,1.36f},.center=p,.rotation.w=1};
-        if(!rigid_init(h->hulls+i,shape,480,(PhysicalMaterial){.5f,0})) return false;
-        w->mask[root.id]|=BOX;
-        w->box[root.id]=(Box){shape.half,0,i%2?red:iron};
-        unsigned mast=part(w,(Vec3){0,1.85f,0},(Vec3){.042f,1.8f,.042f},iron);
-        if(!set_parent(w,(Entity){mast,w->generation[mast]},root)) return false;
-        for(int k=0;k<14;k++) {
-            float span=.58f-.04f*k;
-            unsigned sail=part(w,(Vec3){span, .8f+.19f*k,0},(Vec3){span,.098f,.034f},k==3||k==4?red:ivory);
-            if(!set_parent(w,(Entity){sail,w->generation[sail]},root)) return false;
-        }
-    }
-    return true;
-}
+bool harbor_boats(Harbor *);
 bool harbor_build(Harbor *h) {
     if(!world_reserve(h->world,1024)) return false;
     tower(h);
     quay(h);
-    return boats(h);
+    return harbor_boats(h);
 }
