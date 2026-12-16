@@ -22,6 +22,5 @@ typedef struct Generated {
 } Generated;
 bool generated_reset(Stage *,const Document *);
 bool generated_capture(Stage *,unsigned,Document *);
-bool generated_frame(Stage *,Camera *,float,bool,bool);
 void generated_key(Stage *,unsigned);
 void generated_close(Stage *);

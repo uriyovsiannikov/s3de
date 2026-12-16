@@ -15,3 +15,5 @@ bool sim_start(Simulation *,Stage *,const Document *);
 bool sim_step(Simulation *,float);
 void sim_end(Simulation *);
 Environment environment(const Document *,float);
+bool scene_render(Stage *,const Document *,Simulation *,Camera,float,bool,bool);
+void generated_key(Stage *,unsigned);

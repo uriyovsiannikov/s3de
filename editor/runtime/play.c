@@ -1,4 +1,5 @@
 #include "play.h"
+#include "generated.h"
 #include "project.h"
 #include <string.h>
 
@@ -20,6 +21,19 @@ bool sim_start(Simulation *s,Stage *stage,const Document *d) {
     sim_end(s);
     s->stage=stage;
     s->document=d;
+    Generated *g=stage->generated;
+    if(g) {
+        g->camera=d->camera;
+        if(g->kind==ALPINE) {
+            Life *l=&g->life;
+            World *w=stage->world;
+            l->feet=w->local[l->player.root.id].position;
+            for(int i=0;i<DEER;i++) l->agents[i].position=w->local[l->herd[i].figure.root.id].position;
+            for(int i=0;i<CRATES;i++) l->bodies[i].shape.center=w->local[l->crates[i].id].position;
+        }
+        if(g->kind==HARBOR) for(int i=0;i<FLOATS;i++)
+            g->harbor.hulls[i].shape.center=stage->world->local[g->harbor.boats[i].id].position;
+    }
     if(!arena_init(&s->memory,6*1024*1024)) return false;
     s->physics=physics_create(&s->memory,stage->world);
     if(!s->physics) goto fail;
@@ -45,7 +59,7 @@ bool sim_step(Simulation *s,float dt) {
         while(event_receive(&s->events,&ev))
             for(unsigned i=0;i<OBJECTS;i++) if(s->fibers[i]) script_event(s->fibers[i],ev);
         if(!physics_sync(s->physics)) return false;
-        physics_step(s->physics,(Vec3){0,-9.81f,0});
+        physics_step(s->physics,(Vec3){0,s->document->generator==MERIDIAN?-12.f:-9.81f,0});
         s->tick++;
         s->accumulator-=PHYSICS_DT;
     }

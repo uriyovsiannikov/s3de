@@ -36,6 +36,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
         MSG m;
         while(PeekMessageW(&m,NULL,0,0,PM_REMOVE)) {
             if(m.message==WM_QUIT) { result=0; goto done; }
+            if(m.message==WM_KEYDOWN && !(m.lParam&(1L<<30))) generated_key(&stage,(unsigned)m.wParam);
             TranslateMessage(&m);
             DispatchMessageW(&m);
         }
@@ -43,10 +44,9 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
         GetClientRect(win,&rect);
         if(IsIconic(win) || !rect.right || !rect.bottom) { WaitMessage(); continue; }
         ULONGLONG now=GetTickCount64();
-        Environment env=environment(d,sim.tick*PHYSICS_DT);
-        if(!sim_step(&sim,test?1.f/60:(now-last)*.001f) ||
-           !renderer_resize(gpu,rect.right,rect.bottom) || !renderer_environment(gpu,&env) ||
-           !render_camera(gpu,stage.world,NULL,d->camera)) break;
+        float dt=test?1.f/60:fminf(.05f,(now-last)*.001f);
+        if(!sim_step(&sim,dt) || !renderer_resize(gpu,rect.right,rect.bottom) ||
+           !scene_render(&stage,d,&sim,d->camera,dt,!test && GetForegroundWindow()==win,true)) break;
         last=now;
         if(test && sim.tick>=8) { result=0; break; }
     }

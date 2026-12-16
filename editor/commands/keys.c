@@ -20,6 +20,10 @@ void key_name(unsigned chord,wchar_t *out) {
 void shortcut(Editor *e,WPARAM key) {
     if(e->drag || key==VK_CONTROL || key==VK_SHIFT || key==VK_MENU) return;
     unsigned chord=(unsigned)key+(GetKeyState(VK_CONTROL)&0x8000?256:0)+(GetKeyState(VK_SHIFT)&0x8000?512:0);
+    if(e->running && e->game && e->play.generated && key!=VK_ESCAPE && chord!=shortcut_for(e,STOP)) {
+        generated_key(&e->play,(unsigned)key);
+        return;
+    }
     if(e->binding) {
         int n=e->binding-1;
         if(key!=VK_ESCAPE) {

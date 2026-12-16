@@ -68,7 +68,7 @@ bool draw_view(Editor *e,float dt) {
         if(e->colliders || e->bvh) debug_physics(gpu,e->running?e->sim.physics:e->physics,e->colliders,e->bvh);
         if(e->nav) nav_overlay(e);
     }
-    Environment env=environment(e->doc,e->sim.tick*PHYSICS_DT);
     ui_overlay(gpu,viewport_overlay,e,e->dpi);
-    return renderer_environment(gpu,&env) && render_camera(gpu,shown(e)->world,e->jobs,e->game?e->doc->camera:e->camera);
+    return scene_render(shown(e),e->doc,e->running?&e->sim:NULL,e->game?e->doc->camera:e->camera,
+        e->running && !e->paused?dt:0,e->game && GetForegroundWindow()==e->window,e->game);
 }
