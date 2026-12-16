@@ -54,6 +54,7 @@ set "MODULES=%MODULES% animation\blend"
 set "MODULES=%MODULES% animation\player"
 set "MODULES=%MODULES% animation\ik"
 set "MODULES=%MODULES% audio\wave"
+set "MODULES=%MODULES% audio\mix"
 set "OBJECTS="
 set /a INDEX=0
 for %%M in (%MODULES%) do (
