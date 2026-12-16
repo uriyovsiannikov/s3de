@@ -86,9 +86,10 @@ void autosave(Editor *e) {
     if(!e->dirty || e->running || e->drag || e->input) return;
     wchar_t file[260];
     bool ok;
-    if(*e->file) {
-        ok=wcslen(e->file)<241;
-        if(ok) swprintf(file,260,L"%ls.auto.s3scene",e->file);
+    if(e->project.count) {
+        wchar_t name[110],scenes[260];
+        swprintf(name,110,L"%ls.auto.s3scene",e->project.maps[e->active_map]);
+        ok=file_join(scenes,e->scene.root,L"Scenes") && file_join(file,scenes,name);
     } else ok=file_join(file,e->scene.root,L"Untitled.auto.s3scene");
     if(!ok || !stage_write(file,e->doc)) notice(e,L"Autosave failed");
     else notice(e,L"Recovery copy saved");
@@ -101,29 +102,8 @@ void project_command(Editor *e,int cmd) {
         else notice(e,L"Build failed. Check project assets and Player.exe.");
         return;
     }
-    if((cmd==OPEN_PROJECT || cmd==NEW_PROJECT) && !confirm_discard(e)) return;
-    if(cmd==NEW_PROJECT) {
-        stage_clear(&e->scene);
-        memset(e->collapsed,0,sizeof(e->collapsed));
-        memset(e->scroll,0,sizeof(e->scroll));
-        e->clipboard=(Object){0};
-        *e->filter=0;
-        e->game=false;
-        e->tool=MOVE_TOOL;
-        refresh_files(e);
-        memset(e->doc,0,sizeof(*e->doc));
-        e->camera=e->doc->camera=(Camera){{0,3,-7},0,-.25f};
-        e->doc->sun=(Vec3){.5f,.8f,-.2f};
-        e->doc->items[0]=object_default(L"Cube",(Vec3){0,1,0});
-        select_item(e,0,false);
-        e->project=(Project){0}; e->active_map=0;
-        *e->file=*e->script=0;
-        e->node_count=0;
-        sync_scene(e); history_reset(e);
-        e->dirty=true;
-        notice(e,L"New project");
-        return;
-    }
+    if(cmd==NEW_PROJECT) { home(e,CREATE_PROJECT,0); return; }
+    if(cmd==OPEN_PROJECT && !confirm_discard(e)) return;
     wchar_t file[260]={0};
     if(cmd==OPEN_PROJECT) {
         if(choose_file(e,file,false,L"S3DE projects and scenes\0*.s3project;*.s3scene\0\0",NULL) &&
@@ -131,6 +111,6 @@ void project_command(Editor *e,int cmd) {
         return;
     }
     if(cmd==SAVE_PROJECT && *e->file) wcscpy(file,e->file);
-    else if(!choose_file(e,file,cmd!=OPEN_PROJECT,L"S3DE project\0*.s3project\0\0",L"s3project")) return;
-    if(!(cmd==OPEN_PROJECT?project_load(e,file):project_save(e,file))) notice(e,L"Project operation failed");
+    else if(!choose_file(e,file,true,L"S3DE project\0*.s3project\0\0",L"s3project")) return;
+    if(!project_save(e,file)) notice(e,L"Project operation failed");
 }
