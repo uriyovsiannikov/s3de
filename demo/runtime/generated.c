@@ -40,6 +40,7 @@ bool generate(Stage *s,unsigned kind) {
     World *w=s->world;
     world_reset(w);
     if(!kind) return true;
+    if(kind>MERIDIAN) return false;
     Arena a;
     if(!arena_init(&a,16*1024*1024)) return false;
     Generated *g=s->generated=TAKE(&a,Generated,1);

@@ -11,7 +11,8 @@ static bool snapshot_read(const wchar_t *file,Document *d,Arena *arena) {
     bool hall=w->capacity>=24;
     for(unsigned i=0;hall && i<24;i++)
         hall=(w->mask[i]&(LIGHT|BOX))==(LIGHT|BOX) && w->parent[i].id!=UINT32_MAX && w->mesh[i]!=0;
-    d->generator=hall?MERIDIAN:CUSTOM;
+    // Legacy snapshots of the hall used generator ID 3 in the 0.3 scene format.
+    d->generator=hall?3:CUSTOM;
     unsigned n=0;
     for(unsigned i=0;i<w->capacity;i++) if(w->mask[i]) map[i]=n++;
     if(n>OBJECTS) return false;

@@ -12,7 +12,7 @@ static bool leaf(const wchar_t *s) {
     return !s[79] && !wcspbrk(s,L"/\\:") && wcscmp(s,L"..") && wcscmp(s,L".");
 }
 bool document_valid(const Document *d) {
-    if(!d || d->generator>MERIDIAN || !finite3(d->camera.position) || !isfinite(d->camera.pitch+d->camera.yaw) ||
+    if(!d || !finite3(d->camera.position) || !isfinite(d->camera.pitch+d->camera.yaw) ||
        !finite3(d->sun) || dot3(d->sun,d->sun)<.001f) return false;
     for(unsigned i=0;i<TILE_SIDE*TILE_SIDE;i++) if(!isfinite(d->heights[i])) return false;
     for(unsigned i=0;i<OBJECTS;i++) {
@@ -21,7 +21,7 @@ bool document_valid(const Document *d) {
         if(!o->mask) continue;
         Affine a;
         Vec3 b=o->box.size;
-        if(o->mask>15 || !(o->mask&POSITION) || o->name[39] || !leaf(o->model) ||
+        if((o->source && !d->generator) || o->mask>15 || !(o->mask&POSITION) || o->name[39] || !leaf(o->model) ||
            !leaf(o->texture) || !leaf(o->script) || !affine_local(o->transform,&a) ||
            !valid_body(o->body) || !valid_surface(o->surface) || !finite3(o->box.color) ||
            !finite3(b) || b.x<=0 || b.y<=0 || b.z<=0 || !finite3(o->light.color) ||

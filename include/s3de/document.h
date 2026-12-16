@@ -3,7 +3,8 @@
 #include <stddef.h>
 
 enum { OBJECTS=16384, NO_ID=OBJECTS, STEPS=12, TILE_SIDE=17 };
-enum { CUSTOM, ALPINE, HARBOR, MERIDIAN };
+// Zero selects a plain scene. Other IDs are resolved by the application stage driver.
+enum { CUSTOM=0 };
 typedef struct {
     unsigned mask,parent;
     wchar_t name[40],model[80],texture[80],script[80];

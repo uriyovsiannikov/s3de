@@ -1,5 +1,6 @@
 #pragma once
 #include "s3de/runtime.h"
+#include "ids.h"
 #include "../alpine/life.h"
 #include "../harbor/harbor.h"
 #include "../scene.h"

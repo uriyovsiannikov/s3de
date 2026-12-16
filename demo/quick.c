@@ -1,4 +1,5 @@
 #include "s3de/document.h"
+#include "runtime/ids.h"
 
 static bool apply(World *w,Camera *camera,const Document *d,Arena *a) {
     if(d->generator!=MERIDIAN) return false;
