@@ -4,7 +4,7 @@ static const Vec3 stone={.76f,.72f,.61f}, brass={.88f,.42f,.11f};
 static const Vec3 blue={.06f,.16f,.22f}, gold={1,.55f,.18f}, ice={.17f,.83f,1};
 
 static PrefabNode part(Vec3 p,Vec3 h,Vec3 color,float glow,bool solid) {
-    return (PrefabNode){.mask=BOX|(solid?COLLIDER:0),.parent=CAPACITY,
+    return (PrefabNode){.mask=BOX|(solid?COLLIDER:0),.parent=UINT32_MAX,
         .local=transform_at(p),.box={h,0,color},.body={.half=h},
         .surface=glow?default_surface():(Surface){.55f,.32f,0,1},.material={0,1,glow}};
 }

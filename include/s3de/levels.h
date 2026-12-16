@@ -2,7 +2,7 @@
 #include "scene.h"
 
 typedef struct {
-    unsigned mask,parent; // parent is a previous node index or CAPACITY
+    unsigned mask,parent; // parent is a previous node index or UINT32_MAX
     Transform local;
     Box box;
     Material material;

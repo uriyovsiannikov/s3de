@@ -5,13 +5,14 @@ bool instantiate(World *w,const PrefabNode *nodes,unsigned count,Vec3 origin,Ent
     unsigned n=0;
     while(n<count) {
         const PrefabNode *v=nodes+n;
-        if(v->mask>=ARCHETYPES || (v->parent!=CAPACITY && v->parent>=n)) break;
+        bool root=v->parent==UINT32_MAX || (count<=CAPACITY && v->parent==CAPACITY);
+        if(v->mask>=ARCHETYPES || (!root && v->parent>=n)) break;
         Entity e=spawn(w,v->local.position);
         if(e.id==UINT32_MAX) break;
         unsigned i=e.id;
         out[n++]=e;
         w->local[i]=v->local;
-        if(v->parent==CAPACITY) w->local[i].position=vadd(origin,v->local.position);
+        if(root) w->local[i].position=vadd(origin,v->local.position);
         else if(!set_parent(w,e,out[v->parent])) break;
         w->mask[i]|=v->mask;
         if(v->mask&BOX) {
