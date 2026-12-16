@@ -1,6 +1,8 @@
 #pragma once
 
 typedef struct {
+    unsigned width,height;
+    DXGI_FORMAT format;
     ID3D11RenderTargetView *rt;
     ID3D11ShaderResourceView *srv;
 } Image;

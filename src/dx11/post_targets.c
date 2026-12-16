@@ -1,6 +1,13 @@
 #include "internal.h"
 
+static void release_image(Image *);
 static bool image_create(Renderer *r,Image *out,unsigned w,unsigned h,DXGI_FORMAT format) {
+    if(out->rt && out->srv && out->width==w && out->height==h && out->format==format)
+        return true;
+    release_image(out);
+    out->width=w;
+    out->height=h;
+    out->format=format;
     ID3D11Texture2D *tex=NULL;
     D3D11_TEXTURE2D_DESC t={.Width=w,.Height=h,.MipLevels=1,.ArraySize=1,.Format=format,
         .SampleDesc.Count=1,.BindFlags=D3D11_BIND_RENDER_TARGET|D3D11_BIND_SHADER_RESOURCE};

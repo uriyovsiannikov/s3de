@@ -3,7 +3,6 @@
 static void release_views(Renderer *r) {
     if(r->c) ID3D11DeviceContext_ClearState(r->c);
     hiz_free(&r->cull.z);
-    post_release_views(&r->post);
     DROP(r->target); DROP(r->color); DROP(r->z); DROP(r->depth);
     DROP(r->mask); DROP(r->tiles);
 }
@@ -17,6 +16,7 @@ void renderer_destroy(Renderer *r) {
     lines_destroy(&r->lines);
     timer_destroy(&r->timer);
     cull_destroy(&r->cull);
+    post_release_views(&r->post);
     post_destroy(&r->post);
     DROP(r->shadow_depth); DROP(r->shadow_map); DROP(r->compare); DROP(r->shadow_vs);
     DROP(r->textures); DROP(r->atlas); DROP(r->wrap);
@@ -26,6 +26,7 @@ void renderer_destroy(Renderer *r) {
 }
 bool renderer_resize(Renderer *r,unsigned w,unsigned h) {
     if(!w || !h) return false;
+    if(r->target && r->width==w && r->height==h) return true;
     release_views(r);
     ID3D11Texture2D *tex=NULL;
     D3D11_TEXTURE2D_DESC t={.Width=w,.Height=h,.MipLevels=1,.ArraySize=1,

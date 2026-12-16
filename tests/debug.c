@@ -1,6 +1,8 @@
 #include "effects.h"
 
 void test_debug(Renderer *r,World *w) {
+    assert(renderer_resize(r,132,98));
+    assert(renderer_resize(r,131,97));
     world_reset(w);
     unsigned a=block(w,(Vec3){0,0,3},(Vec3){1,1,1});
     unsigned b=block(w,(Vec3){4,0,5},(Vec3){1,1,1});
