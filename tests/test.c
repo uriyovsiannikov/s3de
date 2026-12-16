@@ -1,0 +1,47 @@
+#include "s3de.h"
+#include <stdio.h>
+#undef NDEBUG
+#include <assert.h>
+
+static void increment(void *data,unsigned i) { ((int*)data)[i]++; }
+int main(void) {
+    Arena a;
+    assert(arena_init(&a,2*1024*1024));
+    assert(arena_take(&a,3,1));
+    assert((uintptr_t)arena_take(&a,8,64)%64==0);
+    assert(!arena_take(&a,SIZE_MAX,8));
+    World *w=world_create(&a);
+    assert(w);
+    Entity old=spawn(w,(Vec3){0});
+    despawn(w,old);
+    Entity box=spawn(w,(Vec3){0,0,4});
+    despawn(w,old);
+    assert(old.id==box.id && alive(w,box) && !alive(w,old));
+    Jobs *j=jobs_create(&a,4);
+    assert(j);
+    int data[1000]={0};
+    for(int k=0;k<100;k++) jobs_run(j,increment,data,1000);
+    for(int i=0;i<1000;i++) assert(data[i]==100);
+    puts("Arena, ECS, jobs OK");
+    Renderer *r=renderer_create(&a,NULL,128,128);
+    if(!r) return 1;
+    w->mask[box.id]|=BOX;
+    w->box[box.id]=(Box){{1,1,1},0,{1,1,1}};
+    unsigned dark,lit;
+    assert(render(r,w,j,(Vec3){0}) && renderer_probe(r,&dark));
+    assert(renderer_resize(r,131,97));
+    for(unsigned n=0;n<64;n++) {
+        Entity e=spawn(w,(Vec3){n==63?0:100,0,1});
+        w->mask[e.id]|=LIGHT;
+        w->light[e.id]=(Light){{2,0,0},8};
+    }
+    assert(render(r,w,j,(Vec3){0}) && renderer_probe(r,&lit));
+    printf("WARP center ABGR %08x -> %08x\n",dark,lit);
+    fflush(stdout);
+    assert((dark&255)>50 && (lit&255)>200 && (lit>>8)==(dark>>8));
+    renderer_destroy(r);
+    jobs_stop(j);
+    arena_free(&a);
+    return 0;
+}
+
