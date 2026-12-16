@@ -2,21 +2,19 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <wincodec.h>
-#include "s3de/material.h"
+#include "decode.h"
 
 #define TRY(expr) do { if(FAILED(expr)) goto done; } while(0)
 
-unsigned texture_load(Renderer *r,const wchar_t *path) {
-    if(!r || !path) return MAX_TEXTURES;
+bool decode_image(const wchar_t *path,uint32_t *pixels) {
     HRESULT init=CoInitializeEx(NULL,COINIT_MULTITHREADED);
-    if(FAILED(init) && init!=RPC_E_CHANGED_MODE) return MAX_TEXTURES;
-    unsigned result=MAX_TEXTURES;
+    if(FAILED(init) && init!=RPC_E_CHANGED_MODE) return false;
+    bool result=false;
     IWICImagingFactory *factory=NULL;
     IWICBitmapDecoder *decoder=NULL;
     IWICBitmapFrameDecode *frame=NULL;
     IWICBitmapScaler *scaler=NULL;
     IWICBitmapSource *rgba=NULL;
-    uint32_t pixels[TEX_SIZE*TEX_SIZE];
 
     TRY(CoCreateInstance(&CLSID_WICImagingFactory,NULL,CLSCTX_INPROC_SERVER,
         &IID_IWICImagingFactory,(void**)&factory));
@@ -27,8 +25,8 @@ unsigned texture_load(Renderer *r,const wchar_t *path) {
     TRY(IWICBitmapScaler_Initialize(scaler,(IWICBitmapSource*)frame,TEX_SIZE,TEX_SIZE,
         WICBitmapInterpolationModeFant));
     TRY(WICConvertBitmapSource(&GUID_WICPixelFormat32bppRGBA,(IWICBitmapSource*)scaler,&rgba));
-    TRY(IWICBitmapSource_CopyPixels(rgba,NULL,TEX_SIZE*4,sizeof(pixels),(BYTE*)pixels));
-    result=texture_upload(r,pixels);
+    TRY(IWICBitmapSource_CopyPixels(rgba,NULL,TEX_SIZE*4,TEX_SIZE*TEX_SIZE*4,(BYTE*)pixels));
+    result=true;
 done:
     if(rgba) IWICBitmapSource_Release(rgba);
     if(scaler) IWICBitmapScaler_Release(scaler);

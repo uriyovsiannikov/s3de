@@ -1,3 +1,4 @@
+#include "decode.h"
 #include "file.h"
 #include "obj.h"
 #include <string.h>
@@ -67,12 +68,10 @@ static bool prepare(Obj *o,Arena *arena) {
     o->ni=0;
     return true;
 }
-unsigned mesh_load_obj(Renderer *r,Arena *scratch,const wchar_t *path) {
-    if(!r || !scratch || !path) return MAX_MESHES;
-    Arena temp=*scratch;
-    char *text=read_text(&temp,path);
+bool decode_obj(Arena *temp,const wchar_t *path,MeshData *out) {
+    char *text=read_text(temp,path);
     Obj o={0};
-    if(!text || !parse(&o,text,true) || !prepare(&o,&temp) || !parse(&o,text,false))
-        return MAX_MESHES;
-    return mesh_upload(r,o.vertices,o.nv,o.indices,o.ni);
+    if(!text || !parse(&o,text,true) || !prepare(&o,temp) || !parse(&o,text,false)) return false;
+    *out=(MeshData){o.vertices,o.indices,o.nv,o.ni};
+    return true;
 }
