@@ -59,7 +59,13 @@ int run_demo(HWND win,int show,Physics *physics,World *w,Renderer *r,Jobs *jobs,
         float dt=fminf(.05f,(float)elapsed);
         last=now;
         Vec3 walk={0};
-        if(GetForegroundWindow()==win) walk=control_camera(&cam,dt,player.walking);
+        if(GetForegroundWindow()==win) {
+            input_poll(&controls,0);
+            if(controls.pressed&(1u<<WALK)) toggle_walk(&player,cam);
+            if(controls.pressed&(1u<<PAUSE_GAME)) paused=!paused;
+            if(player.walking && (controls.pressed&(1u<<JUMP))) player.jump=true;
+            walk=control_camera(&cam,dt,player.walking);
+        }
         session_pause(&session,paused);
         session_tick(&session,dt);
         if(!paused) {
