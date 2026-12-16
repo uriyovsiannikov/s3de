@@ -3,6 +3,18 @@
 #include <string.h>
 
 enum { SCRIPT_TYPE=0x53335342, SCRIPT_VERSION=1 };
+bool script_check_scenes(const wchar_t *path,const unsigned *excluded,unsigned count,unsigned *line) {
+    Script s={0};
+    if(!script_refresh(&s,path,line)) return false;
+    for(unsigned i=0;i<s.count;i++) {
+        const Instruction *op=s.code+i;
+        if(op->op==SCENE && (op->target>count || excluded[op->target-1])) {
+            if(line) *line=op->line;
+            return false;
+        }
+    }
+    return true;
+}
 bool script_cook(const wchar_t *source,const wchar_t *output,unsigned *error) {
     Script s={0};
     return script_refresh(&s,source,error) &&

@@ -14,6 +14,7 @@ typedef enum { VM_RUNNING, VM_WAITING, VM_PAUSED, VM_DONE, VM_ERROR } ScriptStat
 typedef struct { ScriptStatus status; unsigned line; float registers[8]; } ScriptDebug;
 Script *script_create(Arena *);
 bool script_compile(Script *,const char *source,unsigned *error_line);
+bool script_check_scenes(const wchar_t *,const unsigned *excluded,unsigned count,unsigned *line);
 bool script_cook(const wchar_t *source,const wchar_t *output,unsigned *error);
 bool script_load(Script *,const wchar_t *path);
 bool script_refresh(Script *,const wchar_t *path,unsigned *error_line);

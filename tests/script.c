@@ -40,6 +40,10 @@ void test_script(World *w) {
     assert(script_tick(f,0,10)==VM_DONE && host.next_scene==2);
     assert(host.camera.position.z==1 && host.camera.yaw==.5f);
     replace_source("control fly\nset x 15\nscene 3");
+    unsigned excluded[]={0,0,1};
+    assert(!script_check_scenes(path,excluded,3,&error) && error==2);
+    excluded[2]=0;
+    assert(script_check_scenes(path,excluded,3,&error));
     assert(script_cook(path,L"out/test.s3bc",&error));
     assert(script_load(s,L"out/test.s3bc"));
     host.next_scene=0;

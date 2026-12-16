@@ -2,6 +2,21 @@
 #include <string.h>
 
 bool dependencies(Editor *,const Document *,const wchar_t *,bool);
+static bool check_scripts(Editor *e,const Profile *p,const Document *d) {
+    wchar_t file[260],error[160];
+    for(unsigned i=0;i<OBJECTS;i++) {
+        const Object *o=d->items+i;
+        if(!o->mask || !*o->script) continue;
+        unsigned line=0;
+        if(!resource_path(file,e->scene.root,o->script) ||
+           !script_check_scenes(file,p->excluded,e->project.count?e->project.count:1,&line)) {
+            swprintf(error,160,L"Check %ls at line %u (script or missing scene)",o->script,line);
+            notice(e,error);
+            return false;
+        }
+    }
+    return true;
+}
 bool build_data(Editor *e,const Profile *p,const wchar_t *root,bool *native) {
     Launch launch={.console=p->console,.hot_reload=p->debug && p->hot_reload};
     wcscpy(launch.title,p->title);
@@ -18,6 +33,7 @@ bool build_data(Editor *e,const Profile *p,const wchar_t *root,bool *native) {
         const wchar_t *name=e->project.count?e->project.maps[i]:L"Main.s3scene";
         if(i==e->active_map || !e->project.count) memcpy(d,e->doc,sizeof(*d));
         else if(!map_path(path,e->scene.root,name) || !stage_read(path,d)) goto fail;
+        if(!check_scripts(e,p,d)) goto fail;
         if(d->generator) *native=true;
         if(!runtime_assets(e,d->generator,root,p->debug)) goto fail;
         if(p->debug?!dependencies(e,d,root,false):!cook_scene(e,d,root)) goto fail;
