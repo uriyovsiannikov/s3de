@@ -2,6 +2,7 @@
 #include <windows.h>
 #include "harbor.h"
 
+bool harbor_banks(Harbor *);
 Camera harbor_view(void) { return (Camera){{29.7f,4.2f,23},-.035f,-.095f}; }
 static bool refresh(Harbor *h) {
     wchar_t file[MAX_PATH];
@@ -16,7 +17,7 @@ bool harbor_create(Harbor *h,Arena *arena,Renderer *gpu,World *world,Jobs *jobs)
     if(!storage || !h->land || !h->script || !refresh(h)) return false;
     h->streams=(Arena){.data=storage,.capacity=65536};
     if(!regions_tick(h->land,gpu,world,(GlobalPoint){30,4,23}) ||
-       !harbor_assets(h) || !harbor_build(h)) return false;
+       !harbor_assets(h) || !harbor_build(h) || !harbor_banks(h)) return false;
     h->physics=physics_create(arena,world);
     Entity lamp={h->beacon,world->generation[h->beacon]};
     h->pulse=script_start(arena,h->script,world,lamp,NULL);
@@ -30,7 +31,9 @@ static bool stream(Harbor *h) {
     GlobalPoint next=regions_origin(h->land);
     if(next.x!=base.x || next.z!=base.z) {
         h->camera.position=regions_local(h->land,global);
-        if(!harbor_forest(h)) return false;
+        population_clear(h->gpu,1);
+        population_clear(h->gpu,2);
+        if(!harbor_forest(h) || (!next.x && !next.z && !harbor_banks(h))) return false;
     }
     int levels=geometry_pump(h->stream,h->gpu,0,10);
     if(levels<0) return false;

@@ -18,7 +18,10 @@ float4 shadeSurface(Vertex v,bool advanced) {
         base=terrainColor(camera+mul((float3x3)view,v.pos),normalize(v.worldNormal));
     if(v.material.w< -1.5) {
         float3 biome=lerp(float3(.55,.35,.13),float3(.047,.23,.055),v.material.x);
-        base=lerp(biome,float3(.34,.24,.14),saturate(v.material.y*1.6));
+        float3 p=camera+mul((float3x3)view,v.pos);
+        float3 ground=lerp(biome,base,.54);
+        base=lerp(ground,float3(.34,.24,.14),saturate(v.material.y*1.6));
+        base*=.69+.48*noise2(p.xz*1.8);
     }
     [loop] for(uint decal=0;decal<projectionCount;decal++) {
         Projection p=projections[decal];
