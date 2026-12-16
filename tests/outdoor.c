@@ -58,11 +58,31 @@ static void terrain_test(Renderer *r,World *w,Jobs *jobs) {
     assert(!terrain_tiles(t) && renderer_memory(r).mesh_bytes==before.mesh_bytes);
     arena_free(&a);
 }
+static void contact_test(Renderer *r,World *w,Jobs *jobs) {
+    Environment env={.sun={.78f,.3f,-.55f},.contact_distance=.75f};
+    assert(renderer_environment(r,&env));
+    Camera c={0};
+    debug_view(r,VIEW_CONTACT);
+    block(w,(Vec3){0,0,4},(Vec3){2,2,1});
+    unsigned open=sample(r,w,jobs,c)&255;
+    block(w,(Vec3){.25f,.095f,2.84f},(Vec3){.12f,.18f,.035f});
+    unsigned shadow=sample(r,w,jobs,c)&255;
+    env.contact_distance=0;
+    assert(renderer_environment(r,&env));
+    unsigned disabled=sample(r,w,jobs,c)&255;
+    printf("Contact ray clear / blocked / off: %u %u %u\n",open,shadow,disabled);
+    fflush(stdout);
+    assert(open==255 && shadow<80 && disabled==open);
+    debug_view(r,VIEW_FINAL);
+    world_reset(w);
+}
 void test_outdoor(Renderer *r,World *w,Jobs *jobs) {
     world_reset(w);
     Environment e={.sun={.4f,.7f,-.2f},.fog=.005f,.reflections=true};
     assert(renderer_environment(r,&e));
     assert(renderer_resize(r,128,96));
+    contact_test(r,w,jobs);
+    assert(renderer_environment(r,&e));
     terrain_test(r,w,jobs);
     assert(renderer_environment(r,&e));
     Camera c={{0,3,0},0,-.55f};
