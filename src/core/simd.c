@@ -1,8 +1,21 @@
 #include "s3de/simd.h"
 #include <immintrin.h>
+#include <cpuid.h>
+#include <stdatomic.h>
 
 SimdPath simd_path(void) {
-    return __builtin_cpu_supports("avx2")?S3_AVX2:S3_SSE2;
+    static atomic_int cached;
+    int mode=atomic_load_explicit(&cached,memory_order_relaxed);
+    if(!mode) {
+        unsigned a,b,c,d;
+        mode=1;
+        if(__get_cpuid(1,&a,&b,&c,&d) && (c&bit_OSXSAVE) && (c&bit_AVX)) {
+            __asm__("xgetbv":"=a"(a),"=d"(d):"c"(0));
+            if((a&6)==6 && __get_cpuid_count(7,0,&a,&b,&c,&d) && (b&bit_AVX2)) mode=2;
+        }
+        atomic_store_explicit(&cached,mode,memory_order_relaxed);
+    }
+    return mode==2?S3_AVX2:S3_SSE2;
 }
 static bool sse(const unsigned *a,const unsigned *b,size_t n) {
     for(;n>=4;n-=4,a+=4,b+=4) {
