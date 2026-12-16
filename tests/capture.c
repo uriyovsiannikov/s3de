@@ -1,5 +1,6 @@
 #include "../src/dx11/internal.h"
 #include "../demo/scene.h"
+#include "../demo/hud.h"
 
 static bool write_frame(Renderer *r,const char *path) {
     ID3D11Texture2D *staging=NULL;
@@ -48,6 +49,8 @@ int main(void) {
         for(int tick=0;tick<156;tick++) physics_step(physics,(Vec3){0,-12,0});
         animate(w,ids,156*PHYSICS_DT);
         Camera cam={{0,2.25f,-4},0,.11f};
+        Hud hud={.renderer=r};
+        ui_overlay(r,hud_draw,&hud,96);
         ok=render_camera(r,w,NULL,cam) && write_frame(r,"out/frame.bmp");
     }
     demo_unload();
