@@ -54,8 +54,12 @@ void inspector(Editor *e,Area a) {
         row(e,a,y,L"Bounce",27,1); y+=29;
         row(e,a,y,L"Velocity",28,3); y+=34;
     }
-    if(y>=a.y && y+28<a.y+a.h)
-        button(e,(Area){a.x+12,y,a.w-24,26},*o->script?o->script:L"Attach script…",PANEL_TAB,SCRIPT,false);
+    if(y>=a.y && y+28<a.y+a.h) {
+        if(*o->script) {
+            button(e,(Area){a.x+12,y,a.w-57,26},o->script,OPEN_FILE,-1,false);
+            button(e,(Area){a.x+a.w-39,y,27,26},L"×",OPEN_FILE,-2,false);
+        } else button(e,(Area){a.x+12,y,a.w-24,26},L"Attach script…",PANEL_TAB,PROJECT,false);
+    }
     y+=34;
     if(y>=a.y && y+30<a.y+a.h)
         button(e,(Area){a.x+12,y,a.w-24,28},L"+  Add component",MAIN_MENU,7,true);

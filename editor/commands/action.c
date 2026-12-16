@@ -70,6 +70,11 @@ void action(Editor *e,int cmd,int value) {
         edit_begin(e,h);
     }
     if(cmd==NEW_SCRIPT || (cmd>=ADD_STEP && cmd<=SAVE_SCRIPT)) script_command(e,cmd,value);
+    if(cmd==OPEN_FILE) {
+        if(value>=0 && value<e->file_count) script_open(e,e->files[value].name);
+        if(value==-1 && current(e)) script_open(e,current(e)->script);
+        if(value==-2 && current(e)) { *current(e)->script=0; checkpoint(e); }
+    }
     if(cmd==ASSET) preview_asset(e,value);
     if(cmd==PROJECT_FOLDER) ShellExecuteW(e->window,L"open",e->scene.root,NULL,NULL,SW_SHOW);
     if(cmd==REFRESH) {

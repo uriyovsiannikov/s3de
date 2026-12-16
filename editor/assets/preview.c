@@ -5,7 +5,7 @@ bool preview_asset(Editor *e,int index) {
     e->asset=index;
     e->previewing=false;
     AssetFile *f=e->files+index;
-    if(f->kind==SCRIPT_FILE) { script_open(e,f->name); return true; }
+    if(f->kind==SCRIPT_FILE) { notice(e,L"Double-click to attach, or open the sequence with Edit script"); return true; }
     if(f->kind!=MODEL_FILE && f->kind!=IMAGE_FILE) return true;
     if(!e->preview) e->preview=world_create_limit(&e->memory,8);
     if(!e->preview) return false;
@@ -24,7 +24,9 @@ void asset_panel(Editor *e,Area a) {
     button(e,(Area){a.x+10,a.y+7,80,26},L"+ Import",IMPORT_ASSET,0,false);
     button(e,(Area){a.x+96,a.y+7,75,26},L"Refresh",REFRESH,0,false);
     if(a.w>320) button(e,(Area){a.x+178,a.y+7,113,26},L"Open folder",PROJECT_FOLDER,0,false);
-    if(a.w>530) label(e,(Area){a.x+310,a.y+7,a.w-322,26},e->scene.root,DIM,e->small,DT_RIGHT);
+    if(a.w>440 && e->asset>=0 && e->files[e->asset].kind==SCRIPT_FILE)
+        button(e,(Area){a.x+300,a.y+7,111,26},L"Edit script",OPEN_FILE,e->asset,false);
+    if(a.w>530) label(e,(Area){a.x+420,a.y+7,a.w-432,26},e->scene.root,DIM,e->small,DT_RIGHT);
     int cols=max(1,(a.w-12)/119);
     static const wchar_t *types[]={L"",L"Mesh",L"Texture",L"Material",L"Script",L"Project"};
     static const unsigned inks[]={0,ACCENT,GREEN,AMBER,0xc19aff,BLUE};
