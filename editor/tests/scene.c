@@ -4,6 +4,17 @@
 bool test_scene(Editor *e) {
     Pixel p;
     if(!project(e,pivot(e,6),&p) || pick_object(e,p.x,p.y)!=6) return false;
+    select_region(e,(Area){0,0,e->viewport.w,e->viewport.h},false);
+    if(!e->selected[6] || !e->selected[3] || e->selected[2]) return false;
+    select_item(e,6,false);
+    action(e,ORTHOGRAPHIC,0);
+    action(e,GRID,0);
+    if(!draw_view(e,0) || !project(e,pivot(e,6),&p) || pick_object(e,p.x,p.y)!=6) return false;
+    wchar_t file[260];
+    extern bool snapshot(Editor *,const wchar_t *);
+    if(!file_join(file,e->exe,L"orthographic.bmp") || !snapshot(e,file)) return false;
+    action(e,ORTHOGRAPHIC,0);
+    action(e,GRID,0);
     select_item(e,3,false);
     edit_objects(e,UNPARENT,4);
     if(current(e)->parent!=4) return false;
