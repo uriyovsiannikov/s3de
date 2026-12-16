@@ -30,3 +30,5 @@ struct AnimatedModel {
     MeshVertex *output;
 };
 Quat sample_track(const Track *,float time);
+
+bool pose_world(AnimatedModel *);

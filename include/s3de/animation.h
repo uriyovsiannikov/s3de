@@ -16,3 +16,7 @@ AnimatedModel *animation_instance(Arena *,const AnimatedModel *source);
 bool animation_pack(Arena *scratch,const wchar_t *source,unsigned node,const wchar_t *output);
 AnimatedModel *animation_unpack(Arena *,const void *,size_t);
 AnimatedModel *animation_open(Arena *,const wchar_t *path);
+
+bool animation_pose(AnimatedModel *,unsigned clip,float seconds,bool loop);
+bool animation_skin(AnimatedModel *);
+bool animation_socket(const AnimatedModel *,unsigned node,Transform offset,Affine *out);

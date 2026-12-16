@@ -9,11 +9,8 @@ const MeshVertex *animation_vertices(const AnimatedModel *m,unsigned *count) {
     if(count) *count=m?m->mesh.nv:0;
     return m?m->output:NULL;
 }
-static bool skin(AnimatedModel *m) {
-    for(unsigned i=0;i<m->joint_count;i++) {
-        Joint *j=m->joints+i;
-        j->pose=affine_join(m->nodes[j->node].world,j->bind);
-    }
+bool animation_skin(AnimatedModel *m) {
+    if(!m) return false;
     for(unsigned i=0;i<m->mesh.nv;i++) {
         const Influence *inf=m->influences+i;
         Affine a={0};
@@ -35,7 +32,7 @@ static bool skin(AnimatedModel *m) {
     }
     return true;
 }
-bool animation_sample(AnimatedModel *m,unsigned index,float time,bool loop) {
+bool animation_pose(AnimatedModel *m,unsigned index,float time,bool loop) {
     if(index>=animation_count(m) || !isfinite(time)) return false;
     Clip clip=m->clips[index];
     if(loop && clip.duration>0) {
@@ -51,6 +48,9 @@ bool animation_sample(AnimatedModel *m,unsigned index,float time,bool loop) {
         else if(t->path==TRANSLATION) local->position=q.v;
         else local->scale=q.v;
     }
+    return pose_world(m);
+}
+bool pose_world(AnimatedModel *m) {
     for(unsigned i=0;i<m->node_count;i++) {
         Node *node=m->nodes+m->order[i];
         if(node->fixed) node->world=node->matrix;
@@ -58,5 +58,18 @@ bool animation_sample(AnimatedModel *m,unsigned index,float time,bool loop) {
         if(node->parent!=UINT32_MAX)
             node->world=affine_join(m->nodes[node->parent].world,node->world);
     }
-    return skin(m);
+    for(unsigned i=0;i<m->joint_count;i++) {
+        Joint *j=m->joints+i;
+        j->pose=affine_join(m->nodes[j->node].world,j->bind);
+    }
+    return true;
+}
+bool animation_sample(AnimatedModel *m,unsigned index,float time,bool loop) {
+    return animation_pose(m,index,time,loop) && animation_skin(m);
+}
+bool animation_socket(const AnimatedModel *m,unsigned node,Transform offset,Affine *out) {
+    Affine local;
+    if(!m || node>=m->node_count || !out || !affine_local(offset,&local)) return false;
+    *out=affine_join(m->nodes[node].world,local);
+    return true;
 }
