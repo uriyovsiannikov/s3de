@@ -1,12 +1,19 @@
 #include "../ui/ui.h"
 
-static void rows(Editor *e,Area a,unsigned parent,int depth,int *line) {
-    for(unsigned i=0;i<OBJECTS;i++) {
+static void rows(Editor *e,Area a,int *line) {
+    unsigned first[OBJECTS+1],next[OBJECTS];
+    for(unsigned i=0;i<=OBJECTS;i++) first[i]=NO_ID;
+    for(unsigned j=OBJECTS;j;j--) {
+        unsigned i=j-1;
         Object *o=e->doc->items+i;
-        if(!o->mask || o->parent!=parent) continue;
-        bool children=false;
-        for(int j=0;j<OBJECTS;j++)
-            if(e->doc->items[j].mask && e->doc->items[j].parent==i) { children=true; break; }
+        if(!o->mask || o->parent>NO_ID) continue;
+        next[i]=first[o->parent];
+        first[o->parent]=i;
+    }
+    int depth=0;
+    for(unsigned i=first[NO_ID];i!=NO_ID;) {
+        Object *o=e->doc->items+i;
+        bool children=first[i]!=NO_ID;
         if(!*e->filter || FindNLSStringEx(LOCALE_NAME_USER_DEFAULT,FIND_FROMSTART|NORM_IGNORECASE,
             o->name,-1,e->filter,-1,NULL,NULL,NULL,0)>=0) {
             int y=a.y+(*line-e->scroll[TREE])*26;
@@ -25,7 +32,13 @@ static void rows(Editor *e,Area a,unsigned parent,int depth,int *line) {
                 text_at(e,x+34,y,a.x+a.w-x-44,o->name,e->selected[i]?0xc9e6ff:TEXT);
             }
         }
-        if(children && (!e->collapsed[i] || *e->filter)) rows(e,a,i,depth+1,line);
+        if(children && (!e->collapsed[i] || *e->filter)) { i=first[i]; depth++; continue; }
+        while(next[i]==NO_ID) {
+            i=e->doc->items[i].parent;
+            if(i==NO_ID) return;
+            depth--;
+        }
+        i=next[i];
     }
 }
 void tree_panel(Editor *e,Area a) {
@@ -36,6 +49,6 @@ void tree_panel(Editor *e,Area a) {
     hit(e,search,SEARCH,0);
     button(e,(Area){a.x+a.w-40,y,31,27},L"+",MAIN_MENU,3,true);
     int line=0;
-    rows(e,(Area){a.x,y+36,a.w,a.h-47},NO_ID,0,&line);
+    rows(e,(Area){a.x,y+36,a.w,a.h-47},&line);
     e->scroll[TREE]=min(e->scroll[TREE],max(0,line-(a.h-47)/26));
 }
