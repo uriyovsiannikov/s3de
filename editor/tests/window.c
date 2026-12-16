@@ -19,6 +19,10 @@ static bool click(Editor *e,int cmd,int value,int dx,int dy) {
 bool window_test(Editor *e) {
     reset_layout(e);
     resize_editor(e);
+    action(e,HOME_PAGE,0);
+    if(!click(e,PREFERENCES,0,0,0) || e->page!=PREFERENCES ||
+       !click(e,THEME,2,0,0) || e->prefs.theme!=2 ||
+       !click(e,RESUME,0,0,0) || e->page) return false;
     int width=e->viewport.w;
     if(!detach(e,INSPECTOR,(RECT){90,90,610,780}) || !paint(e) || e->viewport.w<=width) return false;
     bool found=false;
@@ -29,8 +33,15 @@ bool window_test(Editor *e) {
         found=true;
         break;
     }
+    dock_tab(e,CONSOLE,INSPECTOR+3);
+    if(!paint(e) || e->layout.active[3+INSPECTOR]!=CONSOLE) return false;
+    Layout saved=e->layout;
+    reset_layout(e);
+    e->layout=saved;
+    restore_windows(e);
+    if(!e->floating[INSPECTOR] || !paint(e)) return false;
     SendMessageW(e->floating[INSPECTOR],WM_CLOSE,0,0);
-    if(!found || e->floating[INSPECTOR] || e->viewport.w!=width || e->quit) return false;
+    if(!found || e->layout.docks[CONSOLE]!=2 || e->floating[INSPECTOR] || e->viewport.w!=width || e->quit) return false;
     int h=e->viewport.h;
     if(!draw_view(e,0) || !click(e,SPLITTER,2,0,-35) || e->viewport.h>=h || !draw_view(e,0)) return false;
     if(!click(e,PANEL_TAB,CONSOLE,-90,-110) || e->layout.active[0]!=CONSOLE) return false;
