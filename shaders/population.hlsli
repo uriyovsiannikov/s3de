@@ -44,6 +44,10 @@ Vertex patchVS(uint v:SV_VertexID,uint i:SV_InstanceID) {
     float3 world=patchPosition(p,input);
     Vertex o=(Vertex)0;
     o.worldNormal=turn(input.normal,p.yaw);
+    if(isFoliage()) {
+        o.worldNormal=normalize(o.worldNormal+float3(0,.57,0));
+        o.material.w=-2;
+    }
     o.shadow=(world+o.worldNormal*.012);
     o.pos=mul(float4(world,1),view).xyz;
     o.normal=mul(o.worldNormal,(float3x3)view);

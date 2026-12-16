@@ -8,7 +8,7 @@ float4 psMain(Vertex v):SV_Target {
     uint2 bits=tileMask.Load(int3(uint2(v.clip.xy)/16,0));
     float3 encoded=albedo.Sample(wrapUV,v.material.xyz).rgb;
     float3 base=lerp(encoded/12.92,pow(saturate((encoded+.055)/1.055),2.4),step(.04045,encoded))*v.color;
-    if(outdoors && v.material.w<0)
+    if(outdoors && v.material.w<0 && v.material.w> -1.5)
         base=terrainColor(camera+mul((float3x3)view,v.pos),normalize(v.worldNormal));
     [loop] for(uint decal=0;decal<projectionCount;decal++) {
         Projection p=projections[decal];
@@ -33,7 +33,13 @@ float4 psMain(Vertex v):SV_Target {
         sum+=orm.r*(skyLight(n,5)*s.base*(1-s.metal)*.34+skyLight(reflected,5*v.surface.y)*fresnel);
     }
     if(aoStrength>0) sum*=ambientVisibility(v.clip.xy,v.pos.z);
-    sum+=directLight(s,sunDir)*min(visibility(v.shadow),contact)*(outdoors?4*smoothstep(-.03,.22,normalize(sun).y)*(1-.66*clouds):1.1);
+    float sunVisibility=min(visibility(v.shadow),contact);
+    if(outdoors && v.material.w< -1.5) {
+        float back=saturate(dot(-s.n,sunDir));
+        float scatter=.13+.63*back+.31*pow(saturate(dot(-s.eye,sunDir)),4);
+        sum+=base*scatter*float3(.95,1,.58)*saturate(sun.y*5)*(.35+.65*sunVisibility);
+    }
+    sum+=directLight(s,sunDir)*sunVisibility*(outdoors?4*smoothstep(-.03,.22,normalize(sun).y)*(1-.66*clouds):1.1);
     [unroll] for(uint j=0;j<2;j++) {
         uint b=bits[j];
         while(b) {
