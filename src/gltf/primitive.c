@@ -5,7 +5,18 @@ static MeshVertex vertex(Access p,Access n,Access uv,unsigned i) {
     MeshVertex v={0};
     memcpy(&v.position,p.p+i*p.stride,12);
     if(n.p) memcpy(&v.normal,n.p+i*n.stride,12);
-    if(uv.p) memcpy(&v.u,uv.p+i*uv.stride,8);
+    if(uv.p) {
+        const unsigned char *ptr=uv.p+i*uv.stride;
+        if(uv.width==4) memcpy(&v.u,ptr,8);
+        else {
+            unsigned u=0,t=0;
+            memcpy(&u,ptr,uv.width);
+            memcpy(&t,ptr+uv.width,uv.width);
+            float max_value=uv.width==1?255.f:65535.f;
+            v.u=u/max_value;
+            v.v=t/max_value;
+        }
+    }
     v.position.z=-v.position.z;
     v.normal.z=-v.normal.z;
     return v;
