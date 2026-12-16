@@ -32,6 +32,7 @@ set "MODULES=%MODULES% dx11\population"
 set "MODULES=%MODULES% dx11\population_draw"
 set "MODULES=%MODULES% dx11\cascades"
 set "MODULES=%MODULES% terrain\grid"
+set "MODULES=%MODULES% terrain\stream"
 set "OBJECTS="
 set /a INDEX=0
 for %%M in (%MODULES%) do (
