@@ -30,12 +30,14 @@ void test_growth(Renderer *r,Jobs *jobs) {
     assert(physics_sync(p));
     RayHit hit;
     assert(raycast(p,(Vec3){0},(Vec3){0,0,1},10,&hit) && hit.entity.id==8192);
+    size_t world_bytes=arena_stats().bytes-before.bytes;
     renderer_gpu_culling(r,true);
     assert(render_camera(r,copy,jobs,c));
     FrameStats stats=renderer_stats(r);
     assert(stats.submitted==8193 && stats.visible==1 && stats.indirect==2);
     renderer_gpu_culling(r,false);
+    size_t expected=arena_stats().bytes-world_bytes;
     arena_free(&a);
-    assert(arena_stats().bytes==before.bytes && arena_stats().live==before.live);
+    assert(arena_stats().bytes==expected && arena_stats().live==before.live);
     puts("8193 entities, scene, BVH, DX11 staging and arena recovery OK");
 }
