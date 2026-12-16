@@ -43,6 +43,10 @@ void test_scene(World *w) {
     Record cycle={.id=0,.parent=0,.mask=POSITION,.transform=transform_at((Vec3){0})};
     assert(write_binary(file,S3_SCENE,1,0,(Block){&c,sizeof(c)},(Block){&cycle,sizeof(cycle)}));
     assert(!scene_load(file,w,&c,NULL) && alive(w,keep));
+    Record legacy={.id=6,.parent=CAPACITY,.mask=POSITION,.transform=transform_at((Vec3){1,2,3})};
+    assert(write_binary(file,S3_SCENE,1,0,(Block){&c,sizeof(c)},(Block){&legacy,sizeof(legacy)}));
+    assert(scene_load(file,w,&c,NULL) && w->parent[6].id==UINT32_MAX);
+    assert(w->global[6].position.y==2);
     world_reset(w);
     puts("Scene round trip and rollback OK");
 }

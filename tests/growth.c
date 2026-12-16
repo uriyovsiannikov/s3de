@@ -6,7 +6,7 @@
 void test_growth(Renderer *r,Jobs *jobs) {
     ArenaStats before=arena_stats();
     Arena a;
-    assert(arena_init(&a,65536));
+    assert(arena_init(&a,1024*1024));
     World *w=world_create_limit(&a,8193);
     Physics *p=physics_create(&a,w);
     assert(p && arena_budget(arena_stats().bytes));
@@ -30,6 +30,14 @@ void test_growth(Renderer *r,Jobs *jobs) {
     assert(physics_sync(p));
     RayHit hit;
     assert(raycast(p,(Vec3){0},(Vec3){0,0,1},10,&hit) && hit.entity.id==8192);
+    PrefabNode *nodes=TAKE(&a,PrefabNode,4098);
+    Entity *entities=TAKE(&a,Entity,4098);
+    assert(nodes && entities);
+    world_reset(w);
+    for(unsigned i=0;i<4098;i++) nodes[i]=(PrefabNode){
+        .local=transform_at((Vec3){1,0,0}),.parent=i==4097?4096:UINT32_MAX};
+    assert(instantiate(w,nodes,4098,(Vec3){0},entities) && update_transforms(w));
+    assert(w->global[entities[4097].id].position.x==2);
     size_t world_bytes=arena_stats().bytes-before.bytes;
     renderer_gpu_culling(r,true);
     assert(render_camera(r,copy,jobs,c));
