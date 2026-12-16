@@ -6,9 +6,10 @@ Texture2DArray<float4> albedo : register(t4);
 SamplerState wrapUV : register(s0);
 #include "material.hlsli"
 #include "normals.hlsli"
-float4 psMain(Vertex v):SV_Target {
+float4 shadeSurface(Vertex v,bool advanced) {
     uint2 bits=tileMask.Load(int3(uint2(v.clip.xy)/16,0));
-    Detail d=details[(uint)v.material.z];
+    Detail d=(Detail)0;
+    if(advanced) d=details[(uint)v.material.z];
     float3 t=tangentAxis(v);
     if(d.height>0 && d.worldScale==0) v.material.xy=parallaxUV(v,d,t);
     float3 encoded=detailColor(v,d,t);
@@ -49,7 +50,7 @@ float4 psMain(Vertex v):SV_Target {
         float3 fresnel=s.f0+(1-s.f0)*pow(1-s.nv,5);
         sum+=orm.r*(skyLight(n,5)*s.base*(1-s.metal)*.34+skyLight(reflected,5*v.surface.y)*fresnel);
     }
-    sum+=orm.r*indirectProbe(s,camera+mul((float3x3)view,v.pos));
+    if(advanced) sum+=orm.r*indirectProbe(s,camera+mul((float3x3)view,v.pos));
     if(aoStrength>0) sum*=ambientVisibility(v.clip.xy,v.pos.z);
     float sunVisibility=min(visibility(v.shadow),contact);
     if(v.foliage) {
@@ -73,3 +74,6 @@ float4 psMain(Vertex v):SV_Target {
     float gloss=(1-smoothstep(.08,.47,v.surface.y*orm.g))*(.04+.76*s.metal);
     return float4(clamp(sum+max(0,v.material.w)*base,0,65504),outdoors?gloss:1);
 }
+
+float4 psMain(Vertex v):SV_Target { return shadeSurface(v,false); }
+float4 psDetail(Vertex v):SV_Target { return shadeSurface(v,true); }

@@ -24,7 +24,7 @@ static void shading(Renderer *r) {
     CTX(PSSetShaderResources,22,1,&r->hd_maps);
     CTX(PSSetShaderResources,4,1,&r->textures);
     CTX(PSSetSamplers,0,1,&r->wrap);
-    CTX(PSSetShader,r->ps,NULL,0);
+    CTX(PSSetShader,(r->details || r->radiance)?r->ps_detail:r->ps,NULL,0);
     draw_batches(r,false);
     CTX(PSSetShaderResources,1,1,&none);
     sparks_draw(r);
