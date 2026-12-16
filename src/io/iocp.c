@@ -1,6 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include "s3de/async.h"
+#include "mount.h"
 
 typedef struct Request {
     OVERLAPPED op;
@@ -31,6 +32,7 @@ IoQueue *io_create(Arena *a,unsigned capacity) {
 static uint64_t submit(IoQueue *q,const wchar_t *path,uint64_t offset,
                        void *data,unsigned bytes,bool write) {
     if(!q || !q->port || !q->free || !path || !data || !bytes) return 0;
+    if(!write && !project_range(&path,&offset,bytes)) return 0;
     HANDLE f=CreateFileW(path,write?GENERIC_WRITE:GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,
         NULL,write?OPEN_ALWAYS:OPEN_EXISTING,FILE_FLAG_OVERLAPPED,NULL);
     if(f==INVALID_HANDLE_VALUE) return 0;

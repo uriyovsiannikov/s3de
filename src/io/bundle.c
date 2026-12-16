@@ -1,7 +1,7 @@
 #include "archive.h"
 #include <stdio.h>
 
-static bool pack(const wchar_t *output,wchar_t **inputs,unsigned count,bool compress) {
+static bool pack(const wchar_t *output,wchar_t **inputs,unsigned count,bool compress,const wchar_t *root) {
     if(!count || count>65536 || !inputs) return false;
     Arena table,data={0};
     unsigned bytes=count*sizeof(Entry);
@@ -11,7 +11,11 @@ static bool pack(const wchar_t *output,wchar_t **inputs,unsigned count,bool comp
     size_t total=bytes;
     for(unsigned i=0;i<count;i++) {
         const wchar_t *name=inputs[i];
-        for(const wchar_t *p=name;*p;p++) if(*p=='\\' || *p=='/') name=p+1;
+        if(root) {
+            size_t n=wcslen(root);
+            if(!n || _wcsnicmp(root,name,n) || name[n]!=L'\\') goto done;
+            name+=n+1;
+        } else for(const wchar_t *p=name;*p;p++) if(*p=='\\' || *p=='/') name=p+1;
         if(!*name || wcslen(name)>=(compress?123u:124u)) goto done;
         for(unsigned j=0;j<i;j++) if(!_wcsicmp(name,entries[j].name)) goto done;
         wcscpy(entries[i].name,name);
@@ -43,8 +47,12 @@ done:
 }
 
 bool archive_pack(const wchar_t *output,wchar_t **inputs,unsigned count) {
-    return pack(output,inputs,count,false);
+    return pack(output,inputs,count,false,NULL);
 }
 bool archive_pack_compressed(const wchar_t *output,wchar_t **inputs,unsigned count) {
-    return pack(output,inputs,count,true);
+    return pack(output,inputs,count,true,NULL);
+}
+
+bool archive_project(const wchar_t *output,const wchar_t *root,wchar_t **inputs,unsigned count) {
+    return root && pack(output,inputs,count,false,root);
 }
