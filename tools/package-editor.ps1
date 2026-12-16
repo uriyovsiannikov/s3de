@@ -7,7 +7,7 @@ $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $base = Join-Path $PWD "out\S3DE-Editor-$stamp"
 $check = "$base-check"
 New-Item -ItemType Directory -Path "$base\Workspace" | Out-Null
-Copy-Item -Path 'out\S3DE Editor.exe','out\Player.exe','out\*.hlsl*','out\*.s3c','out\*.fx','docs\editor.md' -Destination $base
+Copy-Item -Path 'out\S3DE Editor.exe','out\Player.exe','out\SamplePlayer.exe','out\*.hlsl*','out\*.s3c','out\*.fx','docs\editor.md' -Destination $base
 foreach ($file in 'lantern.obj','moth.gltf','paving.bmp','beacon.s3s') {
     Copy-Item -LiteralPath "assets\$file" -Destination "$base\Workspace"
 }

@@ -12,7 +12,7 @@ void attach_asset(Editor *,int);
 void asset_command(Editor *,int);
 void script_open(Editor *,const wchar_t *);
 void script_save(Editor *);
-bool write_project(Editor *,const wchar_t *,bool);
+bool write_project(Editor *,const wchar_t *,bool *native);
 bool load_map(Editor *,const wchar_t *,unsigned);
 void maps_menu(Editor *,int,int);
 bool make_startup(Editor *);

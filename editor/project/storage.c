@@ -18,7 +18,8 @@ static bool initial(Project *p,const wchar_t *root,const wchar_t *path) {
     }
     return false;
 }
-static bool store_maps(Editor *e,const wchar_t *root,Project *p,Document *scratch,bool game,bool same) {
+static bool store_maps(Editor *e,const wchar_t *root,Project *p,Document *scratch,bool *native,bool same) {
+    bool game=native!=NULL;
     for(unsigned i=0;i<p->count;i++) {
         wchar_t src[260],dst[260];
         if(!map_path(dst,root,p->maps[i])) return false;
@@ -29,6 +30,7 @@ static bool store_maps(Editor *e,const wchar_t *root,Project *p,Document *scratc
             if(!map_path(src,e->scene.root,p->maps[i]) || !stage_read(src,scratch)) return false;
             d=scratch;
         }
+        if(game && d->generator) *native=true;
         if(game && !runtime_assets(e,d->generator,root)) return false;
         if(!dependencies(e,d,root,!game)) return false;
         if(game) {
@@ -40,7 +42,8 @@ static bool store_maps(Editor *e,const wchar_t *root,Project *p,Document *scratc
     }
     return true;
 }
-bool write_project(Editor *e,const wchar_t *path,bool game) {
+bool write_project(Editor *e,const wchar_t *path,bool *native) {
+    if(native) *native=false;
     Project p=e->project;
     wchar_t root[260];
     if(!file_root(root,path) || !project_dirs(root)) return false;
@@ -54,9 +57,9 @@ bool write_project(Editor *e,const wchar_t *path,bool game) {
     }
     Arena a;
     if(!arena_init(&a,sizeof(Document))) return false;
-    bool ok=store_maps(e,root,&p,TAKE(&a,Document,1),game,same) && manifest_write(path,&p);
+    bool ok=store_maps(e,root,&p,TAKE(&a,Document,1),native,same) && manifest_write(path,&p);
     arena_free(&a);
-    if(!ok || game) return ok;
+    if(!ok || native) return ok;
     e->project=p;
     if(path!=e->file) wcscpy(e->file,path);
     if(_wcsicmp(e->scene.root,root)) {
@@ -70,4 +73,4 @@ bool write_project(Editor *e,const wchar_t *path,bool game) {
     notice(e,L"Project saved");
     return true;
 }
-bool project_save(Editor *e,const wchar_t *path) { return write_project(e,path,false); }
+bool project_save(Editor *e,const wchar_t *path) { return write_project(e,path,NULL); }

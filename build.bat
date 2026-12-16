@@ -130,7 +130,8 @@ exit /b %errorlevel%
 :studio
 set "CFLAGS=%CFLAGS% -DUNICODE -D_UNICODE"
 set "SHARED=%HARBOR% %ALPINE% demo\scene.c demo\hall.c demo\assets.c demo\surfaces.c demo\flight.c demo\runtime\controllers.c demo\runtime\capture.c demo\runtime\generated.c demo\runtime\driver.c"
-"%ZIG%" cc %CFLAGS% %SHARED% player\main.c %LIBS% -s -Wl,--subsystem,windows -o out\Player.exe || exit /b 1
+"%ZIG%" cc %CFLAGS% player\main.c %LIBS% -s -Wl,--subsystem,windows -o out\Player.exe || exit /b 1
+"%ZIG%" cc %CFLAGS% -DS3_SAMPLES %SHARED% player\main.c %LIBS% -s -Wl,--subsystem,windows -o out\SamplePlayer.exe || exit /b 1
 if /i "%~1"=="player" exit /b 0
 if not exist out\Workspace mkdir out\Workspace
 for %%F in (lantern.obj paving.bmp beacon.s3s moth.gltf) do if not exist out\Workspace\%%F copy /y assets\%%F out\Workspace\ >nul

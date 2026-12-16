@@ -24,10 +24,12 @@ bool export_game(Editor *e,wchar_t *dir) {
         if(CreateDirectoryW(dir,NULL)) break;
         if(i>=9999 || GetLastError()!=ERROR_ALREADY_EXISTS) return false;
     }
-    if(!file_join(source,e->exe,L"Player.exe") || !file_join(target,dir,L"Game.exe") ||
+    bool native=false;
+    if(!file_join(target,dir,L"game.s3project") || !write_project(e,target,&native)) return false;
+    if(!file_join(source,e->exe,native?L"SamplePlayer.exe":L"Player.exe") || !file_join(target,dir,L"Game.exe") ||
        !CopyFileW(source,target,TRUE) || !transfer(e,dir,L"*.hlsl*")) return false;
     transfer(e,dir,L"*.s3c");
-    return file_join(target,dir,L"game.s3project") && write_project(e,target,true);
+    return true;
 }
 bool runtime_assets(Editor *e,unsigned kind,const wchar_t *dir) {
     if(kind!=HARBOR && kind!=MERIDIAN) return true;
