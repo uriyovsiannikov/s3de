@@ -69,6 +69,8 @@ bool draw_view(Editor *e,float dt) {
         if(e->nav) nav_overlay(e);
     }
     ui_overlay(gpu,viewport_overlay,e,e->dpi);
+    float elapsed=e->pending_step+(e->running && !e->paused?dt:0);
+    e->pending_step=0;
     return scene_render(shown(e),e->doc,e->running?&e->sim:NULL,e->game?e->doc->camera:e->camera,
-        e->running && !e->paused?dt:0,e->game && GetForegroundWindow()==e->window,e->game);
+        elapsed,e->game && GetForegroundWindow()==e->window,e->game);
 }

@@ -61,6 +61,7 @@ void play_end(Editor *e) {
         generated_close(&e->play);
         if(!sync_scene(e)) { e->quit=true; return; }
     }
+    e->pending_step=0;
     e->running=e->paused=e->game=false;
     notice(e,L"Stopped");
 }

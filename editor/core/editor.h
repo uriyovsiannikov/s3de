@@ -59,6 +59,7 @@ typedef struct {
     Layout layout;
     Hit hits[HITS],pressed,editing;
     int hit_count,scroll[PANEL_COUNT],sx,sy,axis,tool,drag;
+    float pending_step;
     bool running,paused,game,dirty,changed,smoke,map_test,samples,window_test,quit;
     bool selected[OBJECTS],collapsed[OBJECTS],colliders,bvh,nav;
     unsigned primary,debug,brush;

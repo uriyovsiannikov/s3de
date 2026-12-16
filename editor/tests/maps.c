@@ -35,7 +35,13 @@ bool test_maps(Editor *e) {
         CHECK_MAP(e->running && e->sim.tick>0);
         if(i==HARBOR) CHECK_MAP(e->play.generated->harbor.time>0);
         if(i==ALPINE) CHECK_MAP(e->play.generated->life.time>0 && terrain_tiles(e->play.generated->valley.terrain));
-        if(i==MERIDIAN) CHECK_MAP(e->play.generated->time>0);
+        if(i==MERIDIAN) {
+            float t=e->play.generated->time;
+            action(e,STEP,0);
+            CHECK_MAP(t>0 && draw_view(e,0) && e->play.generated->time>t);
+            t=e->play.generated->time;
+            CHECK_MAP(draw_view(e,.03f) && e->play.generated->time==t);
+        }
         play_end(e);
         CHECK_MAP(!e->quit && draw_view(e,0) && read_field(e,0)==x);
     }

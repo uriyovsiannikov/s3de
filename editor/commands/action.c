@@ -33,7 +33,11 @@ void action(Editor *e,int cmd,int value) {
     if(cmd==PAUSE && e->running) { e->paused=!e->paused; return; }
     if(cmd==STEP) {
         e->previewing=false;
-        if(play_begin(e)) { e->paused=true; if(!sim_step(&e->sim,1.f/60)) play_end(e); }
+        if(play_begin(e)) {
+            e->paused=true;
+            if(sim_step(&e->sim,1.f/60)) e->pending_step+=1.f/60;
+            else play_end(e);
+        }
         return;
     }
     if(cmd==SCENE_TAB || cmd==GAME_TAB) { e->previewing=false; e->game=cmd==GAME_TAB; return; }
