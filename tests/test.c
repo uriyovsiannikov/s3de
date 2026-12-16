@@ -30,6 +30,7 @@ void test_animation(Renderer *,World *);
 void test_ui(Renderer *,World *);
 void test_game(World *);
 void test_growth(Renderer *,Jobs *);
+void test_tasks(Jobs *);
 int main(void) {
     test_math();
     Arena a;
@@ -50,6 +51,7 @@ int main(void) {
     assert(old.id==box.id && alive(w,box) && !alive(w,old));
     Jobs *j=jobs_create(&a,4);
     assert(j);
+    test_tasks(j);
     int data[1000]={0};
     for(int k=0;k<100;k++) jobs_run(j,increment,data,1000);
     for(int i=0;i<1000;i++) assert(data[i]==100);
