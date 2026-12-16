@@ -12,3 +12,4 @@ void attach_asset(Editor *,int);
 void asset_command(Editor *,int);
 void script_open(Editor *,const wchar_t *);
 void script_save(Editor *);
+bool write_project(Editor *,const wchar_t *,bool);

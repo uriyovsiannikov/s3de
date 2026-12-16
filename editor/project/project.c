@@ -53,32 +53,17 @@ static bool same_contents(const wchar_t *a,const wchar_t *b) {
     if(dst) fclose(dst);
     return ok;
 }
-bool copy_dependencies(Editor *e,const wchar_t *dir,bool authoring) {
+bool dependencies(Editor *e,const Document *d,const wchar_t *dir,bool authoring) {
     for(unsigned i=0;i<OBJECTS;i++) {
-        Object *o=e->doc->items+i;
+        const Object *o=d->items+i;
         if(!o->mask) continue;
-        const wchar_t *names[]={o->model,o->texture,o->script,e->doc->items[i].prefab};
+        const wchar_t *names[]={o->model,o->texture,o->script,o->prefab};
         for(int j=0;j<(authoring?4:3);j++) if(*names[j]) {
             wchar_t src[260],dst[260];
-            if(!file_join(src,e->scene.root,names[j]) || !file_join(dst,dir,names[j])) return false;
+            if(!resource_path(src,e->scene.root,names[j]) || !resource_target(dst,dir,names[j])) return false;
             if(_wcsicmp(src,dst) && !CopyFileW(src,dst,TRUE) && !same_contents(src,dst)) return false;
         }
     }
-    return true;
-}
-bool project_save(Editor *e,const wchar_t *path) {
-    wchar_t root[260];
-    if(!file_root(root,path) || !copy_dependencies(e,root,true) || !stage_write(path,e->doc)) return false;
-    if(path!=e->file) wcscpy(e->file,path);
-    if(_wcsicmp(e->scene.root,root)) {
-        stage_clear(&e->scene);
-        wcscpy(e->scene.root,root);
-        if(!sync_scene(e)) return false;
-    }
-    e->dirty=false;
-    refresh_files(e);
-    remember_project(e);
-    notice(e,L"Project saved");
     return true;
 }
 void autosave(Editor *e) {
@@ -90,8 +75,8 @@ void autosave(Editor *e) {
     bool ok;
     if(*e->file) {
         ok=wcslen(e->file)<241;
-        if(ok) swprintf(file,260,L"%ls.auto.s3project",e->file);
-    } else ok=file_join(file,e->scene.root,L"Untitled.auto.s3project");
+        if(ok) swprintf(file,260,L"%ls.auto.s3scene",e->file);
+    } else ok=file_join(file,e->scene.root,L"Untitled.auto.s3scene");
     if(!ok || !stage_write(file,e->doc)) notice(e,L"Autosave failed");
     else notice(e,L"Recovery copy saved");
 }
@@ -118,6 +103,7 @@ void project_command(Editor *e,int cmd) {
         e->doc->sun=(Vec3){.5f,.8f,-.2f};
         e->doc->items[0]=object_default(L"Cube",(Vec3){0,1,0});
         select_item(e,0,false);
+        e->project=(Project){0}; e->active_map=0;
         *e->file=*e->script=0;
         e->node_count=0;
         sync_scene(e); history_reset(e);

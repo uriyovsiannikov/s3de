@@ -1,5 +1,4 @@
 #include "project.h"
-bool copy_dependencies(Editor *,const wchar_t *,bool);
 static bool transfer(Editor *e,const wchar_t *dir,const wchar_t *mask) {
     wchar_t search[260],source[260],target[260];
     if(!file_join(search,e->exe,mask)) return false;
@@ -28,13 +27,5 @@ bool export_game(Editor *e,wchar_t *dir) {
     if(!file_join(source,e->exe,L"Player.exe") || !file_join(target,dir,L"Game.exe") ||
        !CopyFileW(source,target,TRUE) || !transfer(e,dir,L"*.hlsl*")) return false;
     transfer(e,dir,L"*.s3c");
-    if(!file_join(target,dir,L"game.s3project") || !copy_dependencies(e,dir,false)) return false;
-    Arena scratch;
-    if(!arena_init(&scratch,sizeof(Document))) return false;
-    Document *baked=TAKE(&scratch,Document,1);
-    *baked=*e->doc;
-    for(unsigned i=0;i<OBJECTS;i++) *baked->items[i].prefab=0;
-    bool ok=stage_write(target,baked);
-    arena_free(&scratch);
-    return ok;
+    return file_join(target,dir,L"game.s3project") && write_project(e,target,true);
 }

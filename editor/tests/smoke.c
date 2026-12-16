@@ -67,7 +67,7 @@ bool editor_smoke(Editor *e) {
     e->autosave=0;
     autosave(e);
     wchar_t recovery[260];
-    VERIFY(file_join(recovery,temp,L"test.s3project.auto.s3project") && GetFileAttributesW(recovery)!=INVALID_FILE_ATTRIBUTES);
+    VERIFY(file_join(recovery,temp,L"test.s3project.auto.s3scene") && GetFileAttributesW(recovery)!=INVALID_FILE_ATTRIBUTES);
     float start=read_field(e,0);
     float y=current(e)->transform.position.y;
     VERIFY(play_begin(e));
