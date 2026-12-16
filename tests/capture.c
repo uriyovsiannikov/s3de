@@ -47,7 +47,7 @@ int main(void) {
     if(ok) {
         for(int tick=0;tick<156;tick++) physics_step(physics,(Vec3){0,-12,0});
         animate(w,ids,156*PHYSICS_DT);
-        Camera cam={{0,5,-6},0,-.23f};
+        Camera cam={{0,2.25f,-4},0,.11f};
         ok=render_camera(r,w,NULL,cam) && write_frame(r,"out/frame.bmp");
     }
     demo_unload();

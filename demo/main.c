@@ -37,7 +37,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     if(!scene(r,w,ids)) goto end;
     Physics *physics=physics_create(&a,w);
     if(!physics) goto end;
-    Camera cam={{0,5,-6},0,-.23f};
+    Camera cam={{0,2.25f,-4},0,.11f};
     if(smoke) {
         for(unsigned i=0;i<4;i++) {
             if(i==2 && !renderer_resize(r,801,449)) goto end;
