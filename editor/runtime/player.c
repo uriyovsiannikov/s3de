@@ -26,10 +26,17 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     static Simulation sim;
     Project project;
     unsigned active=UINT32_MAX;
+    const char *map=strstr(args,"--scene=");
+    if(map) {
+        char *end;
+        unsigned long n=strtoul(map+8,&end,10);
+        if(n<1 || n>MAPS || (*end && *end!=' ')) return 1;
+        active=(unsigned)n-1;
+    }
     int result=1;
     if(!gpu || !stage.world || !GetModuleFileNameW(NULL,exe,260) ||
        !file_root(stage.root,exe) || !file_join(file,stage.root,L"game.s3project") ||
-       !open_document(file,&project,&active,d) || !stage_apply(&stage,d) || !sim_start(&sim,&stage,d)) goto done;
+       !open_document(file,&project,&active,d) || (map && active+1!=strtoul(map+8,NULL,10)) || !stage_apply(&stage,d) || !sim_start(&sim,&stage,d)) goto done;
     if(!test) ShowWindow(win,show);
     ULONGLONG last=GetTickCount64();
     for(;;) {

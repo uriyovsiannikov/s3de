@@ -17,3 +17,4 @@ bool load_map(Editor *,const wchar_t *,unsigned);
 void maps_menu(Editor *,int,int);
 bool make_startup(Editor *);
 bool add_map(Editor *,const wchar_t *,bool);
+bool runtime_assets(Editor *,unsigned,const wchar_t *);

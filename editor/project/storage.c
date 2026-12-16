@@ -29,6 +29,7 @@ static bool store_maps(Editor *e,const wchar_t *root,Project *p,Document *scratc
             if(!map_path(src,e->scene.root,p->maps[i]) || !stage_read(src,scratch)) return false;
             d=scratch;
         }
+        if(game && !runtime_assets(e,d->generator,root)) return false;
         if(!dependencies(e,d,root,!game)) return false;
         if(game) {
             if(d!=scratch) memcpy(scratch,d,sizeof(*d));
