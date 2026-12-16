@@ -66,6 +66,9 @@ if /i "%~1"=="capture" goto capture
 if /i "%~1"=="test" goto test
 "%ZIG%" cc %CFLAGS% tools\shaders.c %LIBS% -s -o out\shaders.exe || exit /b 1
 out\shaders.exe || exit /b 1
+if /i "%~1"=="editor" goto studio
+if /i "%~1"=="editor-test" goto studio
+if /i "%~1"=="player" goto studio
 call :game || exit /b 1
 set "DEMO=S3DE"
 if /i "%~1"=="preview" set "DEMO=S3DE-preview"
@@ -123,3 +126,18 @@ exit /b %errorlevel%
 "%ZIG%" cc %CFLAGS% tools\harbor.c %HARBOR% %LIBS% -o out\harbor.exe || exit /b 1
 out\harbor.exe
 exit /b %errorlevel%
+
+:studio
+set "SHARED=editor\runtime\document.c editor\runtime\files.c editor\runtime\bind.c editor\runtime\terrain.c editor\runtime\play.c"
+"%ZIG%" cc %CFLAGS% %SHARED% editor\runtime\player.c %LIBS% -s -Wl,--subsystem,windows -o out\Player.exe || exit /b 1
+if /i "%~1"=="player" exit /b 0
+set "STUDIO=editor\main.c"
+for %%D in (core ui panels viewport gizmos assets commands project icons tools tests) do (
+    for %%F in (editor\%%D\*.c) do call set "STUDIO=%%STUDIO%% %%F"
+)
+"%ZIG%" cc %CFLAGS% %SHARED% %STUDIO% %LIBS% -lgdi32 -lshell32 -lcomdlg32 -s -Wl,--subsystem,windows -o "out\S3DE Editor.exe" || exit /b 1
+if /i "%~1"=="editor-test" (
+    start "" /wait "out\S3DE Editor.exe" --smoke
+    exit /b
+)
+exit /b 0
