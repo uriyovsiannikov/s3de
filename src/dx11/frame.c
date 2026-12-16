@@ -59,10 +59,13 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     timer_mark(r,PASS_SHADING);
     post_finish(r);
     lines_draw(r);
+    Timer *timer=&r->timer;
+    Sample *record=timer->active;
     timer_mark(r,PASS_POST);
     double submitted=cpu_ms();
     r->stats.submit_ms=submitted-gathered;
     bool ok=!r->swap || SUCCEEDED(IDXGISwapChain_Present(r->swap,1,0));
     r->stats.present_ms=cpu_ms()-submitted;
+    if(record) record->sample.stats=r->stats;
     return ok;
 }

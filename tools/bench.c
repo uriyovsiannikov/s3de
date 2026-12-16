@@ -25,6 +25,7 @@ static bool measure(Renderer *r,World *w,Jobs *jobs,bool gpu,FILE *csv) {
         if(i==7) start=cpu_ms();
         if(i<8 || t.frame<=previous) continue;
         previous=t.frame;
+        s=t.stats;
         samples++;
         fprintf(csv,"%s,%llu,%u,%u,%.6f,%.6f",gpu?"indirect":"direct",
                 (unsigned long long)t.frame,s.submitted,s.visible,s.gather_ms,s.submit_ms);
