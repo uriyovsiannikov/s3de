@@ -85,6 +85,20 @@ static bool same_contents(const wchar_t *a,const wchar_t *b) {
     if(dst) fclose(dst);
     return ok;
 }
+typedef struct { const wchar_t *src,*dst; } SoundCopy;
+static bool copy_sound(void *context,const wchar_t *name) {
+    SoundCopy *copy=context;
+    wchar_t file[260],out[260];
+    if(!resource_path(file,copy->src,name) || !resource_target(out,copy->dst,name)) return false;
+    Wave wave;
+    if(!wave_open(&wave,file)) return false;
+    wave_close(&wave);
+    return CopyFileW(file,out,TRUE) || same_contents(file,out);
+}
+bool sound_dependencies(const wchar_t *file,const wchar_t *root,const wchar_t *dir) {
+    SoundCopy copy={root,dir};
+    return script_sounds(file,copy_sound,&copy);
+}
 bool dependencies(Editor *e,const Document *d,const wchar_t *dir,bool authoring) {
     for(unsigned i=0;i<OBJECTS;i++) {
         const Object *o=d->items+i;
@@ -93,6 +107,7 @@ bool dependencies(Editor *e,const Document *d,const wchar_t *dir,bool authoring)
         for(int j=0;j<(authoring?4:3);j++) if(*names[j]) {
             wchar_t src[260],dst[260];
             if(!resource_path(src,e->scene.root,names[j]) || !resource_target(dst,dir,names[j])) return false;
+            if(j==2 && _wcsicmp(dir,e->scene.root) && !sound_dependencies(src,e->scene.root,dir)) return false;
             if(_wcsicmp(src,dst) && !CopyFileW(src,dst,TRUE) && !same_contents(src,dst)) return false;
         }
     }

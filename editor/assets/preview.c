@@ -28,8 +28,8 @@ void asset_panel(Editor *e,Area a) {
         button(e,(Area){a.x+300,a.y+7,111,26},L"Edit script",OPEN_FILE,e->asset,false);
     if(a.w>530) label(e,(Area){a.x+420,a.y+7,a.w-432,26},e->scene.root,DIM,e->small,DT_RIGHT);
     int cols=max(1,(a.w-12)/119);
-    static const wchar_t *types[]={L"",L"Mesh",L"Texture",L"Material",L"Script",L"Project / Scene",L"Prefab"};
-    static const unsigned inks[]={0,ACCENT,GREEN,AMBER,0xc19aff,BLUE,0x68dcd8};
+    static const wchar_t *types[]={L"",L"Mesh",L"Texture",L"Material",L"Script",L"Project / Scene",L"Prefab",L"WAV"};
+    static const unsigned inks[]={0,ACCENT,GREEN,AMBER,0xc19aff,BLUE,0x68dcd8,0x68dcd8};
     for(int i=0;i<e->file_count;i++) {
         int x=a.x+10+i%cols*119,y=a.y+43+(i/cols-e->scroll[PROJECT])*100;
         if(y<a.y+43 || y+85>a.y+a.h) continue;

@@ -94,7 +94,7 @@ void action(Editor *e,int cmd,int value) {
     }
     if(cmd==IMPORT_ASSET) {
         wchar_t file[260]={0};
-        if(choose_file(e,file,false,L"Assets\0*.glb;*.gltf;*.obj;*.s3mesh;*.s3tex;*.png;*.bmp;*.jpg;*.s3s;*.s3mat;*.s3surface;*.s3prefab\0\0",NULL))
+        if(choose_file(e,file,false,L"Assets\0*.glb;*.gltf;*.obj;*.s3mesh;*.s3tex;*.png;*.bmp;*.jpg;*.wav;*.s3s;*.s3mat;*.s3surface;*.s3prefab\0\0",NULL))
             import_file(e,file);
     }
     if(cmd==NEW_MATERIAL && current(e)) {

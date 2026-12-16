@@ -7,6 +7,7 @@ bool cook_one(Editor *e,const Profile *p,const wchar_t *root,wchar_t *name,unsig
     static const wchar_t *ext[]={L".s3mesh",L".s3tex",L".s3bc"};
     wchar_t src[260],dst[260],leaf[80];
     if(!resource_path(src,e->scene.root,name)) return false;
+    if(kind==2 && !sound_dependencies(src,e->scene.root,root)) return false;
     if(kind>2 || (kind==2?!p->compile_scripts:(!p->packed && p->debug))) {
         return resource_target(dst,root,name) &&
             (CopyFileW(src,dst,TRUE) || GetLastError()==ERROR_FILE_EXISTS);

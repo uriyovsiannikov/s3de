@@ -1,7 +1,7 @@
 #include "../project/project.h"
 
 enum { MAX_MEMBERS=65536 };
-static const wchar_t *folders[]={L"Scenes",L"Assets\\Models",L"Assets\\Textures",
+static const wchar_t *folders[]={L"Scenes",L"Assets\\Audio",L"Assets\\Models",L"Assets\\Textures",
     L"Assets\\Materials",L"Assets\\Prefabs",L"Scripts",L"Settings",L"Builds",L"Assets",L""};
 static bool gather(wchar_t *names,wchar_t **paths,unsigned *n,const wchar_t *folder) {
     wchar_t search[260];

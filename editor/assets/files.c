@@ -8,6 +8,7 @@ static unsigned kind(const wchar_t *s) {
     if(IS(".obj") || IS(".gltf") || IS(".glb") || IS(".s3mesh")) return MODEL_FILE;
     if(IS(".bmp") || IS(".png") || IS(".jpg") || IS(".jpeg") || IS(".s3tex")) return IMAGE_FILE;
     if(IS(".s3mat") || IS(".s3surface")) return MATERIAL_FILE;
+    if(IS(".wav")) return AUDIO_FILE;
     if(IS(".s3s")) return SCRIPT_FILE;
     if(IS(".s3prefab")) return PREFAB_FILE;
     if(IS(".s3project") || IS(".s3scene")) return SCENE_FILE;
@@ -20,7 +21,7 @@ static uint64_t scan(Editor *e,bool update) {
     uint64_t h=1;
     if(!*e->scene.root) return 0;
     const wchar_t *dirs[]={L"",L"Scenes",L"Assets\\Models",L"Assets\\Textures",
-        L"Assets\\Materials",L"Assets\\Prefabs",L"Scripts"};
+        L"Assets\\Audio",L"Assets\\Materials",L"Assets\\Prefabs",L"Scripts"};
     for(unsigned i=0;i<sizeof(dirs)/sizeof(*dirs) && n<FILES_MAX;i++) {
     wchar_t folder[260];
     if(!file_join(folder,e->scene.root,dirs[i]) || !file_join(search,folder,L"*")) continue;
@@ -77,6 +78,7 @@ void attach_asset(Editor *e,int index) {
     wchar_t path[260];
     if(!resource_path(path,e->scene.root,item->name)) return;
     e->previewing=false;
+    if(item->kind==AUDIO_FILE) { notice(e,L"Play this WAV with the sound instruction in a script"); return; }
     if(item->kind==PREFAB_FILE) { prefab(e,SPAWN_PREFAB,item->name); return; }
     if(item->kind==SCENE_FILE) {
         if(confirm_discard(e) && !project_load(e,path)) notice(e,L"Project load failed");
