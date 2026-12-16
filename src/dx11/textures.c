@@ -1,15 +1,31 @@
 #include "internal.h"
 
+static bool grow(Renderer *r) {
+    unsigned n=r->allocated_layers?2*r->allocated_layers:4;
+    ID3D11Texture2D *atlas=NULL;
+    ID3D11ShaderResourceView *view=NULL;
+    D3D11_TEXTURE2D_DESC t={.Width=TEX_SIZE,.Height=TEX_SIZE,.MipLevels=1,.ArraySize=n,
+        .Format=DXGI_FORMAT_R8G8B8A8_UNORM,.SampleDesc.Count=1,.BindFlags=D3D11_BIND_SHADER_RESOURCE};
+    CHECK(DEV(CreateTexture2D,&t,NULL,&atlas));
+    CHECK(DEV(CreateShaderResourceView,(ID3D11Resource*)atlas,NULL,&view));
+    for(unsigned i=0;i<r->layers;i++)
+        CTX(CopySubresourceRegion,(ID3D11Resource*)atlas,i,0,0,0,(ID3D11Resource*)r->atlas,i,NULL);
+    DROP(r->textures); DROP(r->atlas);
+    r->atlas=atlas;
+    r->textures=view;
+    r->allocated_layers=n;
+    return true;
+fail:
+    DROP(atlas);
+    return false;
+}
 unsigned texture_upload(Renderer *r,const uint32_t *rgba) {
     if(!rgba || r->layers>=MAX_TEXTURES) return MAX_TEXTURES;
+    if(r->layers==r->allocated_layers && !grow(r)) return MAX_TEXTURES;
     CTX(UpdateSubresource,(ID3D11Resource*)r->atlas,r->layers,NULL,rgba,TEX_SIZE*4,0);
     return r->layers++;
 }
 bool create_textures(Renderer *r) {
-    D3D11_TEXTURE2D_DESC t={.Width=TEX_SIZE,.Height=TEX_SIZE,.MipLevels=1,.ArraySize=MAX_TEXTURES,
-        .Format=DXGI_FORMAT_R8G8B8A8_UNORM,.SampleDesc.Count=1,.BindFlags=D3D11_BIND_SHADER_RESOURCE};
-    CHECK(DEV(CreateTexture2D,&t,NULL,&r->atlas));
-    CHECK(DEV(CreateShaderResourceView,(ID3D11Resource*)r->atlas,NULL,&r->textures));
     D3D11_SAMPLER_DESC s={.Filter=D3D11_FILTER_MIN_MAG_LINEAR_MIP_POINT,
         .AddressU=D3D11_TEXTURE_ADDRESS_WRAP,.AddressV=D3D11_TEXTURE_ADDRESS_WRAP,
         .AddressW=D3D11_TEXTURE_ADDRESS_WRAP,.MaxAnisotropy=1,.ComparisonFunc=D3D11_COMPARISON_NEVER};

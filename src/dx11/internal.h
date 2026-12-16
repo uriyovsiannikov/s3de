@@ -32,7 +32,7 @@ struct Renderer {
     ID3D11Texture2D *atlas;
     ID3D11ShaderResourceView *textures;
     ID3D11SamplerState *wrap;
-    unsigned layers;
+    unsigned layers,allocated_layers;
     Mesh meshes[MAX_MESHES];
     unsigned mesh_count;
     ID3D11Device *d;

@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
-enum { TEX_SIZE=64, MAX_TEXTURES=32 };
+enum { TEX_SIZE=64, MAX_TEXTURES=2048 };
 typedef struct { unsigned texture; float repeat,emission; } Material;
 typedef struct {
     float metallic,roughness;
