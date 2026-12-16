@@ -9,3 +9,13 @@ double cpu_ms(void) {
 FrameStats renderer_stats(const Renderer *r) {
     return r->stats;
 }
+
+AssetMemory renderer_memory(const Renderer *r) {
+    AssetMemory s={.atlas_bytes=r->allocated_layers*TEX_SIZE*TEX_SIZE*4};
+    for(unsigned i=0;i<r->mesh_count;i++) {
+        if(r->meshes[i].vertices) s.meshes++;
+        s.mesh_bytes+=r->meshes[i].bytes;
+    }
+    for(unsigned i=0;i<r->layers;i++) if(r->occupied[i]) s.layers++;
+    return s;
+}

@@ -13,3 +13,5 @@ typedef struct {
     uint64_t frame;
 } Timeline;
 Timeline renderer_timeline(const Renderer *);
+typedef struct { size_t mesh_bytes,atlas_bytes; unsigned meshes,layers; } AssetMemory;
+AssetMemory renderer_memory(const Renderer *);

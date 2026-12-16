@@ -67,5 +67,6 @@ int main(void) {
     renderer_destroy(r);
     jobs_stop(j);
     arena_free(&a);
+    assert(arena_check() && arena_stats().peak>=3*1024*1024);
     return 0;
 }
