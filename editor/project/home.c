@@ -16,6 +16,14 @@ void home(Editor *e,int cmd,int value) {
         page(e,cmd==RESUME?0:cmd);
         return;
     }
+    if(cmd==EXAMPLE_MAP) {
+        wchar_t examples[260];
+        if(e->running || !confirm_discard(e)) return;
+        if(file_join(examples,e->exe,L"Samples\\Examples.s3project") && load_map(e,examples,value))
+            page(e,0);
+        else notice(e,L"Could not open sample project");
+        return;
+    }
     if(cmd==THEME) e->prefs.theme=value;
     if(cmd==BIND_KEY) e->binding=value+1;
     if(cmd==DEFAULT_KEYS) reset_keys(e);
@@ -56,17 +64,19 @@ static void projects(Editor *e,int x,int y) {
     label(e,(Area){left,y+22,220,38},L"Projects",TEXT,e->title,0);
     button(e,(Area){left+288,y+26,86,32},L"Open…",OPEN_PROJECT,0,false);
     button(e,(Area){left+383,y+26,129,32},L"+  New project",CREATE_PROJECT,0,true);
-    text_at(e,left,y+81,350,L"Recent projects",DIM);
+    const wchar_t *names[]={L"Beacon Island",L"Alpine Valley",L"Harbor",L"Meridian"};
+    for(int i=0;i<4;i++) button(e,(Area){left+i*130,y+84,122,35},names[i],EXAMPLE_MAP,i,false);
+    text_at(e,left,y+136,350,L"Recent projects",DIM);
     for(int i=0;i<5;i++) {
         const wchar_t *path=e->prefs.recent[i];
         if(!*path) {
             if(!i) {
-                text_at(e,left,y+130,450,L"Open a project or start with the island scene.",TEXT);
-                text_at(e,left,y+158,450,L"Saved projects will appear here.",DIM);
+                text_at(e,left,y+182,450,L"Open a project or start with the island scene.",TEXT);
+                text_at(e,left,y+210,450,L"Saved projects will appear here.",DIM);
             }
             break;
         }
-        Area a={left,y+116+64*i,512,56};
+        Area a={left,y+165+57*i,512,52};
         round_box(e,a,inside(a,e->mx,e->my)?HOVER:RAISED,6);
         icon(e,FOLDER_ICON,left+22,a.y+28,ACCENT);
         const wchar_t *base=wcsrchr(path,L'\\');
