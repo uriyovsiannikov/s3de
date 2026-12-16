@@ -4,7 +4,9 @@
 #include <assert.h>
 
 static void increment(void *data,unsigned i) { ((int*)data)[i]++; }
+void test_math(void);
 int main(void) {
+    test_math();
     Arena a;
     assert(arena_init(&a,2*1024*1024));
     assert(arena_take(&a,3,1));
@@ -44,4 +46,3 @@ int main(void) {
     arena_free(&a);
     return 0;
 }
-
