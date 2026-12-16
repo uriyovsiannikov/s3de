@@ -56,3 +56,4 @@ HWND panel_owner(Editor *,int *);
 void mouse_point(Editor *,HWND,UINT,POINT *);
 void cover(Editor *,int,int);
 void settings_draw(Editor *,int,int);
+unsigned palette(Editor *,unsigned);

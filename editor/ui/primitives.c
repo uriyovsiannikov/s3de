@@ -1,6 +1,7 @@
 #include "canvas.h"
 
 static ID2D1Brush *ink(Editor *e,unsigned c) {
+    c=palette(e,c);
     D2D1_COLOR_F color={((c>>16)&255)/255.f,((c>>8)&255)/255.f,(c&255)/255.f,1};
     ID2D1SolidColorBrush_SetColor(e->canvas->brush,&color);
     return (ID2D1Brush*)e->canvas->brush;
