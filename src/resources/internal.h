@@ -31,3 +31,5 @@ struct Resources {
 };
 Asset *lookup(Resources *,Resource);
 FILETIME file_stamp(const wchar_t *path);
+bool decode_task(TaskData *,Arena *);
+void finish_task(TaskData *);

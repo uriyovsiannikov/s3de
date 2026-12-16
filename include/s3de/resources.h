@@ -13,3 +13,6 @@ void resource_release(Resources *,Resource);
 AssetState resource_state(Resources *,Resource);
 unsigned resource_slot(Resources *,Resource);
 unsigned resource_revision(Resources *,Resource);
+
+Resources *resources_create(Renderer *,unsigned capacity,size_t scratch_bytes);
+unsigned resources_destroy(Resources *);
