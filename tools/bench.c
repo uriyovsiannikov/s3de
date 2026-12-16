@@ -38,13 +38,15 @@ static bool measure(Renderer *r,World *w,Jobs *jobs,bool gpu,FILE *csv) {
         gpu?"indirect":"direct",CAPACITY,(cpu_ms()-start)/28,total/(samples?samples:1),samples);
     return samples>0;
 }
-int main(void) {
+int main(int argc,char **argv) {
+    bool hardware=argc>1 && !strcmp(argv[1],"gpu");
+    puts(hardware?"Hardware D3D11":"WARP software");
     Arena arena;
     if(!arena_init(&arena,32*1024*1024)) return 1;
     World *w=world_create(&arena);
     Jobs *jobs=jobs_create(&arena,4);
-    Renderer *r=renderer_create(&arena,NULL,320,180);
-    FILE *csv=fopen("out/benchmark.csv","wb");
+    Renderer *r=renderer_offscreen(&arena,320,180,hardware);
+    FILE *csv=fopen(hardware?"out/hardware.csv":"out/benchmark.csv","wb");
     bool ok=w && jobs && r && csv;
     if(ok) {
         populate(w);

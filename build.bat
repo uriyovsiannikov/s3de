@@ -44,5 +44,5 @@ out\capture.exe
 exit /b %errorlevel%
 :benchmark
 "%ZIG%" cc %CFLAGS% tools\bench.c %LIBS% -o out\bench.exe || exit /b 1
-out\bench.exe
+out\bench.exe %2
 exit /b %errorlevel%

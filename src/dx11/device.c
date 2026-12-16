@@ -1,6 +1,6 @@
 #include "internal.h"
 
-Renderer *renderer_create(Arena *a,void *hwnd,unsigned w,unsigned h) {
+static Renderer *create(Arena *a,void *hwnd,unsigned w,unsigned h,D3D_DRIVER_TYPE driver) {
     Renderer *r=TAKE(a,Renderer,1);
     if(!r) return NULL;
     memset(r,0,sizeof(*r));
@@ -9,7 +9,7 @@ Renderer *renderer_create(Arena *a,void *hwnd,unsigned w,unsigned h) {
     DXGI_SWAP_CHAIN_DESC sc={.BufferDesc={.Width=w,.Height=h,.Format=DXGI_FORMAT_R8G8B8A8_UNORM},
         .SampleDesc.Count=1,.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT,
         .BufferCount=2,.OutputWindow=hwnd,.Windowed=TRUE,.SwapEffect=DXGI_SWAP_EFFECT_FLIP_DISCARD};
-    CHECK(D3D11CreateDeviceAndSwapChain(NULL,hwnd?D3D_DRIVER_TYPE_HARDWARE:D3D_DRIVER_TYPE_WARP,
+    CHECK(D3D11CreateDeviceAndSwapChain(NULL,driver,
         NULL,0,&level,1,D3D11_SDK_VERSION,hwnd?&sc:NULL,hwnd?&r->swap:NULL,&r->d,NULL,&r->c));
     if(!cull_create(r) || !post_init(r) || !create_shadow(r) || !create_textures(r) || !create_box(r) || !shaders(r)) goto fail;
     D3D11_DEPTH_STENCIL_DESC state={.DepthEnable=TRUE,.DepthFunc=D3D11_COMPARISON_EQUAL,
@@ -43,4 +43,11 @@ bool renderer_settings(Renderer *r,RenderSettings s) {
         return false;
     r->settings=s;
     return true;
+}
+
+Renderer *renderer_create(Arena *a,void *hwnd,unsigned w,unsigned h) {
+    return create(a,hwnd,w,h,hwnd?D3D_DRIVER_TYPE_HARDWARE:D3D_DRIVER_TYPE_WARP);
+}
+Renderer *renderer_offscreen(Arena *a,unsigned w,unsigned h,bool hardware) {
+    return create(a,NULL,w,h,hardware?D3D_DRIVER_TYPE_HARDWARE:D3D_DRIVER_TYPE_WARP);
 }
