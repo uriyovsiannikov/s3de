@@ -1,7 +1,6 @@
 #include "internal.h"
 
-static bool grow(Renderer *r) {
-    unsigned n=r->allocated_layers?2*r->allocated_layers:4;
+static bool resize_atlas(Renderer *r,unsigned n) {
     ID3D11Texture2D *atlas=NULL;
     ID3D11ShaderResourceView *view=NULL;
     D3D11_TEXTURE2D_DESC t={.Width=TEX_SIZE,.Height=TEX_SIZE,.MipLevels=1,.ArraySize=n,
@@ -23,7 +22,7 @@ unsigned texture_upload(Renderer *r,const uint32_t *rgba) {
     unsigned id=0;
     while(id<r->layers && r->occupied[id]) id++;
     if(!rgba || id>=MAX_TEXTURES) return MAX_TEXTURES;
-    if(id==r->allocated_layers && !grow(r)) return MAX_TEXTURES;
+    if(id==r->allocated_layers && !resize_atlas(r,id?2*id:4)) return MAX_TEXTURES;
     CTX(UpdateSubresource,(ID3D11Resource*)r->atlas,id,NULL,rgba,TEX_SIZE*4,0);
     r->occupied[id]=true;
     if(id==r->layers) r->layers++;
@@ -39,4 +38,11 @@ bool create_textures(Renderer *r) {
     return texture_upload(r,white)==0;
 fail:
     return false;
+}
+
+void trim_textures(Renderer *r) {
+    if(r->allocated_layers<=4 || r->layers>r->allocated_layers/4) return;
+    unsigned n=4;
+    while(n<r->layers) n*=2;
+    resize_atlas(r,n);
 }

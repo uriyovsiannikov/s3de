@@ -51,6 +51,7 @@ void release_slot(Renderer *r,bool mesh,unsigned id) {
     } else if(!mesh && id<r->layers) {
         r->occupied[id]=false;
         while(r->layers && !r->occupied[r->layers-1]) r->layers--;
+        trim_textures(r);
     }
 }
 

@@ -79,6 +79,7 @@ bool shaders(Renderer *r);
 bool create_box(Renderer *r);
 unsigned collect(Renderer *,Jobs *);
 void draw_batches(Renderer *,bool shadows);
+void trim_textures(Renderer *);
 bool create_textures(Renderer *);
 bool create_shadow(Renderer *);
 void shadow_pass(Renderer *);
