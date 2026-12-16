@@ -31,3 +31,4 @@
 #include "s3de/probes.h"
 #include "s3de/regions.h"
 #include "s3de/soft.h"
+#include "s3de/script.h"

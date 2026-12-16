@@ -1,0 +1,16 @@
+#pragma once
+#include "world.h"
+#include "events.h"
+typedef struct Script Script;
+typedef struct Fiber Fiber;
+typedef enum { VM_RUNNING, VM_WAITING, VM_PAUSED, VM_DONE, VM_ERROR } ScriptStatus;
+typedef struct { ScriptStatus status; unsigned line; float registers[8]; } ScriptDebug;
+Script *script_create(Arena *);
+bool script_compile(Script *,const char *source,unsigned *error_line);
+bool script_refresh(Script *,const wchar_t *path,unsigned *error_line);
+Fiber *script_start(Arena *,Script *,World *,Entity,Events *output);
+ScriptStatus script_tick(Fiber *,float dt,unsigned budget);
+bool script_event(Fiber *,GameEvent);
+void script_break(Fiber *,unsigned line);
+ScriptDebug script_inspect(const Fiber *);
+ScriptStatus script_resume(Fiber *,bool single_step);
