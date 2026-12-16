@@ -5,3 +5,4 @@
 #include "s3de/binary.h"
 #include "s3de/physics.h"
 #include "s3de/archive.h"
+#include "s3de/resources.h"

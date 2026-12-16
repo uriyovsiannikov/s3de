@@ -1,0 +1,15 @@
+#pragma once
+#include "mesh.h"
+
+typedef struct Resources Resources;
+typedef struct { unsigned id,generation; } Resource;
+typedef enum { ASSET_MESH, ASSET_TEXTURE } AssetType;
+typedef enum { ASSET_INVALID, ASSET_LOADING, ASSET_READY, ASSET_FAILED } AssetState;
+#define NO_RESOURCE ((Resource){UINT32_MAX,0})
+
+Resource resource_acquire(Resources *,AssetType,const wchar_t *path,const wchar_t *member);
+bool resource_retain(Resources *,Resource);
+void resource_release(Resources *,Resource);
+AssetState resource_state(Resources *,Resource);
+unsigned resource_slot(Resources *,Resource);
+unsigned resource_revision(Resources *,Resource);

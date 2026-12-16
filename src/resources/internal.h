@@ -1,0 +1,33 @@
+#pragma once
+#include "../dx11/internal.h"
+#include "../assets/decode.h"
+#include "../io/container.h"
+#include <wchar.h>
+
+typedef struct {
+    wchar_t path[MAX_PATH],member[124];
+    unsigned refs,generation,slot,revision;
+    AssetType type;
+    FILETIME stamp;
+    bool pending,failed;
+} Asset;
+typedef struct {
+    Asset request;
+    Resource handle;
+    Decoded decoded;
+    const Archive *archive;
+    const Header *mapped;
+    bool success;
+} TaskData;
+struct Resources {
+    Renderer *renderer;
+    Arena table,scratch;
+    Asset *entries;
+    unsigned capacity,cursor;
+    HANDLE wake,done,worker;
+    volatile LONG stop;
+    bool busy;
+    TaskData task;
+};
+Asset *lookup(Resources *,Resource);
+FILETIME file_stamp(const wchar_t *path);
