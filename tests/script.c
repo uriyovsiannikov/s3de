@@ -32,6 +32,7 @@ void test_script(World *w) {
     script_break(f,0);
     assert(script_refresh(s,path,&error) && script_tick(f,0,10)==VM_RUNNING);
     assert(w->local[e.id].position.y==5);
+    assert(!script_compile(s,"sound ../test.wav",&error));
     ScriptHost host={0};
     host.keys['W']=true;
     script_host(f,&host);
