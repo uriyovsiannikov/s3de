@@ -129,7 +129,7 @@ exit /b %errorlevel%
 
 :studio
 set "CFLAGS=%CFLAGS% -DUNICODE -D_UNICODE"
-set "SHARED=editor\runtime\document.c editor\runtime\files.c editor\runtime\bind.c editor\runtime\terrain.c editor\runtime\play.c"
+set "SHARED=editor\runtime\legacy.c editor\runtime\document.c editor\runtime\files.c editor\runtime\bind.c editor\runtime\terrain.c editor\runtime\play.c"
 "%ZIG%" cc %CFLAGS% %SHARED% editor\runtime\player.c %LIBS% -s -Wl,--subsystem,windows -o out\Player.exe || exit /b 1
 if /i "%~1"=="player" exit /b 0
 if not exist out\Workspace mkdir out\Workspace

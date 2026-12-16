@@ -12,7 +12,7 @@ static bool leaf(const wchar_t *s) {
     return !s[79] && !wcspbrk(s,L"/\\:") && wcscmp(s,L"..") && wcscmp(s,L".");
 }
 bool document_valid(const Document *d) {
-    if(!d || !finite3(d->camera.position) || !isfinite(d->camera.pitch+d->camera.yaw) ||
+    if(!d || d->generator>MERIDIAN || !finite3(d->camera.position) || !isfinite(d->camera.pitch+d->camera.yaw) ||
        !finite3(d->sun) || dot3(d->sun,d->sun)<.001f) return false;
     for(unsigned i=0;i<TILE_SIDE*TILE_SIDE;i++) if(!isfinite(d->heights[i])) return false;
     for(unsigned i=0;i<OBJECTS;i++) {

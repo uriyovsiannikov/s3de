@@ -14,19 +14,34 @@ bool file_root(wchar_t *out,const wchar_t *path) {
     out[end-path]=0;
     return true;
 }
-enum { PROJECT_VERSION=0x53335003 };
+#include "../../src/io/container.h"
+enum { SCENE_REVISION=0x53334301, PREFAB_TYPE=0x534650 };
+bool legacy_read(const wchar_t *,Document *);
+static unsigned kind(const wchar_t *path) {
+    const wchar_t *ext=wcsrchr(path,L'.');
+    return ext && !_wcsicmp(ext,L".s3prefab")?PREFAB_TYPE:S3_SCENE;
+}
 bool stage_read(const wchar_t *file,Document *d) {
     Arena a;
     if(!arena_init(&a,sizeof(Document))) return false;
     Document *tmp=TAKE(&a,Document,1);
-    memset(tmp,0,sizeof(*tmp));
-    bool ok=save_read(file,PROJECT_VERSION,tmp,sizeof(*tmp)) ||
-        save_read(file,PROJECT_VERSION-1,tmp,offsetof(Document,prefab));
+    const Header *h=map_binary(file,kind(file));
+    bool ok=false;
+    if(h && h->extra==SCENE_REVISION) {
+        if(h->count<=OBJECTS && h->bytes==offsetof(Document,items)+h->count*sizeof(Object)) {
+            memcpy(tmp,h+1,h->bytes);
+            ok=true;
+        }
+    } else ok=legacy_read(file,tmp);
+    close_binary(h);
     ok=ok && document_valid(tmp);
-    if(ok) *d=*tmp;
+    if(ok) memcpy(d,tmp,sizeof(*d));
     arena_free(&a);
     return ok;
 }
 bool stage_write(const wchar_t *file,const Document *d) {
-    return document_valid(d) && save_write(file,PROJECT_VERSION,d,sizeof(*d));
+    if(!document_valid(d)) return false;
+    unsigned bytes=document_bytes(d);
+    unsigned n=(bytes-offsetof(Document,items))/sizeof(Object);
+    return write_binary(file,kind(file),n,SCENE_REVISION,(Block){d,bytes},(Block){0});
 }
