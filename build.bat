@@ -122,5 +122,6 @@ exit /b %errorlevel%
 
 :scale
 "%ZIG%" cc %CFLAGS% tools\scale.c tools\timeline.c %ALPINE% %LIBS% -lpsapi -o out\scale.exe || exit /b 1
+out\scale.exe driver || exit /b 1
 out\scale.exe
 exit /b %errorlevel%

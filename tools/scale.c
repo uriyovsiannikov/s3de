@@ -25,10 +25,15 @@ static void valley_bench(void) {
     Renderer *r=renderer_offscreen(&a,1920,1080,true);
     assert(w && jobs && r);
     renderer_gpu_culling(r,true);
+    printf("Renderer creation %.2f ms\n",cpu_ms()-start);
     memory("Empty DX11 scene");
+    unsigned empty_pixel;
+    assert(render(r,w,jobs,(Vec3){0}) && renderer_probe(r,&empty_pixel));
+    memory("Empty frame synchronized");
     VideoMemory video;
     if(renderer_video_memory(r,&video))
         printf("DXGI local: %.2f of %.2f MiB\n",video.usage/1048576.,video.budget/1048576.);
+    start=cpu_ms();
     Valley v;
     Life life={.valley=&v};
     Camera c;
@@ -52,7 +57,7 @@ static void valley_bench(void) {
         unsigned pixel;
         assert(render_camera(r,w,jobs,c) && renderer_probe(r,&pixel));
         double end=cpu_ms();
-        if(!i) printf("First synchronized valley frame %.2f ms\n",end-start);
+        if(!i) printf("Scene setup through first synchronized valley frame %.2f ms\n",end-start);
         if(i<12) continue;
         times[i-12]=end-begin;
         total+=end-begin;
@@ -70,7 +75,17 @@ static void valley_bench(void) {
     renderer_destroy(r);
     arena_free(&a);
 }
-int main(void) {
+int main(int argc,char **argv) {
+    if(argc>1 && !strcmp(argv[1],"driver")) {
+        memory("Process before DX11");
+        ID3D11Device *device=NULL;
+        D3D_FEATURE_LEVEL level=D3D_FEATURE_LEVEL_11_0;
+        assert(SUCCEEDED(D3D11CreateDevice(NULL,D3D_DRIVER_TYPE_HARDWARE,NULL,
+            D3D11_CREATE_DEVICE_BGRA_SUPPORT,&level,1,D3D11_SDK_VERSION,&device,NULL,NULL)));
+        memory("DX11 hardware device alone");
+        DROP(device);
+        return 0;
+    }
     memory("Startup");
     valley_bench();
     Arena a;
