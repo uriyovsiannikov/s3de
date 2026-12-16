@@ -4,6 +4,7 @@
 
 static int run(Editor *e,int show) {
     preferences_load(e);
+    if(e->map_test) return test_maps(e)?0:1;
     if(e->samples) return samples(e)?0:1;
     if(e->window_test) return window_test(e)?0:1;
     if(e->smoke) return editor_smoke(e)?0:1;
@@ -41,9 +42,10 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     static Editor editor;
     Editor *e=&editor;
+    e->map_test=strstr(args,"--maps-test")!=NULL;
     e->samples=strstr(args,"--samples")!=NULL;
     e->window_test=strstr(args,"--window-test")!=NULL;
-    e->smoke=e->samples || e->window_test || strstr(args,"--smoke")!=NULL;
+    e->smoke=e->map_test || e->samples || e->window_test || strstr(args,"--smoke")!=NULL;
     wchar_t exe[260];
     if(!GetModuleFileNameW(NULL,exe,260) || !file_root(e->exe,exe) ||
        !arena_init(&e->memory,32*1024*1024) || !open_window(e,app)) return 1;
