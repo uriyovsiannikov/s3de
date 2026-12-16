@@ -1,10 +1,10 @@
 Texture2D<float4> mist : register(t20);
 
-float volumeDepth(int2 pixel) {
+float volumeDepth(int2 pixel,bool displaced) {
     float z=.1/max(.000001,1-depthTex.Load(int3(pixel,0)));
     float3 ray=worldRay((pixel+.5)/resolution);
     if(waterEnabled && ray.y<-.00001 && camera.y>waterLevel)
-        z=min(z,lakeDepth(ray));
+        z=min(z,displaced?lakeDepth(ray):(waterLevel-camera.y)/ray.y);
     return z;
 }
 float volumeShadow(float3 p,float distance) {
@@ -17,7 +17,7 @@ float4 volumePS(Screen s):SV_Target {
     int2 pixel=int2(s.pos.xy)*2;
     float3 ray=worldRay((pixel+.5)/resolution);
     float3 dir=normalize(ray);
-    float len=min(500,volumeDepth(pixel)*length(ray));
+    float len=min(500,volumeDepth(pixel,true)*length(ray));
     float3 light=normalize(sun);
     float mu=dot(dir,light);
     float g=.63;
@@ -59,7 +59,7 @@ float3 applyVolume(float3 color,float z,float2 pixel) {
     [unroll] for(int i=0;i<4;i++) {
         int2 d=int2(i&1,i>>1);
         int2 coord=clamp(base+d,0,(int2(resolution)-1)>>1);
-        float depth=volumeDepth(coord*2);
+        float depth=volumeDepth(coord*2,false);
         float2 blend=lerp(1-frac(uv),frac(uv),float2(d));
         float weight=blend.x*blend.y/(1+abs(depth-z)*12/max(.5,z));
         value+=mist.Load(int3(coord,0))*weight;
