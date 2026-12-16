@@ -2,7 +2,8 @@
 #include <windows.h>
 #include <windowsx.h>
 #include "s3de/runtime.h"
-#include "s3de/project.h"
+#include "s3de/launch.h"
+#include <stdio.h>
 #ifdef S3_SAMPLES
 extern const StageDriver sample_driver;
 #endif
@@ -47,6 +48,19 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     if(!ext || ext-exe>=253) return 1;
     wcscpy(ext,L".s3pak");
     if(GetFileAttributesW(exe)!=INVALID_FILE_ATTRIBUTES && !project_mount(exe)) return 1;
+    Launch launch;
+    if(!file_join(file,stage.root,L"Settings\\Launch.s3config")) return 1;
+    if(save_read(file,LAUNCH_VERSION,&launch,sizeof(launch))) {
+        if(launch.title[47] || launch.company[47] || launch.version[23]) return 1;
+        SetWindowTextW(win,launch.title);
+        stage.scene_numbers=launch.scenes;
+        stage.disable_reload=!launch.hot_reload;
+        if(!test && launch.console && AllocConsole()) {
+            freopen("CONOUT$","w",stdout);
+            freopen("CONOUT$","w",stderr);
+            wprintf(L"%ls %ls   %ls\n",launch.title,launch.version,launch.company);
+        }
+    } else if(project_mounted()) return 1;
     Renderer *gpu=stage.gpu=renderer_create(&a,win,1280,720);
     static Simulation sim;
     Project project;

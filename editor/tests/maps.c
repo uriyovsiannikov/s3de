@@ -1,4 +1,4 @@
-#include "../project/project.h"
+#include "../build/build.h"
 #include "../../demo/runtime/generated.h"
 #include "../ui/ui.h"
 
@@ -74,6 +74,13 @@ bool test_maps(Editor *e) {
     CHECK_MAP(project_save(e,file) && make_startup(e));
     CHECK_MAP(project_load(e,file) && e->active_map==2 && e->doc->items[beacon].transform.position.x==x+1);
     CHECK_MAP(export_game(e,path));
+    Profile profile;
+    CHECK_MAP(profile_read(e,&profile));
+    wcscpy(profile.title,L"Travel");
+    profile.excluded[0]=1;
+    CHECK_MAP(profile_save(e,&profile) && export_game(e,path));
+    profile.debug=profile.hot_reload=1;
+    CHECK_MAP(profile_save(e,&profile) && export_game(e,path));
     CHECK_MAP(project_load(e,e->file) && map_path(path,root,L"Meridian.s3scene"));
     e->project=(Project){0};
     CHECK_MAP(project_load(e,path) && e->active_map==3 && e->project.count==6);
