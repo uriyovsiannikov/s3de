@@ -37,7 +37,8 @@ void player_step(Life *l,World *w,Camera *camera,Vec3 walk,bool jump,float dt) {
     l->vertical-=13*dt;
     next.y+=l->vertical*dt;
     h=floor_at(l,next);
-    l->grounded=next.y<=h;
+    float snap=l->grounded && l->vertical<=0?.18f:0;
+    l->grounded=next.y<=h+snap;
     if(l->grounded) { next.y=h; l->vertical=0; }
     l->feet=next;
     Transform *root=w->local+l->player.root.id;
