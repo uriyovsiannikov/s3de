@@ -137,7 +137,7 @@ if not exist out\Workspace mkdir out\Workspace
 for %%F in (lantern.obj paving.bmp beacon.s3s moth.gltf) do if not exist out\Workspace\%%F copy /y assets\%%F out\Workspace\ >nul
 copy /y editor\viewport\*.fx out\ >nul || exit /b 1
 set "STUDIO=editor\main.c demo\quick.c"
-for %%D in (core ui panels viewport gizmos assets commands project icons tools tests) do (
+for %%D in (core ui panels viewport gizmos assets commands project build icons tools tests) do (
     for %%F in (editor\%%D\*.c) do call set "STUDIO=%%STUDIO%% %%F"
 )
 "%ZIG%" cc %CFLAGS% %SHARED% %STUDIO% %LIBS% -lpsapi -lgdi32 -lshell32 -lcomdlg32 -s -Wl,--subsystem,windows -o "out\S3DE Editor.exe" || exit /b 1

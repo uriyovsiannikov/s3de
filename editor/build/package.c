@@ -1,4 +1,4 @@
-#include "project.h"
+#include "../project/project.h"
 
 enum { MAX_MEMBERS=65536 };
 static const wchar_t *folders[]={L"Scenes",L"Assets\\Models",L"Assets\\Textures",

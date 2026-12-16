@@ -1,4 +1,4 @@
-#include "project.h"
+#include "../project/project.h"
 bool package_game(const wchar_t *,const wchar_t *);
 bool export_game(Editor *e,wchar_t *dir) {
     wchar_t builds[260],source[260],target[260],name[40];

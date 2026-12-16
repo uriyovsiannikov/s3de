@@ -1,4 +1,4 @@
-#include "project.h"
+#include "../project/project.h"
 #include <stdint.h>
 
 // Keep different source extensions distinct even when their stems match.
