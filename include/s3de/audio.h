@@ -34,3 +34,9 @@ bool audio_move(Audio *,unsigned id,Vec3 position,Vec3 velocity);
 bool audio_group(Audio *,unsigned group,float gain,float reverb);
 void audio_listener(Audio *,Listener,const Physics *);
 void audio_mix(Audio *,float *stereo,unsigned frames);
+
+typedef struct AudioDevice AudioDevice;
+// Open, pump and close on the same thread. A missing device returns NULL.
+AudioDevice *audio_open(Arena *,Audio *);
+bool audio_pump(AudioDevice *);
+void audio_close(AudioDevice *);
