@@ -23,3 +23,4 @@
 #include "s3de/async.h"
 #include "s3de/background.h"
 #include "s3de/convex.h"
+#include "s3de/rigid.h"
