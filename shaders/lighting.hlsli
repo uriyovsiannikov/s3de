@@ -2,7 +2,8 @@ Texture2DArray<float4> albedo : register(t4);
 SamplerState wrapUV : register(s0);
 float4 psMain(Vertex v):SV_Target {
     uint2 bits=tileMask.Load(int3(uint2(v.clip.xy)/16,0));
-    float3 sum=0.075+0.18*saturate(v.normal.y);
+    float diffuse=saturate(dot(normalize(v.worldNormal),normalize(sun)));
+    float3 sum=0.075+0.32*diffuse*visibility(v.shadow);
     [unroll] for(uint j=0;j<2;j++) {
         uint b=bits[j];
         while(b) {

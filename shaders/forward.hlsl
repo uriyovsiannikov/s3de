@@ -18,7 +18,10 @@ struct Vertex {
     float3 normal : NORMAL;
     float3 color : COLOR;
     float4 material : TEXCOORD0;
+    float3 shadow : TEXCOORD1;
+    float3 worldNormal : TEXCOORD2;
 };
+#include "shadow.hlsli"
 #include "geometry.hlsli"
 #include "tiles.hlsli"
 #include "lighting.hlsli"

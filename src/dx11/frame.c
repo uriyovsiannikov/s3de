@@ -17,13 +17,14 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     D3D11_BOX range={0,0,0,n*sizeof(Instance),1,1};
     if(n) CTX(UpdateSubresource,(ID3D11Resource*)r->instances,0,&range,r->data,0,0);
     D3D11_VIEWPORT vp={0,0,f.width,f.height,0,1};
-    CTX(RSSetViewports,1,&vp);
     CTX(IASetPrimitiveTopology,D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
     CTX(VSSetConstantBuffers,0,1,&r->frame);
     CTX(VSSetShaderResources,0,1,&r->objects);
-    CTX(VSSetShader,r->vs,NULL,0);
     CTX(PSSetShader,NULL,NULL,0);
     CTX(OMSetDepthStencilState,NULL,0);
+    shadow_pass(r);
+    CTX(RSSetViewports,1,&vp);
+    CTX(VSSetShader,r->vs,NULL,0);
     CTX(OMSetRenderTargets,0,NULL,r->z);
     CTX(ClearDepthStencilView,r->z,D3D11_CLEAR_DEPTH,1,0);
     draw_batches(r,false);

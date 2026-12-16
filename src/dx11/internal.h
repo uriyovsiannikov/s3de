@@ -66,3 +66,4 @@ unsigned collect(Renderer *,Jobs *);
 void draw_batches(Renderer *,bool shadows);
 bool create_textures(Renderer *);
 bool create_shadow(Renderer *);
+void shadow_pass(Renderer *);

@@ -21,3 +21,17 @@ fail:
     DROP(tex);
     return false;
 }
+
+void shadow_pass(Renderer *r) {
+    ID3D11ShaderResourceView *none=NULL;
+    CTX(PSSetShaderResources,5,1,&none);
+    D3D11_VIEWPORT vp={0,0,SHADOW_SIZE,SHADOW_SIZE,0,1};
+    CTX(RSSetViewports,1,&vp);
+    CTX(VSSetShader,r->shadow_vs,NULL,0);
+    CTX(OMSetRenderTargets,0,NULL,r->shadow_depth);
+    CTX(ClearDepthStencilView,r->shadow_depth,D3D11_CLEAR_DEPTH,1,0);
+    draw_batches(r,true);
+    CTX(OMSetRenderTargets,0,NULL,NULL);
+    CTX(PSSetShaderResources,5,1,&r->shadow_map);
+    CTX(PSSetSamplers,1,1,&r->compare);
+}
