@@ -6,6 +6,7 @@
 static void increment(void *data,unsigned i) { ((int*)data)[i]++; }
 void test_parent_render(World *,Renderer *,Jobs *);
 void test_physics(World *);
+void test_hdr(Renderer *,World *);
 void test_scene(World *);
 void test_hierarchy(World *);
 void test_assets(Renderer *,World *,Arena *);
@@ -54,6 +55,7 @@ int main(void) {
     test_graphics(r,w);
     test_assets(r,w,&a);
     test_parent_render(w,r,j);
+    test_hdr(r,w);
     renderer_destroy(r);
     jobs_stop(j);
     arena_free(&a);
