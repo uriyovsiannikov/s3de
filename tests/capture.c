@@ -54,7 +54,7 @@ int main(int argc,char **argv) {
         if(living && success) {
             success=figure_build(w,&life.player,false) && herd_create(&life,&a,w) && props_create(&life,&a,w);
             player_reset(&life,&c);
-            float start_y=life.feet.y;
+            float start_y=life.feet.y,crate_y=life.bodies[3].shape.center.y;
             for(unsigned frame=0;frame<90 && success;frame++) {
                 float dt=1.f/60;
                 player_step(&life,w,&c,(Vec3){0,0,frame<30?4:0},frame==2,dt);
@@ -66,7 +66,7 @@ int main(int argc,char **argv) {
             printf("Living Valley simulation ok=%d grounded=%d feet=%.3f %.3f %.3f crate=%.3f deer=%.3f\n",
                 success,life.grounded,life.feet.x,life.feet.y,life.feet.z,life.bodies[3].shape.center.y,
                 life.agents[0].position.z);
-            if(!life.grounded || life.feet.z< -43.1f || life.bodies[3].shape.center.y>9 ||
+            if(!life.grounded || life.feet.z< -43.1f || life.bodies[3].shape.center.y>crate_y-1 ||
                !finite3(life.agents[0].position)) success=false;
         }
         v.time=living?life.time:(float)atof(argv[1]);
