@@ -14,6 +14,8 @@ void test_scene(World *w) {
     assert(set_parent(w,a,b));
     w->local[b.id].scale=(Vec3){2,2,2};
     w->mask[a.id]|=BOX|LIGHT;
+    w->mask[b.id]|=COLLIDER;
+    w->body[b.id]=(Body){{1,2,3},{4,5,6},.5f,.8f};
     w->mesh[a.id]=1;
     w->material[a.id]=(Material){2,3,4};
     w->light[a.id]=(Light){{.5f,.3f,1},6};
@@ -27,6 +29,7 @@ void test_scene(World *w) {
     assert(!alive(w,a) && !alive(w,b) && alive(w,w->parent[a.id]));
     assert(w->global[a.id].position.z==10 && c.position.x==2 && c.pitch==.3f);
     assert(w->mesh[a.id]==5 && w->material[a.id].texture==6 && w->light[a.id].radius==6);
+    assert(w->body[b.id].velocity.z==6 && w->body[b.id].restitution==.8f);
     Entity keep=spawn(w,(Vec3){0});
     assert(keep.id==gap.id);
     FILE *f=_wfopen(file,L"rb+");

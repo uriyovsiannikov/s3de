@@ -11,12 +11,15 @@ typedef struct {
 } Record;
 _Static_assert(sizeof(Record)==112 && sizeof(Camera)==20,"Scene v1 layout");
 
+enum { WITH_BODIES=1 };
+_Static_assert(sizeof(Body)==32,"Scene physics extension");
+
 static inline bool valid_camera(Camera c) {
     return finite3(c.position) && isfinite(c.yaw) && isfinite(c.pitch);
 }
 static inline bool valid_record(const Record *v) {
     if(v->id>=CAPACITY || v->parent>CAPACITY || !(v->mask&POSITION) ||
-       (v->mask&~(POSITION|BOX|LIGHT))) return false;
+       (v->mask&~(POSITION|BOX|LIGHT|COLLIDER))) return false;
     if(v->mask&BOX) {
         Vec3 s=v->box.size;
         if(!finite3(s) || s.x<=0 || s.y<=0 || s.z<=0 || !isfinite(v->box.yaw) ||
