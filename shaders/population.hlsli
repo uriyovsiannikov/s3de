@@ -30,13 +30,14 @@ Vertex patchVS(uint v:SV_VertexID,uint i:SV_InstanceID) {
     Placement p=placements[id/offset];
     MeshVertex input=patches[(id%offset)*compact+v];
     float3 world=p.pos+turn(input.pos,p.yaw)*p.size;
+    if(outdoors && p.size<1) world.x+=input.pos.y*.12*sin(clockTime*2+p.pos.x+p.pos.z*.7);
     Vertex o=(Vertex)0;
     o.worldNormal=turn(input.normal,p.yaw);
     o.shadow=(world+o.worldNormal*.012);
     o.pos=mul(float4(world,1),view).xyz;
     o.normal=mul(o.worldNormal,(float3x3)view);
     o.surface=float4(0,.84,0,0);
-    o.color=p.color;
+    o.color=p.color*(input.uv.x>0?input.uv.x:1);
     o.clip=float4(o.pos.x/aspect,o.pos.y,o.pos.z-.1,o.pos.z);
     o.clip.xy+=jitter.xy*float2(2,-2)/resolution*o.clip.w;
     return o;
@@ -44,5 +45,6 @@ Vertex patchVS(uint v:SV_VertexID,uint i:SV_InstanceID) {
 float4 patchShadow(uint v:SV_VertexID,uint id:SV_InstanceID):SV_Position {
     Placement p=placements[id/offset];
     float3 local=patches[(id%offset)*compact+v].pos;
+    if(outdoors && p.size<1) p.pos.x+=local.y*.12*sin(clockTime*2+p.pos.x+p.pos.z*.7);
     return float4(lightSpace(p.pos+turn(local,p.yaw)*p.size,useHiZ),1);
 }
