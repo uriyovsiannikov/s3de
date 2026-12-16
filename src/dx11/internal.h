@@ -36,6 +36,7 @@ struct Renderer {
     ID3D11SamplerState *wrap;
     unsigned layers,allocated_layers;
     bool occupied[MAX_TEXTURES];
+    struct { unsigned target; float below; } lod[MAX_MESHES];
     Mesh meshes[MAX_MESHES];
     unsigned mesh_count;
     ID3D11Device *d;

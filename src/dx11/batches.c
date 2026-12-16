@@ -19,14 +19,18 @@ static void gather(void *ctx,unsigned group) {
         Vec3 center=transform_point(&r->view,model.position);
         float scale=affine_stretch(model);
         float radius=scale*r->meshes[w->mesh[i]].radius;
+        unsigned mesh=w->mesh[i];
+        float pixels=radius*r->height/(2*fmaxf(center.z,.1f));
+        while(r->lod[mesh].below>pixels) mesh=r->lod[mesh].target;
+        radius=r->meshes[mesh].radius*scale;
         r->visible[first+n]=in_frustum(center,radius,(float)r->width/r->height);
-        r->keys[first+n]=w->mesh[i];
+        r->keys[first+n]=mesh;
         Material mat=w->material[i];
         if(mat.texture>=r->layers || !r->occupied[mat.texture]) mat.texture=0;
         Surface surface=w->surface[i];
         if(!valid_surface(surface)) surface=default_surface();
         if(surface.normal_map>=r->layers || !r->occupied[surface.normal_map]) surface.normal_map=0;
-        r->scratch[first+n++]=(Instance){model,b.color,0,mat,0,surface};
+        r->scratch[first+n++]=(Instance){model,b.color,radius,mat,0,surface};
     }
     r->counts[group]=n;
 }

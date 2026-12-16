@@ -41,6 +41,9 @@ fail:
 void release_slot(Renderer *r,bool mesh,unsigned id) {
     if(!id) return;
     if(mesh && id<r->mesh_count) {
+        r->lod[id].below=0;
+        for(unsigned j=0;j<r->mesh_count;j++)
+            if(r->lod[j].target==id) r->lod[j].below=0;
         Mesh *m=&r->meshes[id];
         DROP(m->vertices); DROP(m->indices);
         *m=(Mesh){0};
@@ -49,4 +52,18 @@ void release_slot(Renderer *r,bool mesh,unsigned id) {
         r->occupied[id]=false;
         while(r->layers && !r->occupied[r->layers-1]) r->layers--;
     }
+}
+
+bool mesh_lod(Renderer *r,unsigned source,unsigned simplified,float threshold) {
+    if(source>=r->mesh_count || simplified>=r->mesh_count || !r->meshes[source].vertices ||
+       !r->meshes[simplified].vertices || !isfinite(threshold) || threshold<0) return false;
+    unsigned current=simplified;
+    if(threshold>0) for(;;) {
+        if(current==source) return false;
+        if(!r->lod[current].below) break;
+        current=r->lod[current].target;
+    }
+    r->lod[source].target=simplified;
+    r->lod[source].below=threshold;
+    return true;
 }

@@ -42,6 +42,7 @@ bool demo_assets(Renderer *r,World *w,const unsigned ids[LAMPS],unsigned floor_i
     paving=resource_acquire(manager,ASSET_TEXTURE,path,packed?L"paving.s3tex":NULL);
     if(!resources_wait(manager,lantern,10000) || !resources_wait(manager,paving,10000)) return false;
     unsigned id=resource_slot(manager,lantern),layer=resource_slot(manager,paving);
+    if(!mesh_lod(r,id,0,6)) return false;
     for(unsigned i=0;i<LAMPS;i++) {
         w->mesh[ids[i]]=id;
         w->box[ids[i]].size=(Vec3){.32f,.58f,.32f};
