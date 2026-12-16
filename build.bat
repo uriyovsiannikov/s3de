@@ -18,7 +18,6 @@ if exist out\s3de.lib del out\s3de.lib
 "%ZIG%" ar rcs out\s3de.lib %OBJECTS% || exit /b 1
 copy /y shaders\*.hlsl* out\ >nul || exit /b 1
 if not exist out\assets mkdir out\assets
-copy /y assets\* out\assets\ >nul || exit /b 1
 "%ZIG%" cc %CFLAGS% tools\pack.c %LIBS% -municode -s -o out\s3pack.exe || exit /b 1
 out\s3pack.exe mesh assets\lantern.obj out\assets\lantern.s3mesh || exit /b 1
 out\s3pack.exe texture assets\paving.bmp out\assets\paving.s3tex || exit /b 1
