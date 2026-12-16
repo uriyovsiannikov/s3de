@@ -23,6 +23,7 @@ void test_hierarchy(World *);
 void test_assets(Renderer *,World *,Arena *);
 void test_graphics(Renderer *,World *);
 void test_math(void);
+void test_nature(Renderer *,World *);
 void test_outdoor(Renderer *,World *,Jobs *);
 void test_stream(Renderer *,World *);
 void test_particles(Renderer *,World *);
@@ -100,6 +101,7 @@ int main(void) {
     test_particles(r,w);
     test_animation(r,w);
     test_outdoor(r,w,j);
+    test_nature(r,w);
     test_ui(r,w);
     test_growth(r,j);
     renderer_destroy(r);
