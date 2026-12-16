@@ -1,9 +1,11 @@
 #include "effects.h"
 #include "../src/animation/model.h"
 
+void test_glb(Arena *);
 void test_animation(Renderer *r,World *w) {
     Arena a;
     assert(arena_init(&a,256*1024));
+    test_glb(&a);
     const wchar_t *path=L"out/assets/moth.gltf";
     assert(!animation_load(&a,path,3) && a.used==0);
     AnimatedModel *m=animation_load(&a,path,0);
