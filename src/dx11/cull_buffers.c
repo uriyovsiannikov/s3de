@@ -25,6 +25,7 @@ fail:
     return false;
 }
 void cull_destroy(Culling *c) {
+    DROP(c->reduce);
     DROP(c->filter); DROP(c->visible); DROP(c->output);
     DROP(c->counts); DROP(c->indices); DROP(c->args);
 }

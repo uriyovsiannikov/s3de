@@ -31,4 +31,5 @@ struct Vertex {
 #include "post.hlsli"
 #include "occlusion.hlsli"
 #include "lighting.hlsli"
+#include "hiz.hlsli"
 #include "cull.hlsli"

@@ -2,6 +2,7 @@
 
 static void release_views(Renderer *r) {
     if(r->c) ID3D11DeviceContext_ClearState(r->c);
+    hiz_free(&r->cull.z);
     post_release_views(&r->post);
     DROP(r->target); DROP(r->color); DROP(r->z); DROP(r->depth);
     DROP(r->mask); DROP(r->tiles);
@@ -48,7 +49,7 @@ bool renderer_resize(Renderer *r,unsigned w,unsigned h) {
     CHECK(DEV(CreateShaderResourceView,(ID3D11Resource*)tex,NULL,&r->mask));
     CHECK(DEV(CreateUnorderedAccessView,(ID3D11Resource*)tex,NULL,&r->tiles));
     DROP(tex);
-    if(!post_resize(r,w,h)) goto fail;
+    if(!post_resize(r,w,h) || !hiz_resize(r,w,h)) goto fail;
     r->width=w; r->height=h;
     return true;
 fail:
