@@ -1,0 +1,57 @@
+#include "core/window.h"
+#include "assets/assets.h"
+#include "ui/ui.h"
+
+static int run(Editor *e,int show) {
+    if(e->smoke) return editor_smoke(e)?0:1;
+    ShowWindow(e->window,show==SW_SHOWNORMAL?SW_SHOWMAXIMIZED:show);
+    LARGE_INTEGER last,now,hz;
+    QueryPerformanceFrequency(&hz);
+    QueryPerformanceCounter(&last);
+    ULONGLONG period=GetTickCount64(),poll=period;
+    e->autosave=period+60000;
+    while(message_loop(e)) {
+        if(IsIconic(e->window)) { WaitMessage(); continue; }
+        QueryPerformanceCounter(&now);
+        float dt=fminf(.05f,(float)(now.QuadPart-last.QuadPart)/hz.QuadPart);
+        last=now;
+        if(!draw_view(e,dt)) return 1;
+        ULONGLONG tick=GetTickCount64();
+        e->frames++;
+        if(tick-period>=400) {
+            e->ms=(float)(tick-period)/e->frames;
+            e->fps=1000/e->ms;
+            e->frames=0;
+            period=tick;
+            InvalidateRect(e->window,NULL,FALSE);
+        }
+        if(tick-poll>=1200) { asset_poll(e); autosave(e); poll=tick; }
+    }
+    layout_save(e);
+    return 0;
+}
+int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
+    (void)prev;
+    SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    static Editor editor;
+    Editor *e=&editor;
+    e->smoke=strstr(args,"--smoke")!=NULL;
+    wchar_t exe[260];
+    if(!GetModuleFileNameW(NULL,exe,260) || !file_root(e->exe,exe) ||
+       !arena_init(&e->memory,24*1024*1024) || !open_window(e,app)) return 1;
+    Renderer *gpu=renderer_create(&e->memory,e->smoke?NULL:e->view,e->viewport.w,e->viewport.h);
+    int status=1;
+    if(gpu && editor_init(e,gpu) && file_join(e->scene.root,e->exe,L"Workspace")) {
+        CreateDirectoryW(e->scene.root,NULL);
+        refresh_files(e);
+        status=run(e,show);
+    }
+    if(status && !e->smoke) MessageBoxW(e->window,L"Could not initialize or render the scene.",L"S3DE Editor",MB_ICONERROR);
+    sim_end(&e->sim);
+    jobs_stop(e->jobs);
+    renderer_destroy(gpu);
+    fonts(e,false);
+    DestroyWindow(e->window);
+    arena_free(&e->memory);
+    return status;
+}
