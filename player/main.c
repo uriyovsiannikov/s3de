@@ -28,7 +28,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     bool test=strstr(args,"--smoke")!=NULL;
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     WNDCLASSW wc={.hInstance=app,.lpfnWndProc=proc,.lpszClassName=L"S3DE Player",
-        .hCursor=LoadCursorW(NULL,IDC_ARROW)};
+        .hIcon=LoadIconW(app,MAKEINTRESOURCEW(1)),.hCursor=LoadCursorW(NULL,IDC_ARROW)};
     if(!RegisterClassW(&wc)) return 1;
     HWND win=CreateWindowW(wc.lpszClassName,L"S3DE",WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,
         CW_USEDEFAULT,1280,720,NULL,NULL,app,NULL);

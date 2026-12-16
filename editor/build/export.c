@@ -39,7 +39,7 @@ bool build_game(Editor *e,wchar_t *dir,wchar_t *target) {
     if(p.debug?!sources(e,dir):(!file_join(archive,dir,name) || !package_game(root,archive))) return false;
     swprintf(name,80,L"%ls.exe",p.title);
     return file_join(source,e->exe,native?L"SamplePlayer.exe":L"Player.exe") &&
-        file_join(target,dir,name) && CopyFileW(source,target,TRUE);
+        file_join(target,dir,name) && CopyFileW(source,target,TRUE) && brand_game(target,&p);
 }
 bool export_game(Editor *e,wchar_t *dir) {
     wchar_t target[260];
