@@ -1,0 +1,12 @@
+#pragma once
+#include "jobs.h"
+#include "world.h"
+#include "camera.h"
+#include "profile.h"
+
+Renderer *renderer_create(Arena *, void *hwnd, unsigned width, unsigned height);
+bool renderer_resize(Renderer *, unsigned width, unsigned height);
+bool render_camera(Renderer *, World *, Jobs *, Camera);
+bool render(Renderer *, World *, Jobs *, Vec3 camera);
+bool renderer_probe(Renderer *, unsigned *center_rgba);
+void renderer_destroy(Renderer *);

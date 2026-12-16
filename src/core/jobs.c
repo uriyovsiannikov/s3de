@@ -1,6 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#include "s3de.h"
+#include "s3de/jobs.h"
 
 struct Jobs {
     HANDLE threads[16];

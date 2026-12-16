@@ -1,6 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#include "s3de.h"
+#include "s3de/arena.h"
 
 bool arena_init(Arena *a,size_t n) {
     *a=(Arena){VirtualAlloc(NULL,n,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE),0,n};
