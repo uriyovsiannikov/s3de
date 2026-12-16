@@ -17,13 +17,18 @@ const Header *map_binary(const wchar_t *path,unsigned type) {
     const Header *h=MapViewOfFile(mapping,FILE_MAP_READ,0,0,0);
     CloseHandle(mapping);
     if(!h) return NULL;
-    if(h->magic==S3_MAGIC && h->version==S3_VERSION && h->type==type &&
-       !h->reserved && h->bytes==size.LowPart-sizeof(Header)) {
-        uint32_t hash=hash_block(2166136261u,(Block){h,offsetof(Header,checksum)});
-        if(hash_block(hash,(Block){h+1,h->bytes})==h->checksum) return h;
-    }
+    if(valid_binary(h,size.LowPart,type)) return h;
     close_binary(h);
     return NULL;
+}
+bool valid_binary(const Header *h,size_t size,unsigned type) {
+    if(size<sizeof(Header)) return false;
+    if(h->magic==S3_MAGIC && h->version==S3_VERSION && h->type==type &&
+       !h->reserved && h->bytes==size-sizeof(Header)) {
+        uint32_t hash=hash_block(2166136261u,(Block){h,offsetof(Header,checksum)});
+        if(hash_block(hash,(Block){h+1,h->bytes})==h->checksum) return true;
+    }
+    return false;
 }
 void close_binary(const Header *h) {
     if(h) UnmapViewOfFile(h);

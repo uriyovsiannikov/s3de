@@ -8,3 +8,6 @@ typedef struct {
 } MeshData;
 bool decode_obj(Arena *temp,const wchar_t *path,MeshData *out);
 bool decode_image(const wchar_t *path,uint32_t *pixels);
+
+typedef struct { MeshData mesh; const uint32_t *pixels; } Decoded;
+bool decode_binary(const void *blob,size_t bytes,bool mesh,Decoded *result);

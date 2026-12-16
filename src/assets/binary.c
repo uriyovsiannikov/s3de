@@ -1,3 +1,4 @@
+#include "decode.h"
 #include "s3de/binary.h"
 #include "../io/container.h"
 
@@ -26,4 +27,19 @@ unsigned texture_load_binary(Renderer *r,const wchar_t *path) {
         layer=texture_upload(r,(const uint32_t*)(h+1));
     close_binary(h);
     return layer;
+}
+
+bool decode_binary(const void *blob,size_t bytes,bool mesh,Decoded *result) {
+    const Header *h=blob;
+    if(!valid_binary(h,bytes,mesh?S3_MESH:S3_RGBA)) return false;
+    if(mesh) {
+        size_t size=h->count*sizeof(MeshVertex)+h->extra*sizeof(unsigned);
+        if(size!=h->bytes || !h->count || !h->extra || h->extra%3) return false;
+        const MeshVertex *v=(const MeshVertex*)(h+1);
+        result->mesh=(MeshData){v,(const unsigned*)(v+h->count),h->count,h->extra};
+    } else {
+        if(h->count!=TEX_SIZE || h->extra!=TEX_SIZE || h->bytes!=TEX_SIZE*TEX_SIZE*4) return false;
+        result->pixels=(const uint32_t*)(h+1);
+    }
+    return true;
 }
