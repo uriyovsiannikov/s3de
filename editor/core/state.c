@@ -24,7 +24,7 @@ bool editor_init(Editor *e,Renderer *gpu) {
     e->doc=TAKE(a,Document,1);
     if(!e->scene.world || !e->play.world || !e->jobs || !e->doc || !debug_reserve(gpu,16384)) return false;
     e->physics=physics_create(a,e->scene.world);
-    for(int i=0;i<HISTORY;i++) if(!(e->history.states[i]=TAKE(a,Document,1))) return false;
+    for(int i=0;i<HISTORY;i++) if(!(e->history.states[i]=arena_column(a,sizeof(Document)))) return false;
     e->asset=-1;
     e->axis=-1;
     e->tool=MOVE_TOOL;

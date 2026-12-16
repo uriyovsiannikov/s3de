@@ -15,12 +15,13 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     HWND win=CreateWindowW(wc.lpszClassName,L"S3DE",WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,
         CW_USEDEFAULT,1280,720,NULL,NULL,app,NULL);
     Arena a;
-    if(!win || !arena_init(&a,8*1024*1024)) return 1;
+    if(!win || !arena_init(&a,32*1024*1024)) return 1;
     Document *d=TAKE(&a,Document,1);
-    Stage stage={.world=world_create_limit(&a,OBJECTS),.arena=&a};
+    static Stage stage;
+    stage=(Stage){.world=world_create_limit(&a,OBJECTS),.arena=&a};
     Renderer *gpu=stage.gpu=renderer_create(&a,win,1280,720);
     wchar_t exe[260],file[260];
-    Simulation sim={0};
+    static Simulation sim;
     int result=1;
     if(!gpu || !stage.world || !GetModuleFileNameW(NULL,exe,260) ||
        !file_root(stage.root,exe) || !file_join(file,stage.root,L"game.s3project") ||

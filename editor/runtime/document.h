@@ -1,7 +1,7 @@
 #pragma once
 #include "s3de.h"
 
-enum { OBJECTS=512, NO_ID=OBJECTS, STEPS=12, TILE_SIDE=17 };
+enum { OBJECTS=16384, NO_ID=OBJECTS, STEPS=12, TILE_SIDE=17 };
 enum { CUSTOM, ALPINE, HARBOR, MERIDIAN };
 typedef struct {
     unsigned mask,parent;
@@ -46,3 +46,8 @@ unsigned stage_mesh(Stage *,const wchar_t *,bool texture);
 void stage_clear(Stage *);
 bool stage_terrain(Stage *,const float *);
 bool stage_reload(Stage *);
+static inline unsigned document_bytes(const Document *d) {
+    unsigned n=OBJECTS;
+    while(n && !d->items[n-1].mask) n--;
+    return (unsigned)(offsetof(Document,items)+n*sizeof(Object));
+}

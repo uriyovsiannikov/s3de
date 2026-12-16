@@ -16,7 +16,7 @@ static unsigned read_ids(Editor *e,Area rect,bool *seen) {
     for(int row=0;row<bottom-y;row++) {
         const float *data=(const float*)((BYTE*)m.pData+row*m.RowPitch);
         for(int col=0;col<right-x;col++) {
-            unsigned id=((unsigned)data[col*2]&1023u)-1;
+            unsigned id=((unsigned)data[col*2]&32767u)-1;
             if(id>=OBJECTS || !e->doc->items[id].mask) continue;
             if(first==NO_ID) first=id;
             if(seen) seen[id]=true;

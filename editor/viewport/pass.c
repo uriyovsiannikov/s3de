@@ -15,7 +15,7 @@ static void draw_shape(Editor *e,Renderer *r,unsigned i) {
     Affine a=affine_join(w->global[k],local);
     unsigned code=i+1;
     if(!e->running) for(unsigned j=i;j<OBJECTS;j=e->doc->items[j].parent) {
-        if(e->selected[j]) { code+=1024; break; }
+        if(e->selected[j]) { code+=32768; break; }
     }
     ShapeData data={.x=a.x,.y=a.y,.z=a.z,.origin=a.position,.code=code,
         .emission=w->material[k].emission,.tint=b.color};

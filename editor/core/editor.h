@@ -37,7 +37,7 @@ typedef struct { wchar_t name[80]; unsigned kind;
 typedef struct { unsigned opcode,field; float value; } NodeEdit;
 typedef struct {
     Document *states[HISTORY];
-    unsigned first,count,position;
+    unsigned first,count,position,sizes[HISTORY];
 } History;
 typedef struct {
     struct Preferences {

@@ -36,6 +36,6 @@ float4 screenPS(float4 p:SV_Position):SV_Target {
     int2 u=int2(r,0);
     float edge=max(max(identity.Load(int3(at+u,0)).x,identity.Load(int3(at-u,0)).x),
                    max(identity.Load(int3(at+u.yx,0)).x,identity.Load(int3(at-u.yx,0)).x));
-    if(center.x<1024 && edge>=1024) return float4(1,.66,.16,1);
+    if(center.x<32768 && edge>=32768) return float4(1,.66,.16,1);
     return color;
 }

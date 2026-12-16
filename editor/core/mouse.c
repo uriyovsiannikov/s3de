@@ -98,7 +98,7 @@ static void wheel(Editor *e,int x,int y,int step) {
         if(p<0) return;
         int maxrow=p==PROJECT?max(0,(e->file_count-1)/max(1,(e->docks[k].w-12)/119)):
             p==SCRIPT?max(0,((int)e->node_count-1)/max(1,(e->docks[k].w-12)/151)):
-            p==CONSOLE?max(0,(int)min(e->logged,LOGS)-1):p==MATERIALS?10/max(1,min(5,(e->docks[k].w-12)/151)):512;
+            p==CONSOLE?max(0,(int)min(e->logged,LOGS)-1):p==MATERIALS?10/max(1,min(5,(e->docks[k].w-12)/151)):OBJECTS;
         e->scroll[p]=min(maxrow,max(0,e->scroll[p]+step*(p==TREE || p==INSPECTOR?2:1)));
     }
 }
