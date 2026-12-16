@@ -41,8 +41,11 @@ int main(void) {
     Renderer *r=renderer_create(&a,NULL,960,540);
     unsigned ids[LAMPS];
     bool ok=r && w && scene(r,w,ids);
+    Physics *physics=ok?physics_create(&a,w):NULL;
+    ok=physics!=NULL;
     if(ok) {
-        animate(w,ids,1.3f);
+        for(int tick=0;tick<156;tick++) physics_step(physics,(Vec3){0,-12,0});
+        animate(w,ids,156*PHYSICS_DT);
         Camera cam={{0,5,-6},0,-.23f};
         ok=render_camera(r,w,NULL,cam) && write_frame(r,"out/frame.bmp");
     }
