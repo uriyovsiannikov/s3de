@@ -27,6 +27,7 @@ Renderer *renderer_create(Arena *a,void *hwnd,unsigned w,unsigned h) {
     D3D11_SHADER_RESOURCE_VIEW_DESC sv={.ViewDimension=D3D11_SRV_DIMENSION_BUFFER,.Buffer.NumElements=CAPACITY};
     CHECK(DEV(CreateShaderResourceView,(ID3D11Resource*)r->instances,&sv,&r->objects));
     if(!renderer_resize(r,w,h)) goto fail;
+    timer_init(r);
     return r;
 fail:
     renderer_destroy(r);

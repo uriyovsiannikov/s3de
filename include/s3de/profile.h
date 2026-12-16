@@ -6,3 +6,10 @@ typedef struct {
     unsigned submitted,visible,draws,triangles,lights,post_draws,indirect;
 } FrameStats;
 FrameStats renderer_stats(const Renderer *);
+
+enum { PASS_SHADOW, PASS_DEPTH, PASS_LIGHTS, PASS_SHADING, PASS_POST, PASS_COUNT };
+typedef struct {
+    double cpu[PASS_COUNT],gpu[PASS_COUNT];
+    uint64_t frame;
+} Timeline;
+Timeline renderer_timeline(const Renderer *);
