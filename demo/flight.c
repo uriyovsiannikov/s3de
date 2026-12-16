@@ -70,8 +70,8 @@ bool flight_frame(Renderer *r,World *w,float t) {
         if(w->mesh[b->id]!=b->mesh || !(w->mask[b->id]&BOX)) continue;
         w->local[b->id].position=position(i,t);
         w->local[b->id].rotation=axis_angle((Vec3){0,0,1},.28f*sinf(t*2+i*3));
-        if(dt && (!animation_sample(b->model,0,t*1.65f+i*.41f,true) ||
-                  !animation_update(r,b->mesh,b->model))) return false;
+        if(dt && (!animation_pose(b->model,0,t*1.65f+i*.41f,true) ||
+                  !animation_gpu(r,b->mesh,b->model))) return false;
     }
     previous=t;
     return particles_submit(r,pool);
