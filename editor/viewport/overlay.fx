@@ -14,8 +14,8 @@ float lines(float2 planeUV,float spacing) {
 }
 float4 floorGrid(float2 xy,float depth) {
     float2 ndc=(xy-dimensions*.5)*float2(2,-2)/dimensions.y;
-    float3 origin=eye+mul(float3(ndc*ortho,0),(float3x3)view);
-    float3 dir=mul(float3(ortho>0?float2(0,0):ndc,1),(float3x3)view);
+    float3 origin=eye+mul((float3x3)view,float3(ndc*ortho,0));
+    float3 dir=mul((float3x3)view,float3(ortho>0?float2(0,0):ndc,1));
     float z=(.285-origin.y)/(abs(dir.y)<1e-6?1e-6:dir.y);
     float2 planeUV=origin.xz+z*dir.xz;
     float scale=log10(max(1e-5,(ortho>0?ortho:z)*100/dimensions.y));
