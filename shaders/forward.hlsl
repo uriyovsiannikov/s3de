@@ -48,6 +48,7 @@ struct Vertex {
 #include "lines.hlsli"
 #include "sparks.hlsli"
 #include "population.hlsli"
+#include "waves.hlsli"
 #include "outdoor.hlsli"
 #include "temporal.hlsli"
 #include "skin.hlsli"

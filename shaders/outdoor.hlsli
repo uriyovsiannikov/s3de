@@ -11,6 +11,7 @@ float3 skyColor(float3 d) {
 }
 #include "reflection.hlsli"
 #include "volume.hlsli"
+#include "lake.hlsli"
 float4 outdoorPS(Screen s):SV_Target {
     float3 ray=worldRay(s.uv);
     float depth=sceneDepth(s.uv);
@@ -25,7 +26,7 @@ float4 outdoorPS(Screen s):SV_Target {
         color=lerp(color,light,opaque.a);
     }
     if(waterEnabled && ray.y<-.00001 && camera.y>waterLevel) {
-        float z=(waterLevel-camera.y)/ray.y;
+        float z=lakeDepth(ray);
         if(z<depth) {
             color=lake(ray,z,s.uv);
             depth=z;

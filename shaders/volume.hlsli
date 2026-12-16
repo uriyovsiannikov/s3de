@@ -4,7 +4,7 @@ float volumeDepth(int2 pixel) {
     float z=.1/max(.000001,1-depthTex.Load(int3(pixel,0)));
     float3 ray=worldRay((pixel+.5)/resolution);
     if(waterEnabled && ray.y<-.00001 && camera.y>waterLevel)
-        z=min(z,(waterLevel-camera.y)/ray.y);
+        z=min(z,lakeDepth(ray));
     return z;
 }
 float volumeShadow(float3 p,float distance) {
