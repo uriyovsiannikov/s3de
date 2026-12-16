@@ -1,5 +1,6 @@
 #pragma once
 #include "arena.h"
+#include "jobs.h"
 #include "body.h"
 #include "material.h"
 
@@ -47,6 +48,7 @@ void despawn(World *, Entity);
 #define ENTITY_NONE ((Entity){UINT32_MAX,0})
 bool set_parent(World *,Entity child,Entity parent);
 bool update_transforms(World *);
+bool update_transforms_parallel(World *,Jobs *);
 
 bool world_sync(World *);
 EntityRange archetype(const World *,unsigned exact_mask);

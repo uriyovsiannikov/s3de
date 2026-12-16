@@ -73,6 +73,8 @@ int main(void) {
         Entity e=spawn(w,(Vec3){i,0,0});
         assert(e.id==i && alive(w,e));
     }
+    Jobs *workers=jobs_create(&a,4);
+    assert(workers);
     double created=cpu_ms();
     assert(update_transforms(w) && archetype(w,POSITION).count==1000000);
     assert(w->global[999999].position.x==999999);
@@ -80,6 +82,16 @@ int main(void) {
     for(unsigned i=0;i<10;i++) assert(update_transforms(w) && !w->recomputed);
     printf("Million ECS: spawn %.2f initial %.2f cached %.2f ms\n",
            created-start,synced-created,(cpu_ms()-synced)/10);
+    double parallel=cpu_ms();
+    for(unsigned i=0;i<10;i++) assert(update_transforms_parallel(w,workers) && !w->recomputed);
+    printf("Four-worker cached transforms %.2f ms\n",(cpu_ms()-parallel)/10);
+    Entity root={999999,w->generation[999999]},child={0,w->generation[0]};
+    assert(set_parent(w,child,root));
+    w->local[root.id].position.x=5;
+    assert(update_transforms_parallel(w,workers) && w->recomputed==2 && w->global[0].position.x==5);
+    w->local[root.id].scale.y=NAN;
+    assert(!update_transforms_parallel(w,workers));
+    jobs_stop(workers);
     memory("Million ECS");
     arena_free(&a);
     return arena_check()?0:1;

@@ -12,12 +12,57 @@ bool set_parent(World *w,Entity child,Entity parent) {
     return true;
 }
 
-bool update_transforms(World *w) {
+enum { UNSEEN, VISITING, DONE, CHANGED };
+typedef struct {
+    World *world;
+    unsigned changed[32],children[32];
+    bool invalid[32];
+} RootBatch;
+static void roots(void *context,unsigned lane) {
+    RootBatch *batch=context;
+    World *w=batch->world;
+    unsigned n=w->groups.begin[ARCHETYPES];
+    unsigned begin=lane*n/32,end=(lane+1)*n/32;
+    unsigned changed=0,children=0;
+    for(unsigned row=begin;row<end;row++) {
+        unsigned i=w->groups.entities[row];
+        if(w->parent[i].id!=UINT32_MAX) { children++; continue; }
+        if(w->cached[i] && w->cached_parent[i].id==UINT32_MAX &&
+           !memcmp(w->cached_local+i,w->local+i,sizeof(Transform))) {
+            w->state[i]=DONE;
+            continue;
+        }
+        if(!affine_local(w->local[i],w->global+i) || !finite3(w->global[i].x) ||
+           !finite3(w->global[i].y) || !finite3(w->global[i].z)) {
+            batch->invalid[lane]=true;
+            return;
+        }
+        w->cached_local[i]=w->local[i];
+        w->cached_parent[i]=w->parent[i];
+        w->cached[i]=1;
+        w->state[i]=CHANGED;
+        changed++;
+    }
+    batch->changed[lane]=changed;
+    batch->children[lane]=children;
+}
+bool update_transforms(World *w) { return update_transforms_parallel(w,NULL); }
+bool update_transforms_parallel(World *w,Jobs *jobs) {
     if(!world_sync(w)) goto invalid;
-    enum { UNSEEN, VISITING, DONE, CHANGED };
     unsigned char *state=w->state;
     memset(state,0,w->capacity);
     w->recomputed=0;
+    if(w->groups.begin[ARCHETYPES]>=8192) {
+        RootBatch batch={.world=w};
+        jobs_run(jobs,roots,&batch,32);
+        unsigned children=0;
+        for(unsigned i=0;i<32;i++) {
+            if(batch.invalid[i]) goto invalid;
+            children+=batch.children[i];
+            w->recomputed+=batch.changed[i];
+        }
+        if(!children) return true;
+    }
     unsigned *path=w->path;
     for(unsigned row=0;row<w->groups.begin[ARCHETYPES];row++) {
         unsigned i=w->groups.entities[row];
