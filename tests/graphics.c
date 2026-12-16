@@ -17,7 +17,7 @@ void test_graphics(Renderer *r,World *w) {
     w->box[0]=(Box){{5,1,5},0,{1,1,1}};
     unsigned lit=sample(r,w,top)&255;
     w->mask[1]=POSITION|BOX;
-    w->position[1]=(Vec3){1.5f,3,-.75f};
+    w->position[1]=(Vec3){1.6f,3.2f,-.8f};
     w->box[1]=(Box){{.24f,.24f,.24f},0,{1,1,1}};
     unsigned shade=sample(r,w,top)&255;
     FrameStats stats=renderer_stats(r);
