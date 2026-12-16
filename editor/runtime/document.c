@@ -37,6 +37,10 @@ bool document_valid(const Document *d) {
 bool stage_apply(Stage *s,const Document *d) {
     if(!s || !document_valid(d)) return false;
     World *w=s->world;
+    for(unsigned i=0;i<OBJECTS;i++) if(d->items[i].mask && d->items[i].terrain) {
+        if(!stage_terrain(s,d->heights)) return false;
+        break;
+    }
     world_reset(w);
     for(unsigned i=0;i<OBJECTS;i++) {
         const Object *o=d->items+i;

@@ -37,3 +37,6 @@ bool stage_read(const wchar_t *,Document *);
 bool stage_write(const wchar_t *,const Document *);
 bool file_join(wchar_t *,const wchar_t *,const wchar_t *);
 bool file_root(wchar_t *,const wchar_t *);
+unsigned stage_mesh(Stage *,const wchar_t *,bool texture);
+void stage_clear(Stage *);
+bool stage_terrain(Stage *,const float *);
