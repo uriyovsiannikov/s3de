@@ -28,6 +28,7 @@ if not exist out\assets mkdir out\assets
 out\s3pack.exe mesh assets\lantern.obj out\assets\lantern.s3mesh || exit /b 1
 out\s3pack.exe texture assets\paving.bmp out\assets\paving.s3tex || exit /b 1
 out\s3pack.exe pak out\assets\demo.s3pak out\assets\lantern.s3mesh out\assets\paving.s3tex || exit /b 1
+if /i "%~1"=="shader-test" goto shader-test
 if /i "%~1"=="capture" goto capture
 if /i "%~1"=="test" goto test
 set "DEMO=S3DE"
@@ -45,4 +46,10 @@ exit /b %errorlevel%
 :benchmark
 "%ZIG%" cc %CFLAGS% tools\bench.c %LIBS% -o out\bench.exe || exit /b 1
 out\bench.exe %2
+exit /b %errorlevel%
+:shader-test
+if not exist out\shader-test mkdir out\shader-test
+copy /y shaders\*.hlsl* out\shader-test\ >nul || exit /b 1
+"%ZIG%" cc %CFLAGS% tests\shader_reload.c %LIBS% -o out\shader-test\reload.exe || exit /b 1
+out\shader-test\reload.exe
 exit /b %errorlevel%
