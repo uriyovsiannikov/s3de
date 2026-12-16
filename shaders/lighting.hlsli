@@ -15,6 +15,10 @@ float4 psMain(Vertex v):SV_Target {
     float3 base=lerp(encoded/12.92,pow(saturate((encoded+.055)/1.055),2.4),step(.04045,encoded))*v.color;
     if(outdoors && v.material.w<0 && !d.base)
         base=terrainColor(camera+mul((float3x3)view,v.pos),normalize(v.worldNormal));
+    if(v.material.w< -1.5) {
+        float3 biome=lerp(float3(.55,.35,.13),float3(.047,.23,.055),v.material.x);
+        base=lerp(biome,float3(.34,.24,.14),saturate(v.material.y*1.6));
+    }
     [loop] for(uint decal=0;decal<projectionCount;decal++) {
         Projection p=projections[decal];
         float3 local=(camera+mul((float3x3)view,v.pos)-p.center)/p.extent;
