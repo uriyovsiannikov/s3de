@@ -6,7 +6,7 @@ if not exist "%ZIG%" where "%ZIG%" >nul 2>nul || for /d %%D in ("%ProgramFiles%\
 if not exist out mkdir out
 set "ZIG_GLOBAL_CACHE_DIR=%CD%\out\cache"
 set "ZIG_LOCAL_CACHE_DIR=%CD%\out\local"
-set "CFLAGS=-target x86_64-windows-gnu -std=c17 -D_WIN32_WINNT=0x0A00 -Iinclude -Wall -Wextra -Werror -Os -g0"
+set "CFLAGS=-target x86_64-windows-gnu -std=c17 -Iinclude -Wall -Wextra -Werror -Os -g0"
 if /i "%~1"=="game" goto game
 set "ENGINE=s3de"
 if /i "%~1"=="bench" (
