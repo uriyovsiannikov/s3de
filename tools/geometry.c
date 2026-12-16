@@ -60,6 +60,9 @@ void measure_geometry(Arena *a,Renderer *r,World *w,Placement *items) {
     assert(load_level(s,r,3)==3);
     FILE *f=_wfopen(path,L"r+b");
     assert(f && !fseek(f,-1,SEEK_END) && fputc(1,f)==1 && !fclose(f));
-    assert(load_level(s,r,4)==-1 && count_visible(r,w,16)==4);
+    int result=load_level(s,r,4);
+    unsigned fallback=count_visible(r,w,16);
+    fprintf(stderr,"damaged page result %d, fallback %u\n",result,fallback);
+    assert(result==-1 && fallback==4);
     geometry_close(s);
 }
