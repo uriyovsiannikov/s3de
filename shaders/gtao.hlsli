@@ -21,7 +21,7 @@ float groundTruthAO(int2 pixel,float3 p,float3 n) {
     float3 eye=-normalize(p);
     float radius=clamp(.5*resolution.y/p.z,3,56);
     float total=0,unoccluded=0;
-    float angle=frac(dot(float2(pixel/2),float2(.25,.5)))*1.04719755;
+    float angle=frac(dot(float2(pixel)*.5,float2(.25,.5)))*1.04719755;
     float2 axis=float2(cos(angle),sin(angle));
     [unroll] for(int i=0;i<3;i++) {
         float3 plane=normalize(cross(eye,float3(axis.x,-axis.y,0)));
