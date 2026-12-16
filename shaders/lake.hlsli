@@ -1,3 +1,18 @@
+float lakeSun(float3 p,float distance) {
+    uint slice=distance<30?0:distance<105?1:2;
+    float3 q=lightSpace(p,slice);
+    if(any(abs(q.xy)>1)) return 1;
+    float2 uv=q.xy*float2(.5,-.5)+.5;
+    float extent=slice==0?32:slice==1?112:448;
+    float radius=clamp(.004*distance,.12,1.3)/(2*extent);
+    float lit=0;
+    [unroll] for(int y=-1;y<=1;y++) [unroll] for(int x=-1;x<=1;x++) {
+        float2 tap=uv+float2(x,y)*radius;
+        lit+=shadowMap.SampleCmpLevelZero(depthCompare,float3(tap,slice),q.z-.00008)
+             *(2-abs(x))*(2-abs(y))*.0625;
+    }
+    return lit;
+}
 float3 lake(float3 ray,float z,float2 uv) {
     float3 p=camera+ray*z;
     float3 d=normalize(ray);
@@ -22,8 +37,8 @@ float3 lake(float3 ray,float z,float2 uv) {
     float3 trans=exp(-column*attenuation);
     float3 bentTrans=exp(-max(0,p.y-floorPoint.y)*attenuation);
     float daylight=saturate(sun.y*3);
-    float lit=volumeShadow(p,length(ray)*z)*daylight*(1-.82*clouds);
-    float3 deep=float3(.009,.109,.137)*(.055+.33*daylight+.62*lit);
+    float lit=lakeSun(p,length(ray)*z)*daylight*(1-.82*clouds);
+    float3 deep=float3(.009,.109,.137)*(.055+.52*daylight+.43*lit);
     float3 body=lerp(lerp(deep,clearBottom,trans),lerp(deep,bentBottom,bentTrans),weight);
     float fresnel=.0204+.9796*pow(1-saturate(dot(-d,n)),5);
     float spec=pow(saturate(dot(reflected,normalize(sun))),lerp(640,125,rain));
