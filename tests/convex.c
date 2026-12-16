@@ -1,4 +1,4 @@
-#include "s3de/convex.h"
+#include "../src/physics/convex.h"
 #include <stdio.h>
 #undef NDEBUG
 #include <assert.h>
@@ -12,6 +12,9 @@ static void reference_pairs(void) {
         b.center=(Vec3){1.64f*sinf(t),1.24f*cosf(t*1.63f),.8f*sinf(t*3.1f)};
         float length=sqrtf(dot3(b.center,b.center));
         a.type=b.type=SHAPE_SPHERE;
+        Support simplex[4];
+        Vec3 axis;
+        assert(gjk(&a,&b,simplex,&axis)==(length<1.5f));
         bool contact=convex_contact(&a,&b,&c);
         if(contact!=(length<1.5f)) fprintf(stderr,"Sphere case %u distance %g\n",i,length);
         assert(contact==(length<1.5f));
