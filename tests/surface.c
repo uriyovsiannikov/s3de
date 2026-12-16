@@ -33,7 +33,7 @@ void test_surface(Renderer *r,World *w) {
     unsigned open=red_pixel(r,w,camera,settings);
     settings.occlusion=1;
     unsigned contact=red_pixel(r,w,camera,settings);
-    printf("SSAO: %u -> %u\n",open,contact);
+    printf("GTAO: %u -> %u\n",open,contact);
     fflush(stdout);
     assert(contact+4<open && renderer_stats(r).post_draws==2);
 
