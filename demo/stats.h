@@ -1,5 +1,6 @@
 #pragma once
 #include <windows.h>
+#include <wchar.h>
 #include "s3de/profile.h"
 
 static inline void update_title(HWND window,FrameStats frame,double dt) {
