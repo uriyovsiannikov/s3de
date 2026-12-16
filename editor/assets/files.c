@@ -9,6 +9,7 @@ static unsigned kind(const wchar_t *s) {
     if(IS(".bmp") || IS(".png") || IS(".jpg") || IS(".jpeg") || IS(".s3tex")) return IMAGE_FILE;
     if(IS(".s3mat") || IS(".s3surface")) return MATERIAL_FILE;
     if(IS(".s3s")) return SCRIPT_FILE;
+    if(IS(".s3prefab")) return PREFAB_FILE;
     if(IS(".s3project")) return SCENE_FILE;
     return 0;
 #undef IS
@@ -69,6 +70,7 @@ void attach_asset(Editor *e,int index) {
     wchar_t path[260];
     if(!file_join(path,e->scene.root,item->name)) return;
     e->previewing=false;
+    if(item->kind==PREFAB_FILE) { prefab(e,SPAWN_PREFAB,item->name); return; }
     if(item->kind==SCENE_FILE) {
         if(confirm_discard(e) && !project_load(e,path)) notice(e,L"Project load failed");
         return;

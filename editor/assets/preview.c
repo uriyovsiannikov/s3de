@@ -28,8 +28,8 @@ void asset_panel(Editor *e,Area a) {
         button(e,(Area){a.x+300,a.y+7,111,26},L"Edit script",OPEN_FILE,e->asset,false);
     if(a.w>530) label(e,(Area){a.x+420,a.y+7,a.w-432,26},e->scene.root,DIM,e->small,DT_RIGHT);
     int cols=max(1,(a.w-12)/119);
-    static const wchar_t *types[]={L"",L"Mesh",L"Texture",L"Material",L"Script",L"Project"};
-    static const unsigned inks[]={0,ACCENT,GREEN,AMBER,0xc19aff,BLUE};
+    static const wchar_t *types[]={L"",L"Mesh",L"Texture",L"Material",L"Script",L"Project",L"Prefab"};
+    static const unsigned inks[]={0,ACCENT,GREEN,AMBER,0xc19aff,BLUE,0x68dcd8};
     for(int i=0;i<e->file_count;i++) {
         int x=a.x+10+i%cols*119,y=a.y+43+(i/cols-e->scroll[PROJECT])*100;
         if(y<a.y+43 || y+85>a.y+a.h) continue;
@@ -38,7 +38,7 @@ void asset_panel(Editor *e,Area a) {
         round_box(e,item,e->asset==i?ACTIVE:inside(item,e->mx,e->my)?HOVER:RAISED,5);
         int k=f->kind;
         if(k!=IMAGE_FILE || !thumbnail(e,f,x+39,y+5))
-            icon(e,k==MODEL_FILE?LOGO_ICON:k==IMAGE_FILE?LAND_ICON:k==MATERIAL_FILE?BULB:PAGE_ICON,x+55,y+20,inks[k]);
+            icon(e,k==MODEL_FILE || k==PREFAB_FILE?LOGO_ICON:k==IMAGE_FILE?LAND_ICON:k==MATERIAL_FILE?BULB:PAGE_ICON,x+55,y+20,inks[k]);
         label(e,(Area){x+5,y+36,101,24},f->name,TEXT,e->font,DT_CENTER);
         label(e,(Area){x+2,y+60,107,20},types[k],inks[k],e->small,DT_CENTER);
         hit(e,item,ASSET,i);

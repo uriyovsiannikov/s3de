@@ -12,7 +12,9 @@ void menu(Editor *e,int kind,int x,int y) {
         ARG("Assets",PANEL_TAB,PROJECT),ARG("Console",PANEL_TAB,CONSOLE),ARG("Profiler",PANEL_TAB,PROFILER),
         ITEM("Grid\tG",GRID),ITEM("Orthographic / perspective",ORTHOGRAPHIC),ITEM("Reset layout",RESET_LAYOUT),{0}};
     static const Choice scene[]={ITEM("Cube",ADD_BOX),ITEM("Point light",ADD_LIGHT),ITEM("Empty group",ADD_GROUP),
-        ITEM("Terrain",ADD_TERRAIN),ITEM("Focus selection\tF",FOCUS),ITEM("Use scene camera for game",USE_CAMERA),{0}};
+        ITEM("Terrain",ADD_TERRAIN),ITEM("Focus selection\tF",FOCUS),ITEM("Use scene camera for game",USE_CAMERA),
+        ITEM("Create prefab",MAKE_PREFAB),ITEM("Apply to prefab",APPLY_PREFAB),
+        ITEM("Revert instance",REVERT_PREFAB),ITEM("Unlink prefab",UNLINK_PREFAB),{0}};
     static const Choice build[]={ITEM("Build game",EXPORT_GAME),ITEM("Play\tF5",PLAY),ITEM("Pause",PAUSE),
         ITEM("Single frame",STEP),ITEM("Stop\tShift+F5",STOP),{0}};
     static const Choice tools[]={ARG("Material editor",PANEL_TAB,MATERIALS),ARG("Terrain editor",PANEL_TAB,LANDSCAPE),
