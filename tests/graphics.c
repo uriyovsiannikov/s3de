@@ -45,5 +45,5 @@ void test_graphics(Renderer *r,World *w) {
     unsigned pixel=sample(r,w,(Camera){0});
     printf("Textured triangle ABGR %08x\n",pixel);
     fflush(stdout);
-    assert(pixel==0xff00ff00);
+    assert(((pixel>>8)&255)>220 && (pixel&255)<40 && ((pixel>>16)&255)<40);
 }
