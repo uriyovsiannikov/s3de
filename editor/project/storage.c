@@ -32,9 +32,10 @@ static bool store_maps(Editor *e,const wchar_t *root,Project *p,Document *scratc
         }
         if(game && d->generator) *native=true;
         if(game && !runtime_assets(e,d->generator,root)) return false;
-        if(!dependencies(e,d,root,!game)) return false;
+        if(!game && !dependencies(e,d,root,true)) return false;
         if(game) {
             if(d!=scratch) memcpy(scratch,d,sizeof(*d));
+            if(!cook_scene(e,scratch,root)) return false;
             for(unsigned k=0;k<OBJECTS;k++) *scratch->items[k].prefab=0;
             d=scratch;
         }

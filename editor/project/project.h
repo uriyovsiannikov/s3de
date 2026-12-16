@@ -12,6 +12,8 @@ void attach_asset(Editor *,int);
 void asset_command(Editor *,int);
 void script_open(Editor *,const wchar_t *);
 void script_save(Editor *);
+bool bake_shaders(const wchar_t *);
+bool cook_scene(Editor *,Document *,const wchar_t *);
 bool write_project(Editor *,const wchar_t *,bool *native);
 bool load_map(Editor *,const wchar_t *,unsigned);
 void maps_menu(Editor *,int,int);
