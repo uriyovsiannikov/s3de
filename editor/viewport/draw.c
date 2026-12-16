@@ -53,9 +53,6 @@ bool draw_view(Editor *e,float dt) {
     Renderer *gpu=e->scene.gpu;
     Area a=e->viewport;
     if(!renderer_resize(gpu,MulDiv(a.w,e->dpi,96),MulDiv(a.h,e->dpi,96))) return false;
-    if(e->running && !e->paused && !sim_step(&e->sim,dt)) {
-        play_end(e); notice(e,L"Simulation stopped on script or physics error");
-    }
     if(e->previewing && !e->running) {
         e->preview_angle+=dt*.64f;
         e->preview->local[0].rotation=axis_angle((Vec3){0,1,0},e->preview_angle);
@@ -71,6 +68,10 @@ bool draw_view(Editor *e,float dt) {
     ui_overlay(gpu,viewport_overlay,e,e->dpi);
     float elapsed=e->pending_step+(e->running && !e->paused?dt:0);
     e->pending_step=0;
-    return scene_render(shown(e),e->doc,e->running?&e->sim:NULL,e->game?e->doc->camera:e->camera,
-        elapsed,e->game && GetForegroundWindow()==e->window,e->game);
+    if(e->running) {
+        if(game_frame(&e->sim,e->camera,elapsed,e->game && GetForegroundWindow()==e->window,e->game)) return true;
+        play_end(e);
+        notice(e,L"Play stopped. Check scene, physics and scripts.");
+    }
+    return scene_render(&e->scene,e->doc,NULL,e->game?e->doc->camera:e->camera,0,false,e->game);
 }

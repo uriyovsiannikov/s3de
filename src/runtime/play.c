@@ -8,6 +8,7 @@ Environment environment(const Document *d,float time) {
         .reflections=true,.contact_distance=.5f};
 }
 void sim_end(Simulation *s) {
+    if(s->level.data) arena_free(&s->level);
     if(s->memory.data) arena_free(&s->memory);
     memset(s,0,sizeof(*s));
 }
@@ -20,6 +21,7 @@ bool sim_start(Simulation *s,Stage *stage,const Document *d) {
     sim_end(s);
     s->stage=stage;
     s->document=d;
+    s->host.camera=d->camera;
     s->gravity=(Vec3){0,-9.81f,0};
     if(stage->generated && stage->driver->start) stage->driver->start(s);
     if(!arena_init(&s->memory,6*1024*1024)) return false;
@@ -30,6 +32,7 @@ bool sim_start(Simulation *s,Stage *stage,const Document *d) {
         if(!s->programs[i] || !reload(s,i)) goto fail;
         s->fibers[i]=script_start(&s->memory,s->programs[i],stage->world,stage->ids[i],&s->events);
         if(!s->fibers[i]) goto fail;
+        script_host(s->fibers[i],&s->host);
     }
     return true;
 fail:
@@ -49,6 +52,7 @@ bool sim_step(Simulation *s,float dt) {
         if(!physics_sync(s->physics)) return false;
         physics_step(s->physics,s->gravity);
         s->tick++;
+        if(s->host.next_scene) break;
         s->accumulator-=PHYSICS_DT;
     }
     return true;

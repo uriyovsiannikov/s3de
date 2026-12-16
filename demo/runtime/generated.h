@@ -23,7 +23,7 @@ typedef struct Generated {
 extern const StageDriver sample_driver;
 bool generate(Stage *,unsigned);
 bool sample_frame(Stage *,Simulation *,Camera,float,bool,bool);
-void sample_look(Stage *,int,int);
+Camera *sample_camera(Stage *);
 bool generated_reset(Stage *,const Document *);
 bool generated_capture(Stage *,unsigned,Document *);
 void sample_key(Stage *,unsigned);

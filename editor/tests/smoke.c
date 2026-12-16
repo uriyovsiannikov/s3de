@@ -77,7 +77,7 @@ bool editor_smoke(Editor *e) {
     action(e,PAUSE,0);
     unsigned tick=e->sim.tick;
     VERIFY(draw_view(e,.03f) && e->sim.tick==tick);
-    action(e,STEP,0); VERIFY(e->sim.tick>tick && e->paused);
+    action(e,STEP,0); VERIFY(draw_view(e,0) && e->sim.tick>tick && e->paused);
     action(e,STOP,0); VERIFY(!e->running && read_field(e,1)==y);
     VERIFY(project_save(e,file));
     action(e,DELETE_OBJECT,0);

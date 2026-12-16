@@ -33,4 +33,4 @@ static void start(Simulation *s) {
     }
     if(g->kind==MERIDIAN) s->gravity.y=-12;
 }
-const StageDriver sample_driver={reset,sample_close,start,sample_frame,sample_key,sample_look};
+const StageDriver sample_driver={reset,sample_close,start,sample_frame,sample_key,sample_camera};

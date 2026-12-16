@@ -41,11 +41,10 @@ bool editor_init(Editor *e,Renderer *gpu) {
 bool play_begin(Editor *e) {
     if(e->running) return true;
     World *copy=e->play.world;
-    if(e->doc->generator) generated_close(&e->scene);
-    else if(!world_copy(copy,e->scene.world)) return false;
+    generated_close(&e->scene);
     e->play=e->scene;
     e->play.world=copy;
-    if((e->doc->generator && !stage_apply(&e->play,e->doc)) || !sim_start(&e->sim,&e->play,e->doc)) {
+    if(!game_begin(&e->sim,&e->play,e->doc,&e->project,e->active_map)) {
         generated_close(&e->play);
         sync_scene(e);
         notice(e,L"Play failed. Check scripts and colliders.");
@@ -58,10 +57,11 @@ bool play_begin(Editor *e) {
 }
 void play_end(Editor *e) {
     sim_end(&e->sim);
-    if(e->play.generated) {
-        generated_close(&e->play);
-        if(!sync_scene(e)) { e->quit=true; return; }
-    }
+    generated_close(&e->play);
+    e->scene.library=e->play.library;
+    e->scene.terrain_mesh=e->play.terrain_mesh;
+    memcpy(e->scene.baked,e->play.baked,sizeof(e->scene.baked));
+    if(!sync_scene(e)) { e->quit=true; return; }
     e->pending_step=0;
     e->running=e->paused=e->game=false;
     notice(e,L"Stopped");

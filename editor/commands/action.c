@@ -35,8 +35,7 @@ void action(Editor *e,int cmd,int value) {
         e->previewing=false;
         if(play_begin(e)) {
             e->paused=true;
-            if(sim_step(&e->sim,1.f/60)) e->pending_step+=1.f/60;
-            else play_end(e);
+            e->pending_step+=1.f/60;
         }
         return;
     }

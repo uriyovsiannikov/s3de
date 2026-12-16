@@ -3,12 +3,7 @@
 #include "generated.h"
 #include "s3de/runtime.h"
 
-void sample_look(Stage *s,int dx,int dy) {
-    if(!s->generated) return;
-    Camera *c=&s->generated->camera;
-    c->yaw+=dx*.005f;
-    c->pitch=fmaxf(-1.55f,fminf(1.55f,c->pitch-dy*.005f));
-}
+Camera *sample_camera(Stage *s) { return &s->generated->camera; }
 void sample_key(Stage *s,unsigned key) {
     Generated *g=s->generated;
     if(!g) return;
