@@ -14,3 +14,4 @@ void renderer_destroy(Renderer *);
 typedef struct { float exposure,bloom,occlusion,shadow_softness; } RenderSettings;
 RenderSettings render_defaults(void);
 bool renderer_settings(Renderer *,RenderSettings);
+bool renderer_reload_shaders(Renderer *);

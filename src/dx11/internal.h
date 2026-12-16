@@ -23,6 +23,7 @@ typedef struct {
 
 enum { SHADOW_SIZE=1024 };
 struct Renderer {
+    unsigned shader_hash;
     FrameStats stats;
     Post post;
     RenderSettings settings;

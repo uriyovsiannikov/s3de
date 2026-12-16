@@ -1,3 +1,4 @@
+#include "cache.h"
 #include "internal.h"
 
 typedef struct {
@@ -7,15 +8,10 @@ typedef struct {
     ID3D11ComputeShader **cs;
 } Program;
 
-static bool compile(Renderer *r,const WCHAR *path,Program p) {
+static bool compile(Renderer *r,const WCHAR *path,Program p,unsigned hash) {
     const char *profile=p.vs?"vs_5_0":p.cs?"cs_5_0":"ps_5_0";
-    const D3D_SHADER_MACRO macros[]={{"COMPUTE",p.cs?"1":"0"},{NULL,NULL}};
-    ID3DBlob *code=NULL,*errors=NULL;
-    HRESULT hr=D3DCompileFromFile(path,macros,D3D_COMPILE_STANDARD_FILE_INCLUDE,p.entry,profile,
-                                  D3DCOMPILE_OPTIMIZATION_LEVEL3,0,&code,&errors);
-    if(errors) fprintf(stderr,"%s: %s\n",p.entry,(char*)ID3D10Blob_GetBufferPointer(errors));
-    DROP(errors);
-    CHECK(hr);
+    ID3DBlob *code=NULL;
+    if(!bytecode(path,p.entry,profile,hash,&code)) return false;
     void *bytes=ID3D10Blob_GetBufferPointer(code);
     SIZE_T size=ID3D10Blob_GetBufferSize(code);
     if(p.vs) CHECK(DEV(CreateVertexShader,bytes,size,NULL,p.vs));
@@ -29,11 +25,9 @@ fail:
 }
 bool shaders(Renderer *r) {
     WCHAR path[MAX_PATH];
-    DWORD len=GetModuleFileNameW(NULL,path,MAX_PATH);
-    if(!len || len>=MAX_PATH) return false;
-    WCHAR *name=wcsrchr(path,L'\\');
-    if(!name || name-path+15>=MAX_PATH) return false;
-    wcscpy(name+1,L"forward.hlsl");
+    unsigned hash=shader_digest(path);
+    if(!hash) return false;
+    if(hash==r->shader_hash) return true;
     Program programs[]={
         {"vsMain",.vs=&r->vs},
         {"csMain",.cs=&r->cs},
@@ -46,7 +40,26 @@ bool shaders(Renderer *r) {
         {"blurY",.ps=&r->post.blur_y},
         {"tonePS",.ps=&r->post.tone},
     };
-    for(unsigned i=0;i<sizeof(programs)/sizeof(*programs);i++)
-        if(!compile(r,path,programs[i])) return false;
-    return true;
+    enum { N=sizeof(programs)/sizeof(*programs) };
+    IUnknown *old[N];
+    void *slots[N];
+    for(unsigned i=0;i<N;i++) {
+        Program p=programs[i];
+        slots[i]=p.vs?(void*)p.vs:p.cs?(void*)p.cs:(void*)p.ps;
+        memcpy(&old[i],slots[i],sizeof(old[i]));
+        memset(slots[i],0,sizeof(old[i]));
+    }
+    bool ok=true;
+    for(unsigned i=0;i<N && ok;i++) ok=compile(r,path,programs[i],hash);
+    for(unsigned i=0;i<N;i++) {
+        IUnknown *drop=old[i];
+        if(!ok) {
+            memcpy(&drop,slots[i],sizeof(drop));
+            memcpy(slots[i],&old[i],sizeof(old[i]));
+        }
+        DROP(drop);
+    }
+    if(ok) r->shader_hash=hash;
+    return ok;
 }
+bool renderer_reload_shaders(Renderer *r) { return shaders(r); }
