@@ -21,7 +21,9 @@ typedef struct {
     Fiber *pulse;
     Camera camera;
     float time,accumulator;
-    bool night;
+    float last_emission;
+    unsigned bounces;
+    bool night,last_night;
 } Harbor;
 
 bool harbor_path(wchar_t *,const wchar_t *);

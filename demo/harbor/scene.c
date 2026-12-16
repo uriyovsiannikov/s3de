@@ -48,9 +48,19 @@ bool harbor_frame(Harbor *h,float dt) {
     Environment e={.sun={-.46f,h->night?-.35f:.32f,.81f},.time=h->time,.clouds=.39f,
         .water=true,.taa=true,.reflections=true,.auto_exposure=true,.fog=.012f,
         .wave_height=.085f,.wind=.35f,.scattering=1,.contact_distance=.5f};
-    ProbeLight light={{.032f,.054f,.09f},e.sun,{.65f,.38f,.17f},.5f};
-    if(!renderer_environment(h->gpu,&e) || !probes_step(h->grid,h->physics,h->jobs,light) ||
-       !renderer_probes(h->gpu,h->grid,.55f,.7f)) return false;
+    if(!renderer_environment(h->gpu,&e)) return false;
+    // Only the static tower, piles and settlement participate in the probe BVH.
+    float emission=h->world->material[h->beacon].emission;
+    if(emission!=h->last_emission || h->night!=h->last_night) h->bounces=5;
+    if(h->bounces) {
+        ProbeLight light={{.032f,.054f,.09f},e.sun,{.65f,.38f,.17f},.25f};
+        if(h->night) { light.sky=vscale(light.sky,.12f); light.sun_color=(Vec3){0}; }
+        if(!probes_step(h->grid,h->physics,h->jobs,light) ||
+           !renderer_probes(h->gpu,h->grid,.55f,.7f)) return false;
+        h->bounces--;
+        h->last_night=h->night;
+        h->last_emission=emission;
+    }
     h->frame++;
     return render_camera(h->gpu,h->world,h->jobs,h->camera);
 }

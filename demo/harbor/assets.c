@@ -48,6 +48,7 @@ ready:
     h->levels=0;
     h->stream=geometry_open(&h->streams,path,h->trees,n,10);
     Vec3 origin=regions_local(h->land,(GlobalPoint){22,1,22});
+    h->bounces=5;
     h->grid=probes_create(&h->streams,(ProbeGrid){origin,4,5,4,8});
     return h->stream && h->grid;
 }
