@@ -18,3 +18,23 @@ void reduceCS(uint3 id:SV_DispatchThreadID) {
     reducedZ[id.xy]=z;
 }
 #endif
+
+bool hidden(float3 center,float radius) {
+    if(center.z-radius<=.1) return false;
+    float2 xy=float2(center.x,-center.y);
+    float2 lo=xy-radius,hi=xy+radius;
+    float nearZ=center.z-radius,farZ=center.z+radius;
+    lo=min(lo/nearZ,lo/farZ);
+    hi=max(hi/nearZ,hi/farZ);
+    float2 scale=.5*float2(1/aspect,1);
+    uint2 a=uint2(clamp((lo*scale+.5)*resolution-1,0,resolution-1));
+    uint2 b=uint2(clamp((hi*scale+.5)*resolution+1,0,resolution-1));
+    uint span=max(b.x-a.x,b.y-a.y);
+    uint mip=span<2?0:firstbithigh(span);
+    a>>=mip+1;
+    b>>=mip+1;
+    float z=max(pyramid.Load(int3(a,mip)),pyramid.Load(int3(b,mip)));
+    z=max(z,pyramid.Load(int3(a.x,b.y,mip)));
+    z=max(z,pyramid.Load(int3(b.x,a.y,mip)));
+    return 1-.1/nearZ>z+.000002;
+}

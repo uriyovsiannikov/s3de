@@ -10,6 +10,7 @@ void filterCS(uint id:SV_DispatchThreadID) {
     float radius=obj.rgb.w;
     if(c.z+radius<.1 || abs(c.y)>c.z+1.414214*radius ||
        abs(c.x)>aspect*c.z+sqrt(1+aspect*aspect)*radius) return;
+    if(useHiZ && hidden(c,radius)) return;
     uint slot;
     args.InterlockedAdd(4,1,slot);
     survivors[slot]=offset+id;

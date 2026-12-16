@@ -28,7 +28,7 @@ void draw_batches(Renderer *r,bool shadows) {
         unsigned count=(shadows || gpu?r->end[i]:r->visible_end[i])-r->start[i];
         if(!count) continue;
         Mesh *mesh=&r->meshes[i];
-        unsigned offset[4]={r->start[i],count,gpu,0};
+        unsigned offset[4]={r->start[i],count,gpu,r->cull.occlusion};
         CTX(UpdateSubresource,(ID3D11Resource*)r->batch,0,NULL,offset,0,0);
         CTX(VSSetShaderResources,3,1,&mesh->vertices);
         CTX(IASetIndexBuffer,mesh->indices,DXGI_FORMAT_R32_UINT,0);

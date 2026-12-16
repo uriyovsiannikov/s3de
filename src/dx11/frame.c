@@ -30,6 +30,7 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     CTX(VSSetShaderResources,0,1,&r->objects);
     CTX(PSSetShader,NULL,NULL,0);
     CTX(OMSetDepthStencilState,NULL,0);
+    r->cull.occlusion=false;
     shadow_pass(r);
     CTX(RSSetViewports,1,&vp);
     CTX(VSSetShader,r->vs,NULL,0);
@@ -49,6 +50,11 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     CTX(CSSetUnorderedAccessViews,0,1,&off,NULL);
     CTX(CSSetShaderResources,1,1,&none);
 
+    if(r->cull.enabled) {
+        hiz_build(r);
+        r->cull.occlusion=true;
+        CTX(CSSetShaderResources,10,1,&r->cull.z.all);
+    }
     post_occlusion(r);
     const float sky[]={0.006f,0.012f,0.028f,1};
     CTX(ClearRenderTargetView,r->post.hdr.rt,sky);
@@ -60,6 +66,7 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     CTX(PSSetSamplers,0,1,&r->wrap);
     CTX(PSSetShader,r->ps,NULL,0);
     draw_batches(r,false);
+    CTX(CSSetShaderResources,10,1,&none);
     post_finish(r);
     double submitted=cpu_ms();
     r->stats.submit_ms=submitted-gathered;
