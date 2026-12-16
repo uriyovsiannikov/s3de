@@ -33,7 +33,15 @@ float4 outdoorPS(Screen s):SV_Target {
     float depth=sceneDepth(s.uv);
     float3 dir=normalize(ray);
     float dist=length(ray)*depth;
-    float3 color=depth>9000?skyColor(dir):sourceImage.SampleLevel(clampUV,s.uv,0).rgb;
+    float4 opaque=sourceImage.SampleLevel(clampUV,s.uv,0);
+    float3 color=depth>9000?skyColor(dir):opaque.rgb;
+    float3 world=camera+ray*depth;
+    float3 n=normalize(cross(ddy(world),ddx(world)));
+    if(reflections && depth<9000 && opaque.a>.001) {
+        float3 reflected=reflect(dir,n);
+        float3 light=reflectedColor(world+reflected*.08,reflected,skyLight(reflected,1));
+        color=lerp(color,light,opaque.a);
+    }
     if(waterEnabled && ray.y<-.00001 && camera.y>waterLevel) {
         float z=(waterLevel-camera.y)/ray.y;
         if(z<depth) {
@@ -54,7 +62,9 @@ float4 outdoorPS(Screen s):SV_Target {
         if(farZ<=nearZ) continue;
         float3 local=(camera+ray*nearZ-glass.center)/glass.extent;
         float2 offset=local.xy*glass.bend*.055;
-        float3 through=sourceImage.SampleLevel(clampUV,s.uv+offset,0).rgb;
+        float2 bent=s.uv+offset;
+        float3 through=sceneDepth(bent)>9000?skyColor(normalize(worldRay(bent))):
+            sourceImage.SampleLevel(clampUV,bent,0).rgb;
         float3 pane=lerp(through,glass.tint,glass.opacity);
         color=lerp(color,pane,saturate((farZ-nearZ)*16));
     }
@@ -62,7 +72,7 @@ float4 outdoorPS(Screen s):SV_Target {
     if(rain>0) {
         float2 p=float2(s.pos.x+s.pos.y*.16,s.pos.y-clockTime*700)/float2(5,37);
         float streak=step(.93,noiseHash(floor(p)))*saturate(1-abs(frac(p.x)-.5)*12)*frac(p.y);
-        color+=rain*streak*.32;
+        color+=rain*streak*.095;
     }
     return float4(color,min(60000,depth));
 }

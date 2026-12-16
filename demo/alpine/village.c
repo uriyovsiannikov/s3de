@@ -43,7 +43,9 @@ bool village(Renderer *r,World *w) {
     w->light[id]=(Light){{6,2,.4f},12};
     for(int i=0;i<24;i++) {
         float z=-2-i*.57f,y=fmaxf(1,4.2f-i*.22f);
-        piece(w,(Vec3){21,y,z},(Vec3){1.65f,.14f,.275f},timber,0);
+        unsigned plank=piece(w,(Vec3){21,y,z},(Vec3){1.65f,.14f,.275f},timber,0);
+        if(plank==CAPACITY) return false;
+        w->surface[plank]=(Surface){.15f,.23f,0,1};
         if(i%4==3) for(int s=-1;s<=1;s+=2)
             piece(w,(Vec3){21+s*1.6f,y*.5f,z},(Vec3){.14f,y*.5f+.78f,.14f},timber,0);
     }

@@ -23,10 +23,11 @@ float4 psMain(Vertex v):SV_Target {
     float3 sunDir=mul(normalize(sun),(float3x3)view);
     float3 sum=(.075*s.base*(1-s.metal)+.035*s.f0)*orm.r;
     if(outdoors) {
+        sum*=.09+.91*saturate(sun.y*5);
         float3 n=mul((float3x3)view,s.n);
         float3 reflected=mul((float3x3)view,reflect(-s.eye,s.n));
         float3 fresnel=s.f0+(1-s.f0)*pow(1-s.nv,5);
-        sum+=orm.r*(skyLight(n,5)*s.base*(1-s.metal)*.55+skyLight(reflected,5*v.surface.y)*fresnel);
+        sum+=orm.r*(skyLight(n,5)*s.base*(1-s.metal)*.34+skyLight(reflected,5*v.surface.y)*fresnel);
     }
     if(aoStrength>0) sum*=ambientVisibility(v.clip.xy,v.pos.z);
     sum+=directLight(s,sunDir)*visibility(v.shadow)*(outdoors?4*smoothstep(-.03,.22,normalize(sun).y)*(1-.66*clouds):1.1);
@@ -42,5 +43,6 @@ float4 psMain(Vertex v):SV_Target {
             sum+=directLight(s,delta/dist)*l.rgb.xyz*PI*falloff*falloff;
         }
     }
-    return float4(clamp(sum+max(0,v.material.w)*base,0,65504),1);
+    float gloss=(1-smoothstep(.08,.47,v.surface.y*orm.g))*(.04+.76*s.metal);
+    return float4(clamp(sum+max(0,v.material.w)*base,0,65504),outdoors?gloss:1);
 }
