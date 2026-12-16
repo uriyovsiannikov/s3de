@@ -52,14 +52,14 @@ bool catalog_build(AssetCatalog *c,const AssetCatalog *previous,Arena *scratch,u
             if(d->recipe!=COOK_INPUT) members[n++]=d->output;
         }
         const AssetRecord *old=catalog_find(previous,r->id);
-        r->fingerprint=h;
-        if(r->recipe==COOK_INPUT) { r->product=h; continue; }
+        if(r->recipe==COOK_INPUT) { r->fingerprint=r->product=h; continue; }
         uint64_t product;
         if(!old || old->fingerprint!=h || wcscmp(old->output,r->output) ||
            !digest(r->output,&product) || product!=old->product) {
             if(!cook(r,&temp,members,n) || !digest(r->output,&product)) return false;
             (*rebuilt)++;
         }
+        r->fingerprint=h;
         r->product=product;
     }
     return true;
