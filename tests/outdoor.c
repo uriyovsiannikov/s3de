@@ -34,7 +34,27 @@ static void terrain_test(Renderer *r,World *w,Jobs *jobs) {
            terrain_generated(t)<terrain_tiles(t));
     c.position.z=-1560;
     assert(terrain_stream(t,r,w,jobs,c.position) && terrain_generated(t)==terrain_tiles(t));
+    n=terrain_tiles(t);
+    c.position.z=3072;
+    assert(terrain_tick(t,r,w,c.position,3) && terrain_busy(t));
+    unsigned updates=0,needed=terrain_generated(t);
+    ULONGLONG deadline=GetTickCount64()+5000;
+    while(terrain_busy(t)) {
+        assert(GetTickCount64()<deadline && terrain_tiles(t)==n);
+        assert(terrain_tick(t,r,w,c.position,3));
+        updates++;
+        Sleep(1);
+    }
+    assert(updates>=(needed+2)/3 && terrain_tiles(t)==needed);
+    assert(terrain_stream(t,r,w,jobs,c.position) && !terrain_generated(t));
+    size_t bytes=renderer_memory(r).mesh_bytes;
+    c.position.z+=3072;
+    assert(terrain_stream(t,r,w,jobs,c.position));
+    assert(renderer_memory(r).mesh_bytes==bytes);
+    c.position.z+=3072;
+    assert(terrain_tick(t,r,w,c.position,1) && terrain_busy(t));
     terrain_clear(t,r,w);
+    assert(!terrain_busy(t));
     assert(!terrain_tiles(t) && renderer_memory(r).mesh_bytes==before.mesh_bytes);
     arena_free(&a);
 }
