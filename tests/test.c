@@ -23,6 +23,7 @@ void test_hierarchy(World *);
 void test_assets(Renderer *,World *,Arena *);
 void test_graphics(Renderer *,World *);
 void test_math(void);
+void test_stream(Renderer *,World *);
 void test_particles(Renderer *,World *);
 void test_animation(Renderer *,World *);
 void test_ui(Renderer *,World *);
@@ -79,6 +80,7 @@ int main(void) {
     test_culling(r,w);
     test_debug(r,w);
     test_limits(r);
+    test_stream(r,w);
     test_particles(r,w);
     test_animation(r,w);
     test_ui(r,w);
