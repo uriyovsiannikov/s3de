@@ -13,7 +13,8 @@ typedef struct { Track *tracks; unsigned count; float duration; } Clip;
 typedef struct { unsigned joint[4]; float weight[4]; } Influence;
 typedef struct {
     Transform rest,local;
-    Affine world;
+    Affine world,matrix;
+    bool fixed;
     unsigned parent;
 } Node;
 typedef struct { unsigned node; Affine bind,pose; } Joint;
