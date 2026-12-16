@@ -59,7 +59,7 @@ typedef struct {
     Layout layout;
     Hit hits[HITS],pressed,editing;
     int hit_count,scroll[PANEL_COUNT],sx,sy,axis,tool,drag;
-    bool running,paused,game,dirty,changed,smoke,window_test,quit;
+    bool running,paused,game,dirty,changed,smoke,samples,window_test,quit;
     bool selected[OBJECTS],collapsed[OBJECTS],colliders,bvh,nav;
     unsigned primary,debug,brush;
     wchar_t exe[260],file[260],filter[64],status[160],log[LOGS][160];
@@ -134,3 +134,4 @@ void reset_keys(Editor *);
 void key_name(unsigned,wchar_t *);
 void home(Editor *,int,int);
 void home_draw(Editor *);
+bool samples(Editor *);
