@@ -106,3 +106,5 @@ unsigned texture_reserve(Renderer *);
 bool generate_layer(Renderer *,unsigned);
 void draw_cascades(Renderer *);
 bool sky_prepare(Renderer *);
+
+bool stream_update(Renderer *,unsigned,const MeshVertex *,unsigned,unsigned);

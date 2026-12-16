@@ -36,12 +36,21 @@ static bool select_leaf(Terrain *t,Vec3 eye,Tile tile,unsigned *total) {
 }
 static void retire(Terrain *t,Renderer *r,World *w,unsigned i) {
     Resident old=t->live[i];
-    release_slot(r,true,old.mesh);
+    if(t->pooled<MAX_TILES) t->pool[t->pooled++]=old.mesh;
+    else release_slot(r,true,old.mesh);
     despawn(w,old.entity);
     t->live[i]=t->live[--t->count];
 }
 void terrain_clear(Terrain *t,Renderer *r,World *w) {
     while(t->count) retire(t,r,w,t->count-1);
+    while(t->pooled) release_slot(r,true,t->pool[--t->pooled]);
+}
+static unsigned upload(Terrain *t,Renderer *r,const Patch *p) {
+    if(!t->pooled) return stream_mesh(r,p->vertices,VERTS,t->indices,INDICES);
+    unsigned id=t->pool[t->pooled-1];
+    if(!stream_update(r,id,p->vertices,VERTS,INDICES)) return MAX_MESHES;
+    t->pooled--;
+    return id;
 }
 bool terrain_stream(Terrain *t,Renderer *r,World *w,Jobs *jobs,Vec3 eye) {
     if(!t || !r || !w || !finite3(eye) || fabsf(eye.x)>1e7f || fabsf(eye.z)>1e7f) return false;
@@ -60,7 +69,7 @@ bool terrain_stream(Terrain *t,Renderer *r,World *w,Jobs *jobs,Vec3 eye) {
         float half=tile.size*.5f;
         Entity e=spawn(w,(Vec3){tile.x+half,0,tile.z+half});
         if(!alive(w,e)) return false;
-        unsigned mesh=mesh_upload(r,p->vertices,VERTS,t->indices,INDICES);
+        unsigned mesh=upload(t,r,p);
         if(mesh>=MAX_MESHES) { despawn(w,e); return false; }
         w->mask[e.id]|=BOX;
         w->mesh[e.id]=mesh;

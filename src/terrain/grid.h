@@ -12,6 +12,7 @@ struct Terrain {
     Resident live[MAX_TILES];
     unsigned count,generated;
     unsigned indices[INDICES];
+    unsigned pool[MAX_TILES],pooled;
     Patch pending[MAX_TILES];
 };
 void terrain_indices(unsigned *);
