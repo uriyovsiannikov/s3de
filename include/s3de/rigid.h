@@ -36,3 +36,10 @@ typedef struct {
 } RigidScene;
 // Use a fixed timestep. Height samples can run concurrently on worker threads.
 bool rigid_step(RigidScene *,Jobs *,float dt);
+
+enum { RAGDOLL_BODIES=10, RAGDOLL_JOINTS=9 };
+typedef struct {
+    RigidBody bodies[RAGDOLL_BODIES];
+    RigidJoint joints[RAGDOLL_JOINTS];
+} Ragdoll;
+bool ragdoll_init(Ragdoll *,Vec3 feet,float height,float mass);
