@@ -29,7 +29,7 @@ static Vec3 moments(Convex s,float mass) {
 bool rigid_init(RigidBody *b,Convex s,float mass,PhysicalMaterial m) {
     if(!b || !convex_valid(&s) || !isfinite(mass) || mass<0 ||
        !isfinite(m.friction) || m.friction<0 || !(m.restitution>=0 && m.restitution<=1)) return false;
-    RigidBody body={.shape=s,.material=m};
+    RigidBody body={.shape=s,.material=m,.layer=1,.mask=~0u};
     if(mass) {
         Vec3 i=moments(s,mass);
         body.inverse_mass=1/mass;
@@ -39,8 +39,13 @@ bool rigid_init(RigidBody *b,Convex s,float mass,PhysicalMaterial m) {
     *b=body;
     return true;
 }
+void rigid_wake(RigidBody *b) {
+    b->idle=0;
+    b->sleeping=false;
+}
 void rigid_impulse(RigidBody *b,Vec3 point,Vec3 impulse) {
     if(!b->inverse_mass) return;
+    if(b->sleeping && len2(impulse)>1e-12f) rigid_wake(b);
     b->velocity=vadd(b->velocity,vscale(impulse,b->inverse_mass));
     Vec3 torque=cross3(diff(point,b->shape.center),impulse);
     b->angular_velocity=vadd(b->angular_velocity,inertia(b,torque));

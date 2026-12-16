@@ -26,11 +26,15 @@ static void pack(const RigidBody *b,unsigned n,Bounds8 *boxes,Vectors8 *speed) {
         }
     }
 }
+static bool enabled(const RigidBody *a,const RigidBody *b) {
+    return (a->mask&b->layer) && (b->mask&a->layer) &&
+        ((a->inverse_mass && !a->sleeping) || (b->inverse_mass && !b->sleeping));
+}
 void rigid_pairs(RigidScene *scene,float dt,PairFn visit,void *context) {
     RigidBody *b=scene->bodies;
     if(scene->count<16) {
         for(unsigned i=0;i<scene->count;i++) for(unsigned j=i+1;j<scene->count;j++)
-            if(b[i].inverse_mass || b[j].inverse_mass) visit(b+i,b+j,context);
+            if(enabled(b+i,b+j)) visit(b+i,b+j,context);
         return;
     }
     SimdPath mode=simd_path();
@@ -49,7 +53,7 @@ void rigid_pairs(RigidScene *scene,float dt,PairFn visit,void *context) {
                 while(mask) {
                     unsigned j=k*8+__builtin_ctz(mask);
                     mask&=mask-1;
-                    if(j>=begin && j<n && (b[i].inverse_mass || b[base+j].inverse_mass))
+                    if(j>=begin && j<n && enabled(b+i,b+base+j))
                         visit(b+i,b+base+j,context);
                 }
             }

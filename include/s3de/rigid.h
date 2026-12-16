@@ -8,10 +8,14 @@ typedef struct {
     Vec3 velocity,angular_velocity,inverse_inertia;
     float inverse_mass;
     PhysicalMaterial material;
+    unsigned layer,mask;
+    float idle;
+    bool sleeping;
 } RigidBody;
 
 // Mass zero makes a static body. Hull inertia uses its enclosing local box.
 bool rigid_init(RigidBody *,Convex,float mass,PhysicalMaterial);
+void rigid_wake(RigidBody *);
 void rigid_impulse(RigidBody *,Vec3 world_point,Vec3 impulse);
 
 typedef enum { JOINT_BALL, JOINT_DISTANCE, JOINT_SPRING, JOINT_HINGE } JointType;
