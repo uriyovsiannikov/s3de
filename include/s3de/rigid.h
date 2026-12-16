@@ -47,3 +47,12 @@ typedef struct {
     RigidJoint joints[RAGDOLL_JOINTS];
 } Ragdoll;
 bool ragdoll_init(Ragdoll *,Vec3 feet,float height,float mass);
+
+typedef struct {
+    Vec3 mount;
+    float radius,travel,spring,damping,grip;
+    float steering,drive,brake;
+} Wheel;
+bool wheel_step(RigidBody *,Wheel,HeightFn,void *,float dt);
+bool buoyancy_step(RigidBody *,float water_y,float density,float gravity,float drag,float dt);
+bool fracture_box(const RigidBody *,float impact,float strength,RigidBody fragments[8]);
