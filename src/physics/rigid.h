@@ -13,3 +13,6 @@ static inline float response(const RigidBody *b,Vec3 point,Vec3 direction) {
     Vec3 torque=cross3(diff(point,b->shape.center),direction);
     return b->inverse_mass+dot3(torque,inertia(b,torque));
 }
+
+void resolve_contact(RigidBody *,RigidBody *,Contact);
+void terrain_contact(RigidBody *,HeightFn,void *,PhysicalMaterial);
