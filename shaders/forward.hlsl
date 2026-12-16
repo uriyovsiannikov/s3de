@@ -28,5 +28,6 @@ struct Vertex {
 #include "shadow.hlsli"
 #include "geometry.hlsli"
 #include "tiles.hlsli"
-#include "lighting.hlsli"
 #include "post.hlsli"
+#include "occlusion.hlsli"
+#include "lighting.hlsli"

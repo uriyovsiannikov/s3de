@@ -40,6 +40,7 @@ bool shaders(Renderer *r) {
         {"psMain",.ps=&r->ps},
         {"shadowMain",.vs=&r->shadow_vs},
         {"fullVS",.vs=&r->post.fullscreen},
+        {"aoPS",.ps=&r->post.occlusion},
         {"brightPS",.ps=&r->post.bright},
         {"blurX",.ps=&r->post.blur_x},
         {"blurY",.ps=&r->post.blur_y},

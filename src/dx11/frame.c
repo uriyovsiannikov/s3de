@@ -49,6 +49,7 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     CTX(CSSetUnorderedAccessViews,0,1,&off,NULL);
     CTX(CSSetShaderResources,1,1,&none);
 
+    post_occlusion(r);
     const float sky[]={0.006f,0.012f,0.028f,1};
     CTX(ClearRenderTargetView,r->post.hdr.rt,sky);
     CTX(OMSetRenderTargets,1,&r->post.hdr.rt,r->z);

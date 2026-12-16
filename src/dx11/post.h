@@ -6,7 +6,8 @@ typedef struct {
 } Image;
 
 typedef struct {
-    Image hdr,glow,scratch;
+    Image hdr,glow,scratch,ao;
+    ID3D11PixelShader *occlusion;
     ID3D11PixelShader *bright,*blur_x,*blur_y;
     ID3D11SamplerState *clamp;
     ID3D11VertexShader *fullscreen;
@@ -18,3 +19,4 @@ bool post_resize(Renderer *,unsigned width,unsigned height);
 void post_release_views(Post *);
 void post_destroy(Post *);
 void post_finish(Renderer *);
+void post_occlusion(Renderer *);

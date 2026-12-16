@@ -9,6 +9,7 @@ float4 psMain(Vertex v):SV_Target {
     Shading s=prepareSurface(mappedNormal(v),v.pos,saturate(base),v.surface.xy);
     float3 sunDir=mul(normalize(sun),(float3x3)view);
     float3 sum=.075*s.base*(1-s.metal)+.035*s.f0;
+    if(aoStrength>0) sum*=ambientVisibility(v.clip.xy,v.pos.z);
     sum+=directLight(s,sunDir)*visibility(v.shadow)*1.1;
     [unroll] for(uint j=0;j<2;j++) {
         uint b=bits[j];

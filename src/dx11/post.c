@@ -17,6 +17,16 @@ static void fullscreen(Renderer *r,ID3D11PixelShader *shader,ID3D11RenderTargetV
     CTX(OMSetRenderTargets,0,NULL,NULL);
     r->stats.post_draws++;
 }
+void post_occlusion(Renderer *r) {
+    if(r->settings.occlusion<=0) return;
+    ID3D11ShaderResourceView *none=NULL;
+    CTX(PSSetShaderResources,8,1,&none);
+    fullscreen(r,r->post.occlusion,r->post.ao.rt,r->depth,(r->width+1)/2,(r->height+1)/2);
+    CTX(PSSetShaderResources,8,1,&r->post.ao.srv);
+    D3D11_VIEWPORT vp={0,0,(float)r->width,(float)r->height,0,1};
+    CTX(RSSetViewports,1,&vp);
+    CTX(VSSetShader,r->vs,NULL,0);
+}
 void post_finish(Renderer *r) {
     Post *p=&r->post;
     if(r->settings.bloom>0) {
