@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <wchar.h>
 #include "scene.h"
+#include "watch.h"
 
 static bool asset_path(wchar_t path[MAX_PATH],const wchar_t *name) {
     DWORD n=GetModuleFileNameW(NULL,path,MAX_PATH);
@@ -12,6 +13,7 @@ static bool asset_path(wchar_t path[MAX_PATH],const wchar_t *name) {
     int written=swprintf(leaf,space,L"assets\\%ls",name);
     return written>0 && (size_t)written<space;
 }
+static HANDLE watch=INVALID_HANDLE_VALUE;
 static Resources *manager;
 static Resource lantern,paving;
 
@@ -20,6 +22,8 @@ void demo_unload(void) {
     resource_release(manager,paving);
     resources_destroy(manager);
     manager=NULL;
+    if(watch!=INVALID_HANDLE_VALUE) FindCloseChangeNotification(watch);
+    watch=INVALID_HANDLE_VALUE;
 }
 void demo_refresh(Renderer *r) {
     static ULONGLONG next;
@@ -27,12 +31,13 @@ void demo_refresh(Renderer *r) {
     bool poll=now>=next;
     if(poll) {
         next=now+750;
-        renderer_reload_shaders(r);
+        if(shader_change(watch)) renderer_reload_shaders(r);
     }
     resources_pump(manager,poll);
 }
 bool demo_assets(Renderer *r,World *w,const unsigned ids[LAMPS],unsigned floor_id) {
     wchar_t path[MAX_PATH];
+    watch=watch_shaders();
     manager=resources_create(r,16,1024*1024);
     if(!manager || !asset_path(path,L"lantern.s3mesh")) return false;
     bool packed=GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES;
