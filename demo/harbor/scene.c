@@ -6,6 +6,7 @@ bool harbor_banks(Harbor *);
 Camera harbor_view(void) { return (Camera){{29.7f,4.2f,23},-.035f,-.095f}; }
 static bool refresh(Harbor *h) {
     wchar_t file[MAX_PATH];
+    if(project_mounted()) return harbor_path(file,L"beacon.s3bc") && script_load(h->script,file);
     unsigned line;
     return harbor_path(file,L"beacon.s3s") && script_refresh(h->script,file,&line);
 }
@@ -44,7 +45,7 @@ static bool stream(Harbor *h) {
     int levels=geometry_pump(h->stream,h->gpu,0,10);
     if(levels<0) return false;
     h->levels=levels;
-    bool poll=h->frame%60==0;
+    bool poll=!project_mounted() && h->frame%60==0;
     resources_pump(h->assets,poll);
     if(poll) refresh(h);
     return true;

@@ -30,7 +30,7 @@ void demo_unload(void) {
 void demo_refresh(Renderer *r) {
     static ULONGLONG next;
     ULONGLONG now=GetTickCount64();
-    bool poll=now>=next;
+    bool poll=!project_mounted() && now>=next;
     if(poll) {
         next=now+750;
         if(shader_change(watch)) renderer_reload_shaders(r);
@@ -39,11 +39,11 @@ void demo_refresh(Renderer *r) {
 }
 bool demo_assets(Renderer *r,World *w,const unsigned ids[LAMPS],unsigned floor_id) {
     wchar_t path[MAX_PATH];
-    watch=watch_shaders();
+    if(!project_mounted()) watch=watch_shaders();
     manager=resources_create(r,16,1024*1024);
     if(!manager || !asset_path(path,L"lantern.s3mesh")) return false;
     resources_auto_budget(manager,64*1024*1024);
-    bool packed=GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES;
+    bool packed=project_mounted() || GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES;
     if(packed && !asset_path(path,L"demo.s3pak")) return false;
     lantern=resource_acquire(manager,ASSET_MESH,path,packed?L"lantern.s3mesh":NULL);
     if(!packed && !asset_path(path,L"paving.s3tex")) return false;

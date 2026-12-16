@@ -40,8 +40,14 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     stage.driver=&sample_driver;
 #endif
     stage.jobs=jobs_create(&a,4);
-    Renderer *gpu=stage.gpu=renderer_create(&a,win,1280,720);
     wchar_t exe[260],file[260];
+    DWORD length=GetModuleFileNameW(NULL,exe,260);
+    if(!length || length>=260 || !file_root(stage.root,exe)) return 1;
+    wchar_t *ext=wcsrchr(exe,L'.');
+    if(!ext || ext-exe>=253) return 1;
+    wcscpy(ext,L".s3pak");
+    if(GetFileAttributesW(exe)!=INVALID_FILE_ATTRIBUTES && !project_mount(exe)) return 1;
+    Renderer *gpu=stage.gpu=renderer_create(&a,win,1280,720);
     static Simulation sim;
     Project project;
     unsigned active=UINT32_MAX;
@@ -53,8 +59,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
         active=(unsigned)n-1;
     }
     int result=1;
-    if(!gpu || !stage.world || !GetModuleFileNameW(NULL,exe,260) ||
-       !file_root(stage.root,exe) || !file_join(file,stage.root,L"game.s3project") ||
+    if(!gpu || !stage.world || !file_join(file,stage.root,L"game.s3project") ||
        !open_document(file,&project,&active,d) || (map && active+1!=strtoul(map+8,NULL,10)) || !game_begin(&sim,&stage,d,&project,active)) goto done;
     SetWindowLongPtrW(win,GWLP_USERDATA,(LONG_PTR)&sim);
     if(!test) ShowWindow(win,show);
@@ -83,6 +88,7 @@ done:
     jobs_stop(stage.jobs);
     renderer_destroy(gpu);
     arena_free(&a);
+    project_unmount();
     DestroyWindow(win);
     return result;
 }
