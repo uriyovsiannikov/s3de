@@ -10,3 +10,4 @@ bool animation_sample(AnimatedModel *,unsigned clip,float seconds,bool loop);
 const MeshVertex *animation_vertices(const AnimatedModel *,unsigned *count);
 unsigned animation_upload(Renderer *,const AnimatedModel *);
 bool animation_update(Renderer *,unsigned mesh,const AnimatedModel *);
+AnimatedModel *animation_decode(Arena *,const void *bytes,size_t size,unsigned mesh_node);

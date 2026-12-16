@@ -8,3 +8,4 @@ Buffer read_buffer(Arena *,const wchar_t *,Json *);
 static inline unsigned prop(Json *j,const char *s,unsigned fallback) {
     return number(field(j,s),fallback);
 }
+bool parse_document(Arena *,const wchar_t *,Buffer,Document *);

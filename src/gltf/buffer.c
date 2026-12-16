@@ -19,7 +19,7 @@ Buffer read_buffer(Arena *a,const wchar_t *path,Json *uri) {
                 return (Buffer){0};
             return (Buffer){data,size};
         }
-        if(wcslen(path)>=MAX_PATH || n>=MAX_PATH || *s=='/' || memchr(s,':',n) ||
+        if(!path || wcslen(path)>=MAX_PATH || n>=MAX_PATH || *s=='/' || memchr(s,':',n) ||
            memchr(s,'\\',n)) return (Buffer){0};
         wcscpy(file,path);
         wchar_t *leaf=file;

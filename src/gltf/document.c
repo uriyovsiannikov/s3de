@@ -7,7 +7,10 @@ static unsigned word(const unsigned char *p) {
     return v;
 }
 bool document(Arena *a,const wchar_t *path,Document *d) {
-    Buffer file=read_buffer(a,path,NULL),bin={0};
+    return parse_document(a,path,read_buffer(a,path,NULL),d);
+}
+bool parse_document(Arena *a,const wchar_t *path,Buffer file,Document *d) {
+    Buffer bin={0};
     if(file.size<4) return false;
     const unsigned char *s=file.data;
     if(word(s)==0x46546c67) {

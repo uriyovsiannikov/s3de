@@ -41,7 +41,7 @@ copy /y assets\moth.gltf out\assets\ >nul || exit /b 1
 "%ZIG%" cc %CFLAGS% tools\pack.c %LIBS% -municode -s -o out\s3pack.exe || exit /b 1
 out\s3pack.exe mesh assets\lantern.obj out\assets\lantern.s3mesh || exit /b 1
 out\s3pack.exe texture assets\paving.bmp out\assets\paving.s3tex || exit /b 1
-out\s3pack.exe pak out\assets\demo.s3pak out\assets\lantern.s3mesh out\assets\paving.s3tex || exit /b 1
+out\s3pack.exe pak out\assets\demo.s3pak out\assets\lantern.s3mesh out\assets\paving.s3tex out\assets\moth.gltf || exit /b 1
 if /i "%~1"=="shader-test" goto shader-test
 if /i "%~1"=="capture" goto capture
 if /i "%~1"=="test" goto test
