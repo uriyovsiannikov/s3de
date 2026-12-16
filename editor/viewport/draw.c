@@ -1,4 +1,5 @@
 #include "view.h"
+#include "../ui/ui.h"
 
 void viewport_overlay(UI *ui,void *context,float w,float h) {
     Editor *e=context;
@@ -32,8 +33,11 @@ void viewport_overlay(UI *ui,void *context,float w,float h) {
         ui_circle(ui,x,y,4,colors[i],3);
     }
     if(h>160) {
-        ui_fill(ui,(Rect){12,h-37,241,25},0xc9161c26);
-        ui_text(ui,(Rect){21,h-37,226,25},L"RMB + WASD   •   F  Focus   •   Q / E",0xffd0dbe8,false);
+        wchar_t key[64],line[128];
+        key_name(shortcut_for(e,FOCUS),key);
+        swprintf(line,128,L"RMB + WASD   •   %ls  Focus   •   Q / E",key);
+        ui_fill(ui,(Rect){12,h-37,282,25},0xc9161c26);
+        ui_text(ui,(Rect){21,h-37,268,25},line,0xffd0dbe8,false);
     }
 }
 void move_camera(Editor *e,float dt) {
