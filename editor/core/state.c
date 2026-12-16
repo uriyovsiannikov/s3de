@@ -56,6 +56,7 @@ bool play_begin(Editor *e) {
     return true;
 }
 void play_end(Editor *e) {
+    if(!e->running) return;
     sim_end(&e->sim);
     generated_close(&e->play);
     e->scene.library=e->play.library;
