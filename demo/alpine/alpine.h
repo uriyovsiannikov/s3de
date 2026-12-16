@@ -15,4 +15,4 @@ bool forest(Valley *,Renderer *,int x,int z);
 bool village(Renderer *,World *);
 bool valley_create(Valley *,Arena *,Renderer *,World *);
 bool valley_frame(Valley *,Renderer *,World *,Jobs *,Camera,float dt);
-static inline Camera viewpoint(void) { return (Camera){{0,13,-46},0,-.105f}; }
+static inline Camera viewpoint(void) { return (Camera){{-2,12,-32},.19f,-.1f}; }

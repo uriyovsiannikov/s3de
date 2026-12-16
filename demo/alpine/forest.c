@@ -40,6 +40,7 @@ static bool scatter(Valley *v,Renderer *r,int x,int z,bool tree) {
         if(k<(tree?.24f:.09f)) continue;
         float px=(a+valley_random(a,b,seed+1))*spacing;
         float pz=(b+valley_random(a,b,seed+2))*spacing;
+        if(tree && pz<0 && fabsf(px)<17 && pz> -53) continue;
         if(fabsf(px-21)<11 && fabsf(pz-4)<8) continue;
         float h=alpine_height(px,pz,&v->seed);
         if(h<.45f || h>43-11*k) continue;
