@@ -20,3 +20,4 @@
 #include "s3de/particles.h"
 #include "s3de/population.h"
 #include "s3de/terrain.h"
+#include "s3de/async.h"

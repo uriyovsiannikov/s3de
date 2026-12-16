@@ -37,6 +37,7 @@ set "MODULES=%MODULES% terrain\stream"
 set "MODULES=%MODULES% ecs\columns"
 set "MODULES=%MODULES% dx11\instances"
 set "MODULES=%MODULES% core\tasks"
+set "MODULES=%MODULES% io\iocp"
 set "OBJECTS="
 set /a INDEX=0
 for %%M in (%MODULES%) do (
