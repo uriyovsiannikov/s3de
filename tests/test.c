@@ -23,6 +23,7 @@ void test_hierarchy(World *);
 void test_assets(Renderer *,World *,Arena *);
 void test_graphics(Renderer *,World *);
 void test_math(void);
+void test_game(World *);
 int main(void) {
     test_math();
     Arena a;
@@ -32,6 +33,7 @@ int main(void) {
     assert(!arena_take(&a,SIZE_MAX,8));
     World *w=world_create(&a);
     assert(w);
+    test_game(w);
     test_hierarchy(w);
     test_scene(w);
     test_physics(w);
