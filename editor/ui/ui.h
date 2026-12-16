@@ -35,3 +35,4 @@ void update_field(Editor *,int,float);
 float read_field(Editor *,int);
 void scroll_panel(Editor *,int,int);
 void ui_hover(Editor *,int,int);
+void dock_tab(Editor *,int,int);
