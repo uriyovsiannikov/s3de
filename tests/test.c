@@ -10,6 +10,7 @@ void test_surface(Renderer *,World *);
 void test_debug(Renderer *,World *);
 void test_culling(Renderer *,World *);
 void test_gltf(Renderer *,Arena *);
+void test_reload(Renderer *);
 void test_resources(Renderer *);
 void test_hdr(Renderer *,World *);
 void test_scene(World *);
@@ -64,6 +65,7 @@ int main(void) {
     test_surface(r,w);
     test_gltf(r,&a);
     test_resources(r);
+    test_reload(r);
     test_culling(r,w);
     test_debug(r,w);
     renderer_destroy(r);
