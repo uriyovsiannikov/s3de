@@ -8,6 +8,7 @@ const wchar_t *resource_dir(const wchar_t *name) {
     const wchar_t *ext=wcsrchr(name,L'.');
     if(!ext) return L"";
 #define IS(s) (!_wcsicmp(ext,L##s))
+    if(IS(".wav")) return L"Assets\\Audio";
     if(IS(".s3s") || IS(".s3bc")) return L"Scripts";
     if(IS(".s3mat") || IS(".s3surface")) return L"Assets\\Materials";
     if(IS(".s3prefab")) return L"Assets\\Prefabs";

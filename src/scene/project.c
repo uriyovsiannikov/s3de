@@ -6,7 +6,7 @@
 
 enum { MANIFEST=0x53335004 };
 bool project_dirs(const wchar_t *root) {
-    const wchar_t *dirs[]={L"Scenes",L"Assets",L"Assets\\Models",L"Assets\\Textures",
+    const wchar_t *dirs[]={L"Scenes",L"Assets",L"Assets\\Audio",L"Assets\\Models",L"Assets\\Textures",
         L"Assets\\Materials",L"Assets\\Prefabs",L"Scripts",L"Settings",L"Builds"};
     for(unsigned i=0;i<sizeof(dirs)/sizeof(*dirs);i++) {
         wchar_t path[260];

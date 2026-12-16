@@ -2,12 +2,16 @@
 #include "s3de/project.h"
 #include <string.h>
 
+bool game_sound(void *,const wchar_t *);
+void game_audio_tick(Simulation *);
+void game_audio_close(Simulation *);
 Environment environment(const Document *d,float time) {
     return (Environment){.sun=d->sun,.water=true,.water_level=-.35f,.fog=.006f,
         .wave_height=.045f,.wind=.23f,.scattering=.54f,.clouds=.28f,.time=time,
         .reflections=true,.contact_distance=.5f};
 }
 void sim_end(Simulation *s) {
+    game_audio_close(s);
     if(s->level.data) arena_free(&s->level);
     if(s->memory.data) arena_free(&s->memory);
     memset(s,0,sizeof(*s));
@@ -25,6 +29,8 @@ bool sim_start(Simulation *s,Stage *stage,const Document *d) {
     s->stage=stage;
     s->document=d;
     s->host.camera=d->camera;
+    s->host.context=s;
+    s->host.sound=game_sound;
     s->gravity=(Vec3){0,-9.81f,0};
     if(stage->generated && stage->driver->start) stage->driver->start(s);
     if(!arena_init(&s->memory,6*1024*1024)) return false;
@@ -71,5 +77,6 @@ bool sim_step(Simulation *s,float dt) {
         if(s->host.next_scene) break;
         s->accumulator-=PHYSICS_DT;
     }
+    game_audio_tick(s);
     return true;
 }

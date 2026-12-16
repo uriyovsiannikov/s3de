@@ -1,6 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include "s3de/audio.h"
+#include "../io/mount.h"
 #include <string.h>
 
 static unsigned read16(const unsigned char *p) { return p[0]+256u*p[1]; }
@@ -55,6 +56,9 @@ float wave_sample(const Wave *w,unsigned frame,unsigned channel) {
 }
 bool wave_open(Wave *out,const wchar_t *path) {
     if(!path || !out) return false;
+    size_t bytes;
+    const void *member=project_member(path,&bytes);
+    if(member) return wave_decode(out,member,bytes);
     HANDLE f=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,NULL);
     if(f==INVALID_HANDLE_VALUE) return false;
     LARGE_INTEGER size;

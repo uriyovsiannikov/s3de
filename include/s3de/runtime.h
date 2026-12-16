@@ -4,6 +4,7 @@
 typedef struct {
     Arena memory,level;
     ScriptHost host;
+    struct GameAudio *audio;
     Character body;
     bool walking,jump_down;
     const Project *project;
