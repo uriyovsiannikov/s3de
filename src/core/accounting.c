@@ -24,9 +24,18 @@ bool arena_check(void) {
     return false;
 }
 static void shutdown_report(void) { arena_check(); }
-void account_arena(size_t bytes,bool allocate) {
+static size_t limit;
+bool arena_budget(size_t bytes) {
+    AcquireSRWLockExclusive(&lock);
+    bool ok=!bytes || totals.bytes<=bytes;
+    if(ok) limit=bytes;
+    ReleaseSRWLockExclusive(&lock);
+    return ok;
+}
+bool account_arena(size_t bytes,bool allocate) {
     AcquireSRWLockExclusive(&lock);
     if(allocate) {
+        if(limit && bytes>limit-totals.bytes) { ReleaseSRWLockExclusive(&lock); return false; }
         if(!registered) registered=atexit(shutdown_report)==0;
         totals.live++;
         totals.bytes+=bytes;
@@ -36,4 +45,5 @@ void account_arena(size_t bytes,bool allocate) {
         totals.bytes-=bytes;
     }
     ReleaseSRWLockExclusive(&lock);
+    return true;
 }
