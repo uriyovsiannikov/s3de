@@ -24,3 +24,9 @@ bool animation_socket(const AnimatedModel *,unsigned node,Transform offset,Affin
 
 // Keep the source model alive for the lifetime of the GPU mesh.
 bool animation_gpu(Renderer *,unsigned mesh,const AnimatedModel *);
+
+// Target is in model space. Returns true when the tip reaches tolerance.
+bool animation_ik(AnimatedModel *,unsigned tip,unsigned chain,Vec3 target,unsigned iterations,float tolerance);
+typedef struct { const Vec3 *positions,*normals; unsigned count; float weight; } MorphTarget;
+// Deltas are in bind space. Produces CPU vertices for animation_update.
+bool animation_morph(AnimatedModel *,const MorphTarget *,unsigned count);
