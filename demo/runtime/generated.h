@@ -1,6 +1,7 @@
 #pragma once
 #include "s3de/runtime.h"
 #include "ids.h"
+#include "s3de/uploads.h"
 #include "../alpine/life.h"
 #include "../harbor/harbor.h"
 #include "../scene.h"
@@ -19,7 +20,7 @@ typedef struct Generated {
     unsigned lamps[LAMPS];
     bool tour,audio;
     float time;
-    bool meshes[MAX_MESHES],textures[MAX_TEXTURES];
+    UploadScope uploads;
 } Generated;
 extern const StageDriver sample_driver;
 bool generate(Stage *,unsigned);

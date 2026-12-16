@@ -1,4 +1,5 @@
-#include "../../src/dx11/internal.h"
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
 #include "generated.h"
 
 static bool alpine(Generated *g,Stage *s) {
@@ -28,9 +29,8 @@ void sample_close(Stage *s) {
     renderer_probes(r,NULL,0,0);
     renderer_lens(r,(Lens){0});
     renderer_projections(r,NULL,0);
-    r->sparks.count=0;
-    for(unsigned i=1;i<MAX_MESHES;i++) if(g->meshes[i]) release_slot(r,true,i);
-    for(unsigned i=1;i<MAX_TEXTURES;i++) if(g->textures[i]) release_slot(r,false,i);
+    renderer_clear_particles(r);
+    uploads_release(r,&g->uploads);
     Arena a=g->arena;
     s->generated=NULL;
     arena_free(&a);
@@ -47,8 +47,7 @@ bool generate(Stage *s,unsigned kind) {
     g->arena=a;
     g->kind=kind;
     Renderer *r=s->gpu;
-    for(unsigned i=1;i<MAX_MESHES;i++) g->meshes[i]=!r->meshes[i].vertices;
-    for(unsigned i=1;i<MAX_TEXTURES;i++) g->textures[i]=!r->occupied[i];
+    uploads_begin(r,&g->uploads);
     bool ok=false;
     if(kind==ALPINE) ok=alpine(g,s);
     if(kind==HARBOR) {
@@ -67,8 +66,7 @@ bool generate(Stage *s,unsigned kind) {
         ok=scene(r,w,g->lamps) && flight_frame(r,w,0);
         g->camera=(Camera){{0,2.25f,-4},0,.11f};
     }
-    for(unsigned i=1;i<MAX_MESHES;i++) g->meshes[i]&=r->meshes[i].vertices!=NULL;
-    for(unsigned i=1;i<MAX_TEXTURES;i++) g->textures[i]&=r->occupied[i];
+    uploads_end(r,&g->uploads);
     if(!g->end) g->end=w->head;
     g->base=world_create_limit(&g->arena,w->limit);
     if(ok && g->base && world_copy(g->base,w)) return true;
