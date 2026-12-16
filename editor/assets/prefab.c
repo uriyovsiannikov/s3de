@@ -63,12 +63,12 @@ void prefab(Editor *e,int cmd,const wchar_t *asset) {
     if(cmd==MAKE_PREFAB) {
         for(int i=1;i<=9999;i++) {
             swprintf(name,80,L"Prefab-%04d.s3prefab",i);
-            if(!file_join(file,e->scene.root,name)) return;
+            if(!resource_path(file,e->scene.root,name)) return;
             if(GetFileAttributesW(file)==INVALID_FILE_ATTRIBUTES) break;
             if(i==9999) return;
         }
     }
-    if(!*name || !file_join(file,e->scene.root,name)) { notice(e,L"Select a linked prefab root"); return; }
+    if(!*name || !resource_path(file,e->scene.root,name)) { notice(e,L"Select a linked prefab root"); return; }
     Arena scratch;
     if(!arena_init(&scratch,sizeof(Document))) return;
     Document *d=TAKE(&scratch,Document,1);

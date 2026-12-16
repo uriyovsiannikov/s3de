@@ -10,7 +10,7 @@ static unsigned kind(const wchar_t *s) {
     if(IS(".s3mat") || IS(".s3surface")) return MATERIAL_FILE;
     if(IS(".s3s")) return SCRIPT_FILE;
     if(IS(".s3prefab")) return PREFAB_FILE;
-    if(IS(".s3project")) return SCENE_FILE;
+    if(IS(".s3project") || IS(".s3scene")) return SCENE_FILE;
     return 0;
 #undef IS
 }
@@ -18,12 +18,18 @@ static uint64_t scan(Editor *e,bool update) {
     wchar_t search[260];
     unsigned n=0;
     uint64_t h=1;
-    if(!*e->scene.root || !file_join(search,e->scene.root,L"*")) return 0;
+    if(!*e->scene.root) return 0;
+    const wchar_t *dirs[]={L"",L"Scenes",L"Assets\\Models",L"Assets\\Textures",
+        L"Assets\\Materials",L"Assets\\Prefabs",L"Scripts"};
+    for(unsigned i=0;i<sizeof(dirs)/sizeof(*dirs) && n<FILES_MAX;i++) {
+    wchar_t folder[260];
+    if(!file_join(folder,e->scene.root,dirs[i]) || !file_join(search,folder,L"*")) continue;
     WIN32_FIND_DATAW f;
     HANDLE files=FindFirstFileW(search,&f);
-    if(files==INVALID_HANDLE_VALUE) return 0;
+    if(files==INVALID_HANDLE_VALUE) continue;
     do {
         unsigned type=kind(f.cFileName);
+        if(i && _wcsicmp(resource_dir(f.cFileName),dirs[i])) continue;
         if(!type || wcslen(f.cFileName)>=80 || (f.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)) continue;
         h=(h^f.ftLastWriteTime.dwHighDateTime^f.nFileSizeLow)*1099511628211ull;
         h=(h^f.ftLastWriteTime.dwLowDateTime)*1099511628211ull;
@@ -36,6 +42,7 @@ static uint64_t scan(Editor *e,bool update) {
         n++;
     } while(n<FILES_MAX && FindNextFileW(files,&f));
     FindClose(files);
+    }
     if(update) e->file_count=n;
     return h;
 }
@@ -51,7 +58,7 @@ void import_file(Editor *e,const wchar_t *path) {
     if(e->running) return;
     const wchar_t *name=wcsrchr(path,L'\\');
     wchar_t out[260];
-    if(!name || !kind(++name) || wcslen(name)>=80 || !file_join(out,e->scene.root,name)) {
+    if(!name || !kind(++name) || wcslen(name)>=80 || !resource_target(out,e->scene.root,name)) {
         notice(e,L"Unsupported asset or file name too long");
         return;
     }
@@ -68,7 +75,7 @@ void attach_asset(Editor *e,int index) {
     if(index<0 || index>=e->file_count || e->running) return;
     AssetFile *item=e->files+index;
     wchar_t path[260];
-    if(!file_join(path,e->scene.root,item->name)) return;
+    if(!resource_path(path,e->scene.root,item->name)) return;
     e->previewing=false;
     if(item->kind==PREFAB_FILE) { prefab(e,SPAWN_PREFAB,item->name); return; }
     if(item->kind==SCENE_FILE) {

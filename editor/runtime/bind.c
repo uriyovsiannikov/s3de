@@ -1,6 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include "document.h"
+#include "project.h"
 #include <wchar.h>
 #include <string.h>
 
@@ -37,7 +38,7 @@ void stage_clear(Stage *s) {
 unsigned stage_mesh(Stage *s,const wchar_t *file,bool texture) {
     if(!*file) return 0;
     wchar_t path[260];
-    if(!file_join(path,s->root,file)) return UINT32_MAX;
+    if(!resource_path(path,s->root,file)) return UINT32_MAX;
     struct Library *lib=library(s);
     if(!lib) return UINT32_MAX;
     for(unsigned i=0;i<lib->count;i++)

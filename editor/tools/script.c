@@ -6,7 +6,7 @@ static const char *fields[]={"x","y","z","vx","vy","vz","emission","r0"};
 static const wchar_t *verbs[]={L"Set",L"Add",L"Multiply",L"Wait",L"Emit",L"Await"};
 void script_open(Editor *e,const wchar_t *file) {
     wchar_t path[260];
-    if(!file_join(path,e->scene.root,file)) return;
+    if(!resource_path(path,e->scene.root,file)) return;
     FILE *f=_wfopen(path,L"rb");
     if(!f) return;
     char line[256];
@@ -45,11 +45,11 @@ void script_save(Editor *e) {
     else {
         for(int i=1;;i++) {
             swprintf(name,80,L"Sequence-%02d.s3s",i);
-            if(!file_join(path,e->scene.root,name)) return;
+            if(!resource_path(path,e->scene.root,name)) return;
             if(GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES) break;
         }
     }
-    if(!file_join(path,e->scene.root,name) || wcslen(path)>248) return;
+    if(!resource_path(path,e->scene.root,name) || wcslen(path)>248) return;
     swprintf(tmp,260,L"%ls.tmp",path);
     FILE *f=_wfopen(tmp,L"wbx");
     if(!f) { notice(e,L"Cannot create script temporary file"); return; }

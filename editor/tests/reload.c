@@ -3,7 +3,7 @@
 bool test_reload(Editor *e) {
     wchar_t file[260],backup[260];
     const wchar_t *leaf=current(e)->texture;
-    if(!file_join(file,e->scene.root,leaf) || !file_join(backup,e->scene.root,L"original.tmp")
+    if(!resource_path(file,e->scene.root,leaf) || !file_join(backup,e->scene.root,L"original.tmp")
         || !CopyFileW(file,backup,TRUE)) return false;
     unsigned slot=stage_mesh(&e->scene,leaf,true);
     FILE *f=_wfopen(file,L"wb");

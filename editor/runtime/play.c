@@ -1,4 +1,5 @@
 #include "play.h"
+#include "project.h"
 #include <string.h>
 
 Environment environment(const Document *d,float time) {
@@ -12,7 +13,7 @@ void sim_end(Simulation *s) {
 }
 static bool reload(Simulation *s,unsigned i) {
     wchar_t file[260];
-    return file_join(file,s->stage->root,s->document->items[i].script) &&
+    return resource_path(file,s->stage->root,s->document->items[i].script) &&
         script_refresh(s->programs[i],file,NULL);
 }
 bool sim_start(Simulation *s,Stage *stage,const Document *d) {
