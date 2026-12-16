@@ -46,6 +46,8 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     CTX(OMSetDepthStencilState,r->equal,0);
     CTX(PSSetConstantBuffers,0,1,&r->frame);
     CTX(PSSetShaderResources,2,1,&r->mask);
+    CTX(PSSetShaderResources,4,1,&r->textures);
+    CTX(PSSetSamplers,0,1,&r->wrap);
     CTX(PSSetShader,r->ps,NULL,0);
     draw_batches(r,false);
     return !r->swap || SUCCEEDED(IDXGISwapChain_Present(r->swap,1,0));

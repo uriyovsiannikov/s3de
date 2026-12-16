@@ -15,7 +15,9 @@ static void gather(void *ctx,unsigned group) {
         float radius=scale*r->meshes[w->mesh[i]].radius;
         r->visible[first+n]=in_frustum(center,radius,(float)r->width/r->height);
         r->keys[first+n]=w->mesh[i];
-        r->scratch[first+n++]=(Instance){w->position[i],b.yaw,b.size,0,b.color,0};
+        Material mat=w->material[i];
+        if(mat.texture>=r->layers) mat.texture=0;
+        r->scratch[first+n++]=(Instance){w->position[i],b.yaw,b.size,0,b.color,0,mat,0};
     }
     r->counts[group]=n;
 }

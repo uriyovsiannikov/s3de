@@ -1,5 +1,5 @@
 struct Lamp { float4 posRadius; float4 rgb; };
-struct Instance { float4 posYaw; float4 extent; float4 rgb; };
+struct Instance { float4 posYaw; float4 extent; float4 rgb; uint layer; float repeatUV,emission,pad; };
 cbuffer Frame : register(b0) {
     float2 resolution;
     float aspect;
@@ -17,6 +17,7 @@ struct Vertex {
     float3 pos : POSITION;
     float3 normal : NORMAL;
     float3 color : COLOR;
+    float4 material : TEXCOORD0;
 };
 #include "geometry.hlsli"
 #include "tiles.hlsli"

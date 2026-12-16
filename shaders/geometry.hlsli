@@ -15,6 +15,7 @@ Vertex vsMain(uint v:SV_VertexID,uint i:SV_InstanceID) {
     o.pos=rotateY(p,obj.posYaw.w)+obj.posYaw.xyz;
     o.pos=mul(float4(o.pos,1),view).xyz;
     o.normal=mul(rotateY(n,obj.posYaw.w),(float3x3)view);
+    o.material=float4(input.uv*obj.repeatUV,obj.layer,obj.emission);
     o.color=obj.rgb.xyz;
     // Infinite far plane, near = 0.1, vertical field of view = 90 degrees.
     o.clip=float4(o.pos.x/aspect,o.pos.y,o.pos.z-0.1,o.pos.z);
