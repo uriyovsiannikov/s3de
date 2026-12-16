@@ -1,0 +1,35 @@
+#include "../ui/ui.h"
+typedef struct { const wchar_t *title; int action,value; } Choice;
+#define ITEM(n,a) {L##n,a,0}
+#define ARG(n,a,v) {L##n,a,v}
+void menu(Editor *e,int kind,int x,int y) {
+    static const Choice file[]={ITEM("New project\tCtrl+N",NEW_PROJECT),ITEM("Open...\tCtrl+O",OPEN_PROJECT),
+        ITEM("Save\tCtrl+S",SAVE_PROJECT),ITEM("Save as...",SAVE_AS),ITEM("Import...",IMPORT_ASSET),ITEM("Exit",QUIT),{0}};
+    static const Choice edit[]={ITEM("Undo\tCtrl+Z",UNDO),ITEM("Redo\tCtrl+Y",REDO),ITEM("Copy\tCtrl+C",COPY_OBJECT),
+        ITEM("Paste\tCtrl+V",PASTE_OBJECT),ITEM("Duplicate\tCtrl+D",DUPLICATE),ITEM("Rename\tF2",RENAME),
+        ARG("Move to root",UNPARENT,NO_ID),ITEM("Delete\tDel",DELETE_OBJECT),{0}};
+    static const Choice view[]={ARG("Hierarchy",PANEL_TAB,TREE),ARG("Inspector",PANEL_TAB,INSPECTOR),
+        ARG("Assets",PANEL_TAB,PROJECT),ARG("Console",PANEL_TAB,CONSOLE),ARG("Profiler",PANEL_TAB,PROFILER),
+        ITEM("Grid\tG",GRID),ITEM("Reset layout",RESET_LAYOUT),{0}};
+    static const Choice scene[]={ITEM("Cube",ADD_BOX),ITEM("Point light",ADD_LIGHT),ITEM("Empty group",ADD_GROUP),
+        ITEM("Terrain",ADD_TERRAIN),ITEM("Focus selection\tF",FOCUS),ITEM("Use scene camera for game",USE_CAMERA),{0}};
+    static const Choice build[]={ITEM("Build game",EXPORT_GAME),ITEM("Play\tF5",PLAY),ITEM("Pause",PAUSE),
+        ITEM("Single frame",STEP),ITEM("Stop\tShift+F5",STOP),{0}};
+    static const Choice tools[]={ARG("Material editor",PANEL_TAB,MATERIALS),ARG("Terrain editor",PANEL_TAB,LANDSCAPE),
+        ARG("Visual script",PANEL_TAB,SCRIPT),ITEM("Colliders",SHOW_COLLIDERS),ITEM("BVH",SHOW_BVH),
+        ITEM("NavMesh",SHOW_NAV),ITEM("Cycle shading mode",DEBUG_VIEW),{0}};
+    static const Choice help[]={ITEM("Shortcuts and controls",ABOUT),{0}};
+    static const Choice components[]={ARG("Mesh renderer",ADD_COMPONENT,BOX),ARG("Light",ADD_COMPONENT,LIGHT),
+        ARG("Physics body",ADD_COMPONENT,COLLIDER),ARG("Script",PANEL_TAB,SCRIPT),{0}};
+    static const Choice assets[]={ITEM("Import asset...",IMPORT_ASSET),ITEM("New material",NEW_MATERIAL),
+        ITEM("New script",NEW_SCRIPT),ITEM("Open project folder",PROJECT_FOLDER),ITEM("Reload assets",REFRESH),{0}};
+    static const Choice *lists[]={file,edit,view,scene,build,tools,help,components,assets};
+    const Choice *choices=lists[kind];
+    HMENU popup=CreatePopupMenu();
+    for(unsigned i=0;choices[i].title;i++) AppendMenuW(popup,MF_STRING,i+1,choices[i].title);
+    POINT p={MulDiv(x,e->dpi,96),MulDiv(y,e->dpi,96)};
+    ClientToScreen(e->window,&p);
+    int id=TrackPopupMenu(popup,TPM_RETURNCMD|TPM_RIGHTBUTTON,p.x,p.y,0,e->window,NULL);
+    DestroyMenu(popup);
+    if(id) action(e,choices[id-1].action,choices[id-1].value);
+}
