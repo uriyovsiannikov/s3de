@@ -33,6 +33,19 @@ void jobs_run(Jobs *j,Task task,void *context,unsigned count) {
     ++j->epoch;
     WakeAllConditionVariable(&j->start);
     while(j->pending) SleepConditionVariableSRW(&j->done,&j->lock,INFINITE,0);
+    if(j->trace) {
+        JobTrace *trace=j->trace;
+        unsigned base=trace->count,max=0;
+        for(unsigned i=0;i<j->workers;i++) {
+            trace->dropped+=j->lanes[i].dropped;
+            if(j->lanes[i].recorded>max) max=j->lanes[i].recorded;
+        }
+        // Compact lane stripes in ascending address order after the barrier.
+        for(unsigned row=0;row<max;row++) for(unsigned i=0;i<j->workers;i++) {
+            if(row<j->lanes[i].recorded)
+                trace->spans[trace->count++]=trace->spans[base+row*j->workers+i];
+        }
+    }
     ReleaseSRWLockExclusive(&j->lock);
 }
 void jobs_stop(Jobs *j) {
@@ -52,4 +65,16 @@ unsigned jobs_stolen(const Jobs *j) {
     unsigned total=0;
     for(unsigned i=0;i<j->workers;i++) total+=j->lanes[i].stolen;
     return total;
+}
+
+bool jobs_trace(Jobs *j,JobTrace *trace,JobSpan *storage,unsigned capacity) {
+    if(!j || (trace && (!storage || !capacity))) return false;
+    if(trace) {
+        LARGE_INTEGER hz,now;
+        QueryPerformanceFrequency(&hz);
+        QueryPerformanceCounter(&now);
+        *trace=(JobTrace){.spans=storage,.capacity=capacity,.frequency=hz.QuadPart,.origin=now.QuadPart};
+    }
+    j->trace=trace;
+    return true;
 }

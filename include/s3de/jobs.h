@@ -15,3 +15,16 @@ TaskGraph *tasks_create(Arena *,unsigned nodes,unsigned edges);
 unsigned tasks_add(TaskGraph *,Task,void *context,unsigned index);
 bool tasks_after(TaskGraph *,unsigned node,unsigned prerequisite);
 bool tasks_run(TaskGraph *,Jobs *);
+
+// Attach caller-owned trace storage between dispatches. Pass NULL to detach.
+// The owner reads spans only after jobs_run returns.
+typedef struct {
+    uint64_t start,end;
+    unsigned dispatch,index,lane,queue;
+} JobSpan;
+typedef struct {
+    JobSpan *spans;
+    unsigned capacity,count,dropped;
+    uint64_t frequency,origin;
+} JobTrace;
+bool jobs_trace(Jobs *,JobTrace *,JobSpan *storage,unsigned capacity);

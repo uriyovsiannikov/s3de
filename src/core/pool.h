@@ -8,7 +8,7 @@ typedef struct {
     Jobs *owner;
     unsigned id,end;
     atomic_uint next;
-    unsigned stolen;
+    unsigned stolen,recorded,dropped;
     Arena scratch;
     unsigned char padding[64];
 } Lane;
@@ -19,6 +19,7 @@ struct Jobs {
     CONDITION_VARIABLE start,done;
     unsigned workers,epoch,pending;
     bool stop;
+    JobTrace *trace;
     Task task;
     void *context;
 };

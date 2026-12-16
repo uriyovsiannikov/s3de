@@ -14,7 +14,20 @@ static void drain(Lane *self,Lane *queue) {
             memory_order_relaxed,memory_order_relaxed)) continue;
         self->stolen+=queue!=self;
         current->used=0;
-        j->task(j->context,i);
+        JobTrace *trace=j->trace;
+        if(trace) {
+            LARGE_INTEGER begin,end;
+            QueryPerformanceCounter(&begin);
+            j->task(j->context,i);
+            QueryPerformanceCounter(&end);
+            unsigned remaining=trace->capacity-trace->count;
+            uint64_t slot=(uint64_t)self->recorded*j->workers+self->id;
+            if(slot<remaining) {
+                trace->spans[trace->count+slot]=(JobSpan){
+                    begin.QuadPart-trace->origin,end.QuadPart-trace->origin,j->epoch,i,self->id,queue->id};
+                self->recorded++;
+            } else self->dropped++;
+        } else j->task(j->context,i);
         i=atomic_load_explicit(&queue->next,memory_order_relaxed);
     }
 }
@@ -30,7 +43,7 @@ DWORD WINAPI worker(void *arg) {
         if(j->stop) break;
         seen=j->epoch;
         ReleaseSRWLockExclusive(&j->lock);
-        lane->stolen=0;
+        lane->stolen=lane->recorded=lane->dropped=0;
         for(unsigned n=0;n<j->workers;n++)
             drain(lane,&j->lanes[(lane->id+n)%j->workers]);
         AcquireSRWLockExclusive(&j->lock);
