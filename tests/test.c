@@ -33,6 +33,7 @@ int main(void) {
     unsigned dark,lit;
     assert(render(r,w,j,(Vec3){0}) && renderer_probe(r,&dark));
     assert(renderer_resize(r,131,97));
+    assert(render(r,w,j,(Vec3){0}) && renderer_probe(r,&dark));
     for(unsigned n=0;n<64;n++) {
         Entity e=spawn(w,(Vec3){n==63?0:100,0,1});
         w->mask[e.id]|=LIGHT;
