@@ -18,7 +18,7 @@ static unsigned group(Document *d,unsigned *next,const wchar_t *name,Vec3 pos) {
 }
 void starter(Document *d) {
     memset(d,0,sizeof(*d));
-    d->camera=(Camera){{10,8,-14},-.52f,-.345f};
+    d->camera=(Camera){{6.6f,6.6f,-9.6f},-.52f,-.39f};
     d->sun=(Vec3){.63f,.74f,-.42f};
     const Vec3 red={.79f,.104f,.048f},ivory={.97f,.88f,.72f},iron={.045f,.084f,.12f};
     const Vec3 grass={.22f,.47f,.25f},slate={.19f,.24f,.28f},oak={.54f,.29f,.126f};
