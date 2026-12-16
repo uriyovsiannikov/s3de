@@ -1,4 +1,4 @@
-#include "../build/build.h"
+#include "../build/dialog.h"
 #include "../../demo/runtime/generated.h"
 #include "../ui/ui.h"
 
@@ -84,7 +84,7 @@ bool test_maps(Editor *e) {
     wcscpy(profile.title,L"Travel");
     CHECK_MAP(test_branding(&profile,root));
     profile.excluded[0]=1;
-    CHECK_MAP(profile_save(e,&profile) && export_game(e,path) && test_icon(path));
+    CHECK_MAP(profile_save(e,&profile) && build_settings(e)==BUILD_RUN && test_icon(e->status));
     profile.debug=profile.hot_reload=profile.symbols=1;
     profile.compile_scripts=profile.compile_shaders=profile.packed=profile.prune=0;
     CHECK_MAP(profile_save(e,&profile) && export_game(e,path) && test_icon(path));

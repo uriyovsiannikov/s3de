@@ -1,6 +1,5 @@
 #include "dialog.h"
 #include <commdlg.h>
-#include <shellapi.h>
 
 static bool save_options(HWND w,Editor *e) {
     Profile p={0};
@@ -35,6 +34,7 @@ static INT_PTR CALLBACK procedure(HWND w,UINT msg,WPARAM key,LPARAM data) {
         SetWindowTextW(w,L"Build Settings");
         Profile p;
         if(!profile_read(e,&p) || !build_controls(w,e,&p)) EndDialog(w,-1);
+        else if(e->map_test) PostMessageW(w,WM_COMMAND,BUILD_RUN,0);
         else if(e->window_test) PostMessageW(w,WM_COMMAND,IDCANCEL,0);
         return TRUE;
     }
@@ -53,6 +53,7 @@ static INT_PTR CALLBACK procedure(HWND w,UINT msg,WPARAM key,LPARAM data) {
     } else if(id==IDCANCEL) EndDialog(w,id);
     else if(id==IDOK || id==BUILD_NOW || id==BUILD_RUN) {
         if(save_options(w,e)) EndDialog(w,id);
+        else if(e->smoke) EndDialog(w,-1);
         else MessageBoxW(w,L"Include the startup scene. Check the game name, icon, version (1.0.0) and folder permissions.",
                          L"Could not save settings",MB_ICONWARNING);
     } else return FALSE;
@@ -66,9 +67,11 @@ int build_settings(Editor *e) {
     INT_PTR result=DialogBoxIndirectParamW(GetModuleHandleW(NULL),&layout.d,e->window,procedure,(LPARAM)e);
     if(result==BUILD_NOW || result==BUILD_RUN) {
         wchar_t dir[260],file[260];
-        if(!build_game(e,dir,file)) notice(e,L"Build failed. Check dependencies and output path.");
-        else if(result==BUILD_RUN && (INT_PTR)ShellExecuteW(e->window,L"open",file,NULL,dir,SW_SHOWNORMAL)<=32)
+        if(!build_game(e,dir,file)) { notice(e,L"Build failed. Check dependencies and output path."); return -1; }
+        else if(result==BUILD_RUN && !build_launch(e,dir,file)) {
             notice(e,L"Could not start the exported game");
+            return -1;
+        }
         else notice(e,dir);
     } else if(result==IDOK) notice(e,L"Build settings saved");
     else if(result<0) notice(e,L"Could not open build settings");

@@ -17,3 +17,4 @@ bool build_data(Editor *,const Profile *,const wchar_t *,bool *);
 bool package_game(const wchar_t *,const wchar_t *);
 bool build_game(Editor *,wchar_t *,wchar_t *);
 bool brand_game(const wchar_t *,const Profile *);
+bool build_launch(Editor *,const wchar_t *,const wchar_t *);
