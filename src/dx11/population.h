@@ -4,7 +4,11 @@ typedef struct {
     ID3D11UnorderedAccessView *output,*counts;
     ID3D11Buffer *args;
     unsigned count,clusters,width;
+    bool foliage;
 } Population;
+static inline unsigned population_stride(const Population *p) {
+    return p->width | (p->foliage?0x80000000u:0);
+}
 typedef struct {
     Population slots[POPULATIONS];
     ID3D11ComputeShader *filter;

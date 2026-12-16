@@ -60,3 +60,9 @@ bool population_set(Renderer *r,unsigned slot,const MeshVertex *v,unsigned nv,
     r->populations.slots[slot]=p;
     return true;
 }
+
+bool population_foliage(Renderer *r,unsigned slot,bool enabled) {
+    if(!r || slot>=POPULATIONS || !r->populations.slots[slot].count) return false;
+    r->populations.slots[slot].foliage=enabled;
+    return true;
+}

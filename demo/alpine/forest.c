@@ -6,7 +6,7 @@ static void triangle(Shape *s,Vec3 a,Vec3 b,Vec3 c,float shade) {
     Vec3 pts[]={a,b,c};
     for(unsigned i=0;i<3;i++) {
         unsigned j=s->count++;
-        s->v[j]=(MeshVertex){pts[i],n,shade,0};
+        s->v[j]=(MeshVertex){pts[i],n,shade,.17f*pts[i].y*pts[i].y};
         s->indices[j]=j;
     }
 }
@@ -60,7 +60,8 @@ static bool publish(Renderer *r,Placement *items,unsigned n,unsigned slot) {
     Shape shape={0};
     if(slot==0) fir(&shape); else tuft(&shape);
     if(!n) { population_clear(r,slot); return true; }
-    return population_set(r,slot,shape.v,shape.count,shape.indices,shape.count,items,n);
+    return population_set(r,slot,shape.v,shape.count,shape.indices,shape.count,items,n) &&
+           population_foliage(r,slot,true);
 }
 bool forest(Valley *v,Renderer *r,int x,int z) {
     if(v->foliage.thread) {

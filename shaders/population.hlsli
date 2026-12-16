@@ -9,6 +9,18 @@ float3 turn(float3 p,float yaw) {
     sincos(yaw,s,c);
     return float3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);
 }
+bool isFoliage() { return outdoors && (compact & 0x80000000u)!=0; }
+float3 patchPosition(Placement p,MeshVertex v) {
+    float3 pos=p.pos+turn(v.pos,p.yaw)*p.size;
+    if(isFoliage()) {
+        float phase=dot(p.pos.xz,float2(.57,.34))-clockTime*1.95;
+        float gust=.58*sin(phase)+.27*sin(phase*1.87+clockTime*.73)+.15*sin(p.yaw+clockTime*4);
+        float bend=saturate(v.uv.y)*wind*gust;
+        pos.xz+=float2(.85,.38)*bend;
+        pos.y-=bend*bend*.23;
+    }
+    return pos;
+}
 #if COMPUTE
 [numthreads(64,1,1)]
 void meshletCS(uint id:SV_DispatchThreadID) {
@@ -16,7 +28,7 @@ void meshletCS(uint id:SV_DispatchThreadID) {
     Placement obj=placements[id/offset];
     float4 sphere=bounds[id%offset];
     float3 c=mul(float4(obj.pos+turn(sphere.xyz,obj.yaw)*obj.size,1),view).xyz;
-    float radius=sphere.w*obj.size;
+    float radius=sphere.w*obj.size+(isFoliage()?wind*1.05:0);
     if(c.z+radius<.1 || abs(c.y)>c.z+1.414214*radius ||
        abs(c.x)>aspect*c.z+sqrt(1+aspect*aspect)*radius) return;
     if(useHiZ && hidden(c,radius)) return;
@@ -28,9 +40,8 @@ void meshletCS(uint id:SV_DispatchThreadID) {
 Vertex patchVS(uint v:SV_VertexID,uint i:SV_InstanceID) {
     uint id=clusterIDs[i];
     Placement p=placements[id/offset];
-    MeshVertex input=patches[(id%offset)*compact+v];
-    float3 world=p.pos+turn(input.pos,p.yaw)*p.size;
-    if(outdoors && p.size<1) world.x+=input.pos.y*.12*sin(clockTime*2+p.pos.x+p.pos.z*.7);
+    MeshVertex input=patches[(id%offset)*(compact & 0x7fffffffu)+v];
+    float3 world=patchPosition(p,input);
     Vertex o=(Vertex)0;
     o.worldNormal=turn(input.normal,p.yaw);
     o.shadow=(world+o.worldNormal*.012);
@@ -44,7 +55,6 @@ Vertex patchVS(uint v:SV_VertexID,uint i:SV_InstanceID) {
 }
 float4 patchShadow(uint v:SV_VertexID,uint id:SV_InstanceID):SV_Position {
     Placement p=placements[id/offset];
-    float3 local=patches[(id%offset)*compact+v].pos;
-    if(outdoors && p.size<1) p.pos.x+=local.y*.12*sin(clockTime*2+p.pos.x+p.pos.z*.7);
-    return float4(lightSpace(p.pos+turn(local,p.yaw)*p.size,useHiZ),1);
+    MeshVertex input=patches[(id%offset)*(compact & 0x7fffffffu)+v];
+    return float4(lightSpace(patchPosition(p,input),useHiZ),1);
 }

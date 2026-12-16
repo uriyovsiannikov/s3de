@@ -24,7 +24,7 @@ static void record(Renderer *r,ID3D11DeviceContext *c,unsigned slice) {
     for(unsigned i=0;i<POPULATIONS;i++) {
         Population *p=r->populations.slots+i;
         if(!p->count) continue;
-        unsigned data[]={p->clusters,p->count*p->clusters,p->width,slice};
+        unsigned data[]={p->clusters,p->count*p->clusters,population_stride(p),slice};
         CMD(UpdateSubresource,(ID3D11Resource*)r->batch,0,NULL,data,0,0);
         CMD(VSSetShader,r->populations.shadow,NULL,0);
         CMD(VSSetShaderResources,13,1,&p->placements);
