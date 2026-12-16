@@ -25,4 +25,8 @@ float4 tonePS(Screen s):SV_Target {
     if(autoExposure) hdr*=metering.Load(int3(0,0,0));
     return float4(encodeSRGB(filmic(hdr)),1);
 }
-float4 decodeBC(Screen s):SV_Target { return sourceImage.SampleLevel(clampUV,s.uv,0); }
+float4 decodeBC(Screen s):SV_Target {
+    float2 realSize=float2(offset,batchSize);
+    float2 texel=clamp(s.uv*realSize,.5,realSize-.5);
+    return sourceImage.SampleLevel(clampUV,texel/float2(compact,useHiZ),0);
+}
