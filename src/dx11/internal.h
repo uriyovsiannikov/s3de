@@ -83,3 +83,4 @@ bool graph_compile(Renderer *);
 Sample *graph_execute(Renderer *);
 bool ui_draw(Renderer *);
 void ui_release(Renderer *,bool shutdown);
+unsigned stream_mesh(Renderer *,const MeshVertex *,unsigned,const unsigned *,unsigned);

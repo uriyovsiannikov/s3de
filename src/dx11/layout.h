@@ -26,4 +26,5 @@ typedef struct {
     unsigned count;
     float radius;
     size_t bytes;
+    unsigned animated_vertices;
 } Mesh;

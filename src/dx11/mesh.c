@@ -1,13 +1,13 @@
 #include "internal.h"
 
-unsigned mesh_upload(Renderer *r,const MeshVertex *v,unsigned nv,const unsigned *indices,unsigned ni) {
+static unsigned upload(Renderer *r,const MeshVertex *v,unsigned nv,const unsigned *indices,unsigned ni,bool animated) {
     if(!v || !indices || !nv || !ni || ni%3 ||
        nv>UINT_MAX/sizeof(*v) || ni>UINT_MAX/sizeof(*indices)) return MAX_MESHES;
     for(unsigned i=0;i<ni;i++) if(indices[i]>=nv) return MAX_MESHES;
     unsigned id=0;
     while(id<r->mesh_count && r->meshes[id].vertices) id++;
     if(id==MAX_MESHES) return MAX_MESHES;
-    Mesh m={.count=ni,.bytes=nv*sizeof(*v)+ni*sizeof(*indices)};
+    Mesh m={.animated_vertices=animated?nv:0,.count=ni,.bytes=nv*sizeof(*v)+ni*sizeof(*indices)};
     for(unsigned i=0;i<nv;i++) {
         float d=dot3(v[i].position,v[i].position);
         float normal2=dot3(v[i].normal,v[i].normal);
@@ -17,7 +17,7 @@ unsigned mesh_upload(Renderer *r,const MeshVertex *v,unsigned nv,const unsigned 
     }
     m.radius=sqrtf(m.radius);
     ID3D11Buffer *buffer=NULL;
-    D3D11_BUFFER_DESC b={.ByteWidth=nv*sizeof(*v),.Usage=D3D11_USAGE_IMMUTABLE,
+    D3D11_BUFFER_DESC b={.ByteWidth=nv*sizeof(*v),.Usage=animated?D3D11_USAGE_DEFAULT:D3D11_USAGE_IMMUTABLE,
         .BindFlags=D3D11_BIND_SHADER_RESOURCE,.MiscFlags=D3D11_RESOURCE_MISC_BUFFER_STRUCTURED,
         .StructureByteStride=sizeof(*v)};
     D3D11_SUBRESOURCE_DATA data={.pSysMem=v};
@@ -67,4 +67,11 @@ bool mesh_lod(Renderer *r,unsigned source,unsigned simplified,float threshold) {
     r->lod[source].target=simplified;
     r->lod[source].below=threshold;
     return true;
+}
+
+unsigned mesh_upload(Renderer *r,const MeshVertex *v,unsigned nv,const unsigned *indices,unsigned ni) {
+    return upload(r,v,nv,indices,ni,false);
+}
+unsigned stream_mesh(Renderer *r,const MeshVertex *v,unsigned nv,const unsigned *indices,unsigned ni) {
+    return upload(r,v,nv,indices,ni,true);
 }

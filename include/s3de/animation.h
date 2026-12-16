@@ -8,3 +8,5 @@ unsigned animation_count(const AnimatedModel *);
 float animation_duration(const AnimatedModel *,unsigned clip);
 bool animation_sample(AnimatedModel *,unsigned clip,float seconds,bool loop);
 const MeshVertex *animation_vertices(const AnimatedModel *,unsigned *count);
+unsigned animation_upload(Renderer *,const AnimatedModel *);
+bool animation_update(Renderer *,unsigned mesh,const AnimatedModel *);
