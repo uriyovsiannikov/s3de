@@ -131,5 +131,12 @@ void project_command(Editor *e,int cmd) {
     }
     if(cmd==SAVE_PROJECT && *e->file) wcscpy(file,e->file);
     else if(!choose_file(e,file,true,L"S3DE project\0*.s3project\0\0",L"s3project")) return;
+    if(e->project.count>1 && _wcsicmp(file,e->file)) {
+        wchar_t root[260];
+        if(file_root(root,file) && !_wcsicmp(root,e->scene.root)) {
+            notice(e,L"Save multi-scene projects in a separate directory");
+            return;
+        }
+    }
     if(!project_save(e,file)) notice(e,L"Project operation failed");
 }

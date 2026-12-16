@@ -100,6 +100,7 @@ void action(Editor *e,int cmd,int value) {
     }
     if(cmd==SAVE_MATERIAL && current(e)) {
         wchar_t file[260]={0};
+        if(e->project.count) resource_target(file,e->scene.root,L"Material.s3surface");
         if(choose_file(e,file,true,L"S3DE surface\0*.s3surface\0\0",L"s3surface"))
             notice(e,preset_save(file,current(e))?L"Material saved":L"Save failed");
         refresh_files(e);

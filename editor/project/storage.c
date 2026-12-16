@@ -45,7 +45,11 @@ bool write_project(Editor *e,const wchar_t *path,bool game) {
     wchar_t root[260];
     if(!file_root(root,path) || !project_dirs(root)) return false;
     bool same=p.count && !_wcsicmp(root,e->scene.root);
-    if(!p.count || (same && _wcsicmp(path,e->file) && p.count==1)) {
+    if(same && _wcsicmp(path,e->file) && p.count>1) {
+        notice(e,L"Save multi-scene projects in a separate directory");
+        return false;
+    }
+    if(!p.count || (same && _wcsicmp(path,e->file))) {
         if(!initial(&p,root,path)) return false;
     }
     Arena a;
