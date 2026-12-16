@@ -39,3 +39,6 @@ void herd_step(Life *,World *,float dt);
 
 void player_reset(Life *,Camera *);
 void player_step(Life *,World *,Camera *,Vec3 walk,bool jump,float dt);
+
+bool props_create(Life *,Arena *,World *);
+bool props_step(Life *,World *,Jobs *,float dt);
