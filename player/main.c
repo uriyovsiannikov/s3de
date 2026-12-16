@@ -89,6 +89,8 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     if(!open_document(file,&project,&active,d) || (map && active+1!=strtoul(map+8,NULL,10)) || !game_begin(&sim,&stage,d,&project,active)) goto done;
     SetWindowLongPtrW(win,GWLP_USERDATA,(LONG_PTR)&sim);
     if(!test) ShowWindow(win,show);
+    const char *expected=strstr(args,"--expect-scene=");
+    unsigned frames=0;
     ULONGLONG last=GetTickCount64();
     for(;;) {
         MSG m;
@@ -111,7 +113,10 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
         if(!renderer_resize(gpu,rect.right,rect.bottom) ||
            !game_frame(&sim,d->camera,paused?0:dt,!test && GetForegroundWindow()==win,true)) break;
         last=now;
-        if(test && sim.tick>=8) { result=0; break; }
+        if(test && ++frames>=8) {
+            result=expected && sim.active+1!=strtoul(expected+15,NULL,10);
+            break;
+        }
     }
 done:
     sim_end(&sim);

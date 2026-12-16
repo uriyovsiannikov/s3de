@@ -37,4 +37,15 @@ Invoke-EditorCheck $levels.FullName '--smoke'
 foreach ($i in 1..6) {
     Invoke-EditorCheck $levels.FullName "--smoke --scene=$i"
 }
+foreach ($build in @($game,$levels)) {
+    if (@(Get-ChildItem -LiteralPath $build.DirectoryName).Count -ne 2) { throw 'Expected EXE and S3PAK only' }
+    if (!(Test-Path -LiteralPath "$($build.DirectoryName)\Game.s3pak")) { throw 'Missing release archive' }
+}
+$profiles = Get-ChildItem -Path "$check\MapTest-*\Builds\Travel-*\Travel.exe" -File
+if (@($profiles).Count -ne 2) { throw 'Expected Release and Debug profiles' }
+foreach ($profile in $profiles) {
+    if ($profile.VersionInfo.ProductName -ne 'Travel') { throw 'Missing game metadata' }
+    Invoke-EditorCheck $profile.FullName '--smoke --expect-scene=2'
+    Invoke-EditorCheck $profile.FullName '--smoke --scene=5 --expect-scene=2'
+}
 Get-Item "$base.zip" | Format-List FullName,Length
