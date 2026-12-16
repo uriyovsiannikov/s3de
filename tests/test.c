@@ -4,6 +4,7 @@
 #include <assert.h>
 
 static void increment(void *data,unsigned i) { ((int*)data)[i]++; }
+void test_scene(World *);
 void test_hierarchy(World *);
 void test_assets(Renderer *,World *,Arena *);
 void test_graphics(Renderer *,World *);
@@ -18,6 +19,7 @@ int main(void) {
     World *w=world_create(&a);
     assert(w);
     test_hierarchy(w);
+    test_scene(w);
     Entity old=spawn(w,(Vec3){0});
     despawn(w,old);
     Entity box=spawn(w,(Vec3){0,0,4});
