@@ -3,17 +3,16 @@
 bool valley_create(Valley *v,Arena *a,Renderer *r,World *w) {
     *v=(Valley){.seed=879,.x=INT32_MAX,.z=INT32_MAX};
     v->terrain=terrain_create(a,alpine_height,&v->seed);
-    v->items=TAKE(a,Placement,16000);
+    v->items=TAKE(a,Placement,91*91+125*125);
     return v->terrain && v->items && village(r,w);
 }
 bool valley_frame(Valley *v,Renderer *r,World *w,Jobs *jobs,Camera cam,float dt) {
-    if(!terrain_stream(v->terrain,r,w,jobs,cam.position)) return false;
+    if(!terrain_tiles(v->terrain)) {
+        if(!terrain_stream(v->terrain,r,w,jobs,cam.position)) return false;
+    } else if(!terrain_tick(v->terrain,r,w,cam.position,8)) return false;
     int x=(int)floorf(cam.position.x/24+.5f)*24;
     int z=(int)floorf(cam.position.z/24+.5f)*24;
-    if(v->x!=x || v->z!=z) {
-        if(!forest(v,r,x,z)) return false;
-        v->x=x; v->z=z;
-    }
+    if(!forest(v,r,x,z)) return false;
     v->time+=dt;
     float angle=.61f+v->time*.021f;
     float clouds=.46f-.44f*cosf(v->time*.048f+v->weather);

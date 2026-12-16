@@ -28,9 +28,8 @@ static void tuft(Shape *s) {
         triangle(s,b,a,tip,1);
     }
 }
-static bool scatter(Valley *v,Renderer *r,int x,int z,bool tree) {
-    Shape shape={0};
-    if(tree) fir(&shape); else tuft(&shape);
+static unsigned scatter(Valley *v,Placement *items,bool tree) {
+    int x=v->x,z=v->z;
     unsigned n=0,seed=v->seed+(tree?331:45);
     float spacing=tree?3.5f:.58f;
     int cells=tree?45:62;
@@ -47,12 +46,32 @@ static bool scatter(Valley *v,Renderer *r,int x,int z,bool tree) {
         Vec3 color=tree?(Vec3){.05f+.065f*k,.14f+.11f*k,.052f+.04f*k}:
                         (Vec3){.22f+.2f*k,.31f+.23f*k,.055f};
         float height=tree?3.1f+5*k:.34f+.47f*k;
-        v->items[n++]=(Placement){{px,h-(tree?.85f:.085f),pz},height,color,k*6.28f};
+        items[n++]=(Placement){{px,h-(tree?.85f:.085f),pz},height,color,k*6.28f};
     }
-    unsigned slot=tree?0:1;
+    return n;
+}
+static void populate(void *context,unsigned index) {
+    (void)index;
+    Valley *v=context;
+    v->trees=scatter(v,v->items,true);
+    v->grass=scatter(v,v->items+v->trees,false);
+}
+static bool publish(Renderer *r,Placement *items,unsigned n,unsigned slot) {
+    Shape shape={0};
+    if(slot==0) fir(&shape); else tuft(&shape);
     if(!n) { population_clear(r,slot); return true; }
-    return population_set(r,slot,shape.v,shape.count,shape.indices,shape.count,v->items,n);
+    return population_set(r,slot,shape.v,shape.count,shape.indices,shape.count,items,n);
 }
 bool forest(Valley *v,Renderer *r,int x,int z) {
-    return scatter(v,r,x,z,true) && scatter(v,r,x,z,false);
+    if(v->foliage.thread) {
+        if(!background_poll(&v->foliage)) return true;
+    } else {
+        if(v->x==x && v->z==z) return true;
+        bool first=v->x==INT32_MAX;
+        v->x=x;
+        v->z=z;
+        if(!first) return background_start(&v->foliage,populate,v);
+        populate(v,0);
+    }
+    return publish(r,v->items,v->trees,0) && publish(r,v->items+v->trees,v->grass,1);
 }

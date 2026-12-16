@@ -10,6 +10,7 @@ int run_valley(HWND win,int show,Arena *arena,Renderer *r,World *w,Jobs *jobs,bo
     Valley valley;
     Camera cam=viewpoint();
     if(!valley_create(&valley,arena,r,w)) return 1;
+    int result=1;
     Diagnostics debug={0};
     RenderSettings settings=render_defaults();
     Hud hud={.renderer=r,.settings=&settings,.preset=1,.valley=true};
@@ -22,7 +23,7 @@ int run_valley(HWND win,int show,Arena *arena,Renderer *r,World *w,Jobs *jobs,bo
     for(;;) {
         MSG m;
         while(PeekMessageW(&m,NULL,0,0,PM_REMOVE)) {
-            if(m.message==WM_QUIT) return 0;
+            if(m.message==WM_QUIT) { result=0; break; }
             if(hud_event(&hud,&m,GetDpiForWindow(win))) continue;
             if(m.message==WM_KEYDOWN && !(m.lParam&(1L<<30))) {
                 WPARAM k=m.wParam;
@@ -36,6 +37,7 @@ int run_valley(HWND win,int show,Arena *arena,Renderer *r,World *w,Jobs *jobs,bo
             TranslateMessage(&m);
             DispatchMessageW(&m);
         }
+        if(!result) break;
         RECT area;
         GetClientRect(win,&area);
         if(!smoke && (IsIconic(win) || !area.right || !area.bottom)) { WaitMessage(); continue; }
@@ -44,7 +46,7 @@ int run_valley(HWND win,int show,Arena *arena,Renderer *r,World *w,Jobs *jobs,bo
             area.bottom=frame<2?540:449;
             if(frame==2) { cam.position.x=128; valley.time=185; }
         }
-        if(!renderer_resize(r,area.right,area.bottom)) return 1;
+        if(!renderer_resize(r,area.right,area.bottom)) break;
         QueryPerformanceCounter(&now);
         float dt=fminf(.05f,(float)(now.QuadPart-last.QuadPart)/freq.QuadPart);
         last=now;
@@ -54,12 +56,15 @@ int run_valley(HWND win,int show,Arena *arena,Renderer *r,World *w,Jobs *jobs,bo
             float floor=alpine_height(cam.position.x,cam.position.z,&valley.seed);
             cam.position.y=fmaxf(cam.position.y,fmaxf(0,floor)+1.55f);
         }
-        if(!valley_frame(&valley,r,w,jobs,cam,hud.paused?0:dt)) return 1;
+        if(!valley_frame(&valley,r,w,jobs,cam,hud.paused?0:dt)) break;
         hud.profile=debug.timing;
         ui_overlay(r,hud_draw,&hud,GetDpiForWindow(win));
-        if(!render_camera(r,w,jobs,cam)) return 1;
+        if(!render_camera(r,w,jobs,cam)) break;
         hud.mouse.clicked=false;
-        if(smoke && ++frame==4) return renderer_stats(r).submitted>100?0:1;
+        if(smoke && ++frame>=4 && !terrain_busy(valley.terrain) && !valley.foliage.thread) {
+            result=renderer_stats(r).submitted>100?0:1;
+            break;
+        }
         if(GetTickCount64()>=next) {
             next=GetTickCount64()+400;
             wchar_t title[128];
@@ -69,4 +74,7 @@ int run_valley(HWND win,int show,Arena *arena,Renderer *r,World *w,Jobs *jobs,bo
             SetWindowTextW(win,title);
         }
     }
+    background_join(&valley.foliage);
+    terrain_clear(valley.terrain,r,w);
+    return result;
 }

@@ -4,7 +4,8 @@
 typedef struct {
     Terrain *terrain;
     Placement *items;
-    unsigned seed;
+    Background foliage;
+    unsigned seed,trees,grass;
     int x,z;
     float time,weather;
 } Valley;
