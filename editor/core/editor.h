@@ -5,6 +5,7 @@
 #include <wchar.h>
 #include <stdio.h>
 #include "../runtime/play.h"
+#include "../runtime/project.h"
 
 enum { HISTORY=24, FILES_MAX=256, LOGS=48, HITS=2048 };
 enum PanelId { TREE, INSPECTOR, PROJECT, CONSOLE, PROFILER, MATERIALS, LANDSCAPE, SCRIPT, PANEL_COUNT };
@@ -69,6 +70,8 @@ typedef struct {
     struct SelectionPass *pass;
     float ortho;
     Stage scene,play;
+    Project project;
+    unsigned active_map;
     Document *doc;
     History history;
     Object clipboard;

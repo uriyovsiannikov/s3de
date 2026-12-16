@@ -1,6 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include "play.h"
+#include "project.h"
 static LRESULT CALLBACK proc(HWND window,UINT msg,WPARAM key,LPARAM data) {
     if(msg==WM_CLOSE || (msg==WM_KEYDOWN && key==VK_ESCAPE)) { PostQuitMessage(0); return 0; }
     return DefWindowProcW(window,msg,key,data);
@@ -22,10 +23,12 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     Renderer *gpu=stage.gpu=renderer_create(&a,win,1280,720);
     wchar_t exe[260],file[260];
     static Simulation sim;
+    Project project;
+    unsigned active=UINT32_MAX;
     int result=1;
     if(!gpu || !stage.world || !GetModuleFileNameW(NULL,exe,260) ||
        !file_root(stage.root,exe) || !file_join(file,stage.root,L"game.s3project") ||
-       !stage_read(file,d) || !stage_apply(&stage,d) || !sim_start(&sim,&stage,d)) goto done;
+       !open_document(file,&project,&active,d) || !stage_apply(&stage,d) || !sim_start(&sim,&stage,d)) goto done;
     if(!test) ShowWindow(win,show);
     ULONGLONG last=GetTickCount64();
     for(;;) {
