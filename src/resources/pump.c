@@ -1,6 +1,12 @@
 #include "internal.h"
 
-static bool publish(Renderer *r,Asset *a,const Decoded *decoded) {
+static bool publish(Renderer *r,Asset *a,const TaskData *task) {
+    const Decoded *decoded=&task->decoded;
+    if(task->dds.pixels) {
+        unsigned id=dds_upload(r,&task->dds,a->slot);
+        if(id==MAX_TEXTURES) return false;
+        a->slot=id;
+    } else
     if(a->type==ASSET_TEXTURE) {
         if(a->slot) {
             if(!texture_replace(r,a->slot,decoded->pixels)) return false;
@@ -31,7 +37,7 @@ bool resources_pump(Resources *r,bool check) {
         if(a) {
             a->stamp=t->request.stamp;
             a->pending=false;
-            a->failed=!t->success || !publish(r->renderer,a,&t->decoded);
+            a->failed=!t->success || !publish(r->renderer,a,t);
         }
         finish_task(t);
         r->busy=false;

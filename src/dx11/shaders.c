@@ -44,6 +44,7 @@ bool shaders(Renderer *r) {
         {"brightPS",.ps=&r->post.bright},
         {"blurX",.ps=&r->post.blur_x},
         {"blurY",.ps=&r->post.blur_y},
+        {"decodeBC",.ps=&r->decode_bc},
         {"tonePS",.ps=&r->post.tone},
     };
     enum { N=sizeof(programs)/sizeof(*programs) };

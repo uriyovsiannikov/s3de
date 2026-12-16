@@ -23,3 +23,4 @@ float4 tonePS(Screen s):SV_Target {
     if(bloomStrength>0) hdr+=glow.SampleLevel(clampUV,s.uv,0).rgb*bloomStrength;
     return float4(encodeSRGB(filmic(hdr)),1);
 }
+float4 decodeBC(Screen s):SV_Target { return sourceImage.SampleLevel(clampUV,s.uv,0); }

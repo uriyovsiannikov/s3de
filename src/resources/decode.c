@@ -13,10 +13,13 @@ bool decode_task(TaskData *t,Arena *scratch) {
         size_t size;
         t->archive=archive_open(path);
         const void *data=archive_find(t->archive,t->request.member,&size);
+        const wchar_t *suffix=wcsrchr(t->request.member,L'.');
+        if(!mesh && suffix && !_wcsicmp(suffix,L".dds")) return data && dds_view(data,size,&t->dds);
         return data && decode_binary(data,size,mesh,&t->decoded);
     }
     const wchar_t *ext=wcsrchr(path,L'.');
     if(!ext) return false;
+    if(!mesh && !_wcsicmp(ext,L".dds")) return dds_open(path,&t->dds);
     if(mesh && _wcsicmp(ext,L".s3mesh")) return decode_model(scratch,path,&t->decoded.mesh);
     if(!mesh && _wcsicmp(ext,L".s3tex")) {
         uint32_t *pixels=TAKE(scratch,uint32_t,TEX_SIZE*TEX_SIZE);
@@ -27,6 +30,7 @@ bool decode_task(TaskData *t,Arena *scratch) {
     return t->mapped && decode_binary(t->mapped,sizeof(Header)+t->mapped->bytes,mesh,&t->decoded);
 }
 void finish_task(TaskData *t) {
+    dds_close(&t->dds);
     archive_close(t->archive);
     close_binary(t->mapped);
     *t=(TaskData){0};

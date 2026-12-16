@@ -3,6 +3,7 @@
 #include "../assets/decode.h"
 #include "../io/container.h"
 #include <wchar.h>
+#include "../assets/dds.h"
 
 typedef struct {
     wchar_t path[MAX_PATH],member[124];
@@ -15,6 +16,7 @@ typedef struct {
     Asset request;
     Resource handle;
     Decoded decoded;
+    Dds dds;
     const Archive *archive;
     const Header *mapped;
     bool success;
