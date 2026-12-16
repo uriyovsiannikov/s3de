@@ -40,6 +40,7 @@ set "MODULES=%MODULES% core\tasks"
 set "MODULES=%MODULES% io\iocp"
 set "MODULES=%MODULES% core\background"
 set "MODULES=%MODULES% terrain\async"
+set "MODULES=%MODULES% physics\support"
 set "OBJECTS="
 set /a INDEX=0
 for %%M in (%MODULES%) do (

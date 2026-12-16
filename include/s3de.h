@@ -22,3 +22,4 @@
 #include "s3de/terrain.h"
 #include "s3de/async.h"
 #include "s3de/background.h"
+#include "s3de/convex.h"
