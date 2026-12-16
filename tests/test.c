@@ -4,6 +4,7 @@
 #include <assert.h>
 
 static void increment(void *data,unsigned i) { ((int*)data)[i]++; }
+void test_parent_render(World *,Renderer *,Jobs *);
 void test_scene(World *);
 void test_hierarchy(World *);
 void test_assets(Renderer *,World *,Arena *);
@@ -50,6 +51,7 @@ int main(void) {
     assert((dark&255)>50 && (lit&255)>200 && (lit>>8)==(dark>>8));
     test_graphics(r,w);
     test_assets(r,w,&a);
+    test_parent_render(w,r,j);
     renderer_destroy(r);
     jobs_stop(j);
     arena_free(&a);
