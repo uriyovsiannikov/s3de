@@ -6,6 +6,7 @@ static int run(Editor *e,int show) {
     if(e->window_test) return window_test(e)?0:1;
     if(e->smoke) return editor_smoke(e)?0:1;
     show_editor(e,show);
+    restore_windows(e);
     LARGE_INTEGER last,now,hz;
     QueryPerformanceFrequency(&hz);
     QueryPerformanceCounter(&last);
@@ -53,6 +54,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     if(status && !e->smoke) MessageBoxW(e->window,L"Could not initialize or render the scene.",L"S3DE Editor",MB_ICONERROR);
     sim_end(&e->sim);
     jobs_stop(e->jobs);
+    close_windows(e);
     canvas_free(e->main_canvas);
     e->main_canvas=NULL;
     pass_free(e);

@@ -66,5 +66,7 @@ bool paint(Editor *e) {
     else swprintf(info,128,L"%ls   /   %.0f FPS    CPU %.2f ms    GPU %.2f ms    %u draws    DX11",
         e->paused?L"Paused":e->running?L"Play":L"Edit",e->fps,cpu,gpu,renderer_stats(e->scene.gpu).draws);
     label(e,(Area){e->width-435,y,419,23},info,TEXT,e->small,DT_RIGHT);
-    return canvas_end(e);
+    bool ok=canvas_end(e);
+    paint_windows(e);
+    return ok;
 }

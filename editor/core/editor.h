@@ -25,7 +25,8 @@ typedef struct { int x,y,w,h; } Area;
 typedef struct { Area rect; int action,value; } Hit;
 typedef struct {
     int left,right,bottom;
-    int docks[PANEL_COUNT],active[3];
+    int docks[PANEL_COUNT],active[3+PANEL_COUNT];
+    RECT floating[PANEL_COUNT];
     bool grid,snap,local;
 } Layout;
 typedef struct { wchar_t name[80]; unsigned kind;
@@ -42,7 +43,10 @@ typedef struct {
     struct Canvas *canvas,*main_canvas;
     HFONT font,bold,small,title;
     int dpi,width,height,mx,my;
-    Area docks[3],viewport;
+    Area docks[3+PANEL_COUNT],viewport;
+    HWND floating[PANEL_COUNT];
+    struct Canvas *surfaces[PANEL_COUNT];
+    int hit_offset;
     Layout layout;
     Hit hits[HITS],pressed,editing;
     int hit_count,scroll[PANEL_COUNT],sx,sy,axis,tool,drag;

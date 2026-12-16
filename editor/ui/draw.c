@@ -18,6 +18,7 @@ void text_at(Editor *e,int x,int y,int width,const wchar_t *s,unsigned c) {
     label(e,(Area){x,y,width,24},s,c,e->font,0);
 }
 void hit(Editor *e,Area a,int action,int value) {
+    a.x+=e->hit_offset;
     if(e->hit_count<HITS) e->hits[e->hit_count++]=(Hit){a,action,value};
 }
 Hit target(Editor *e,int x,int y) {
