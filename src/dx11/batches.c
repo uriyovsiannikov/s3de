@@ -6,6 +6,7 @@ enum { CHUNK=CAPACITY/16 };
 static void gather(void *ctx,unsigned group) {
     Renderer *r=ctx;
     World *w=r->world;
+    bool same=r->shadow_valid;
     unsigned first=group*CHUNK,n=0;
     unsigned begin=group*w->groups.render_count/16;
     unsigned end=(group+1)*w->groups.render_count/16;
@@ -13,12 +14,20 @@ static void gather(void *ctx,unsigned group) {
         unsigned i=w->groups.render_ids[row];
         if(w->mesh[i]>=r->mesh_count || !r->meshes[w->mesh[i]].vertices) continue;
         Box b=w->box[i];
-        Transform shape=transform_at((Vec3){0});
-        if(b.yaw!=0) shape.rotation=axis_angle((Vec3){0,1,0},b.yaw);
-        shape.scale=b.size;
-        Affine local;
-        if(!affine_local(shape,&local)) continue;
-        Affine model=affine_join(w->global[i],local);
+        Affine model=w->global[i];
+        if(!b.yaw) {
+            if(!finite3(b.size) || b.size.x<=0 || b.size.y<=0 || b.size.z<=0) continue;
+            model.x=vscale(model.x,b.size.x);
+            model.y=vscale(model.y,b.size.y);
+            model.z=vscale(model.z,b.size.z);
+        } else {
+            Transform shape=transform_at((Vec3){0});
+            shape.rotation=axis_angle((Vec3){0,1,0},b.yaw);
+            shape.scale=b.size;
+            Affine local;
+            if(!affine_local(shape,&local)) continue;
+            model=affine_join(model,local);
+        }
         Vec3 center=transform_point(&r->view,model.position);
         float scale=affine_stretch(model);
         float radius=scale*r->meshes[w->mesh[i]].radius;
@@ -27,6 +36,8 @@ static void gather(void *ctx,unsigned group) {
         while(r->lod[mesh].below>pixels) mesh=r->lod[mesh].target;
         radius=r->meshes[mesh].radius*scale;
         r->visible[first+n]=in_frustum(center,radius,(float)r->width/r->height);
+        if(same && (r->keys[first+n]!=mesh ||
+           memcmp(&r->scratch[first+n].model,&model,sizeof(model)))) same=false;
         r->keys[first+n]=mesh;
         Material mat=w->material[i];
         if(mat.texture>=r->layers || !r->occupied[mat.texture]) mat.texture=0;
@@ -35,6 +46,7 @@ static void gather(void *ctx,unsigned group) {
         if(surface.normal_map>=r->layers || !r->occupied[surface.normal_map]) surface.normal_map=0;
         r->scratch[first+n++]=(Instance){model,b.color,radius,mat,r->orm[mat.texture],surface};
     }
+    r->changed[group]=!same || n!=r->counts[group];
     r->counts[group]=n;
 }
 

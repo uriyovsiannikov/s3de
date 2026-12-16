@@ -26,27 +26,14 @@ fail:
     return false;
 }
 
-typedef struct { Affine model; unsigned mesh; } Caster;
-// Compare gathered transforms before camera-dependent sorting into draw batches.
 static bool reusable(Renderer *r) {
     if(r->outdoors) { r->shadow_valid=false; return false; }
     for(unsigned i=0;i<POPULATIONS;i++) if(r->populations.slots[i].count) {
         r->shadow_valid=false;
         return false;
     }
-    if(!r->shadow_cache.data && !arena_init(&r->shadow_cache,sizeof(Caster)*CAPACITY)) return false;
-    Caster *cache=(Caster*)r->shadow_cache.data;
-    bool same=r->shadow_valid && !memcmp(r->saved_counts,r->counts,sizeof(r->counts));
-    for(unsigned group=0;group<16;group++) {
-        unsigned begin=group*(CAPACITY/16);
-        for(unsigned j=begin;j<begin+r->counts[group];j++) {
-            Caster *old=cache+j;
-            if(old->mesh==r->keys[j] && !memcmp(&old->model,&r->scratch[j].model,sizeof(Affine))) continue;
-            same=false;
-            *old=(Caster){r->scratch[j].model,r->keys[j]};
-        }
-    }
-    memcpy(r->saved_counts,r->counts,sizeof(r->counts));
+    bool same=r->shadow_valid;
+    for(unsigned i=0;i<16;i++) if(r->changed[i]) same=false;
     r->shadow_valid=true;
     return same;
 }
