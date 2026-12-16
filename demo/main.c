@@ -10,35 +10,7 @@ static LRESULT CALLBACK window_proc(HWND window,UINT msg,WPARAM key,LPARAM param
     }
     return DefWindowProcW(window,msg,key,param);
 }
-static unsigned cube(World *w,Vec3 p,Vec3 half,Vec3 color) {
-    Entity e=spawn(w,p);
-    w->box[e.id]=(Box){half,0,color};
-    w->mask[e.id]|=BOX;
-    return e.id;
-}
-enum { LAMPS=24 };
-static void scene(World *w,unsigned ids[LAMPS]) {
-    for(unsigned i=0;i<LAMPS;i++)
-        ids[i]=cube(w,(Vec3){0},(Vec3){.16f,.16f,.16f},(Vec3){1,1,1});
-    cube(w,(Vec3){0,-1,13},(Vec3){28,1,30},(Vec3){.32f,.38f,.51f});
-    for(int z=0;z<20;z++) for(int x=-14;x<=14;x++) {
-        float h=.22f+.16f*(1+cosf(x*.7f+z))+.09f*abs(x);
-        if(abs(x)>3) h+=.17f*((x*x+z*13)%11);
-        cube(w,(Vec3){x*1.6f,h,z*1.6f},(Vec3){.69f,h,.69f},(Vec3){.57f,.68f,.84f});
-    }
-}
-static void animate(World *w,const unsigned ids[LAMPS],float t) {
-    const Vec3 palette[]={{.12f,2,4},{4,.55f,.13f},{2,.18f,4}};
-    for(unsigned i=0;i<LAMPS;i++) {
-        unsigned id=ids[i];
-        float phase=t*.7f+i*2.4f;
-        w->position[id]=(Vec3){(i%3)*7.f-7+3*sinf(phase),3.7f+cosf(phase),i/3*4.f+2*cosf(phase)};
-        w->light[id]=(Light){palette[i%3],7};
-        w->box[id].color=palette[i%3];
-        w->mask[id]|=LIGHT;
-        w->box[id].yaw=phase;
-    }
-}
+#include "scene.h"
 static int down(int k) { return (GetAsyncKeyState(k)&0x8000)!=0; }
 
 int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
