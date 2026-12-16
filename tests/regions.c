@@ -15,6 +15,13 @@ void test_regions(Renderer *r,World *w) {
     Regions *p=regions_create(&a,123);
     GlobalPoint eye={1e10+.125,24,-1e10-.125};
     settle(p,r,w,eye);
+    unsigned homes=0;
+    for(unsigned i=0;i<w->capacity;i++) if(w->mask[i]&COLLIDER) {
+        Vec3 half=w->body[i].half,size=w->box[i].size;
+        assert(half.x==size.x && half.y==size.y && half.z==size.z);
+        homes++;
+    }
+    assert(homes);
     Vec3 local=regions_local(p,eye);
     assert(local.x==.125f && local.z==127.875f);
     Entity marker=spawn(w,local);

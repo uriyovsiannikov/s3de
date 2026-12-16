@@ -43,8 +43,8 @@ static bool publish(Regions *r,Renderer *gpu,World *w) {
             if(!alive(w,e)) goto fail;
             d->homes[j]=e;
             w->mask[e.id]|=BOX|COLLIDER;
-            w->box[e.id]=(Box){{8,6,7},0,{.53f,.31f,.18f}};
-            w->body[e.id].half=(Vec3){4,3,3.5f};
+            w->box[e.id]=(Box){{4,3,3.5f},0,{.53f,.31f,.18f}};
+            w->body[e.id].half=w->box[e.id].size;
         }
     }
     if(r->resident) for(int i=0;i<WINDOW;i++) if(!keep[i]) retire(r->live[i],gpu,w);
