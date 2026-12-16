@@ -4,6 +4,7 @@
 #include <assert.h>
 
 static void increment(void *data,unsigned i) { ((int*)data)[i]++; }
+void test_graphics(Renderer *,World *);
 void test_math(void);
 int main(void) {
     test_math();
@@ -41,6 +42,7 @@ int main(void) {
     printf("WARP center ABGR %08x -> %08x\n",dark,lit);
     fflush(stdout);
     assert((dark&255)>50 && (lit&255)>200 && (lit>>8)==(dark>>8));
+    test_graphics(r,w);
     renderer_destroy(r);
     jobs_stop(j);
     arena_free(&a);

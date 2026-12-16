@@ -1,0 +1,41 @@
+#include "s3de.h"
+#undef NDEBUG
+#include <assert.h>
+#include <stdio.h>
+
+static unsigned sample(Renderer *r,World *w,Camera c) {
+    unsigned pixel;
+    assert(render_camera(r,w,NULL,c));
+    assert(renderer_probe(r,&pixel));
+    return pixel;
+}
+void test_graphics(Renderer *r,World *w) {
+    *w=(World){0};
+    Camera top={{0,4,0},0,-1.57079633f};
+    w->mask[0]=POSITION|BOX;
+    w->position[0]=(Vec3){0,-1,0};
+    w->box[0]=(Box){{5,1,5},0,{1,1,1}};
+    unsigned lit=sample(r,w,top)&255;
+    w->mask[1]=POSITION|BOX;
+    w->position[1]=(Vec3){1.5f,3,-.75f};
+    w->box[1]=(Box){{.24f,.24f,.24f},0,{1,1,1}};
+    unsigned shade=sample(r,w,top)&255;
+    printf("Sun %u, shadow %u\n",lit,shade);
+    assert(lit>140 && shade<90 && shade>60);
+
+    const MeshVertex v[]={{{-1,-1,0},{0,0,-1},0,0},{{0,1,0},{0,0,-1},.5f,1},
+                          {{1,-1,0},{0,0,-1},1,0}};
+    const unsigned indices[]={0,1,2};
+    assert(mesh_upload(r,v,2,indices,3)==MAX_MESHES);
+    unsigned id=mesh_upload(r,v,3,indices,3);
+    assert(id>0 && id<MAX_MESHES);
+    uint32_t green[TEX_SIZE*TEX_SIZE];
+    for(unsigned i=0;i<TEX_SIZE*TEX_SIZE;i++) green[i]=0xff00ff00;
+    unsigned layer=texture_upload(r,green);
+    assert(layer>0 && layer<MAX_TEXTURES);
+    w->position[0]=(Vec3){0,0,6};
+    w->position[1]=(Vec3){0,0,2};
+    w->mesh[1]=id;
+    w->material[1]=(Material){layer,1,1};
+    assert(sample(r,w,(Camera){0})==0xff00ff00);
+}
