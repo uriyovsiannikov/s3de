@@ -15,7 +15,7 @@ if /i "%~1"=="bench" (
     set "CFLAGS=%CFLAGS% -DS3_CAPACITY=32768"
 )
 set "LIBS=out\%ENGINE%.lib -ld3d11 -ldxguid -ld3dcompiler_47 -luser32 -lole32 -lwindowscodecs -luuid -lcrypt32 -ld2d1 -ldwrite -lxinput9_1_0"
-set "MODULES=animation\pack game\states game\timers game\prefab game\levels game\saves game\controls game\module ui\widgets effects\particles game\events"
+set "MODULES=animation\pack animation\unpack game\states game\timers game\prefab game\levels game\saves game\controls game\module ui\widgets effects\particles game\events"
 set "MODULES=%MODULES% animation\instance animation\track gltf\nodes gltf\clips gltf\skin animation\pose gltf\animated gltf\gltf gltf\access gltf\primitive gltf\buffer gltf\document gltf\json gltf\fields"
 set "MODULES=%MODULES% resources\pump resources\refs resources\decode resources\worker"
 set "MODULES=%MODULES% physics\overlay physics\bounds physics\bvh physics\raycast physics\overlap physics\dynamics physics\character"
