@@ -1,6 +1,7 @@
 #include "../src/dx11/internal.h"
 #include "../demo/alpine/life.h"
 #include <psapi.h>
+#include "timeline.h"
 #include <stdlib.h>
 #undef NDEBUG
 #include <assert.h>
@@ -32,7 +33,11 @@ static void valley_bench(void) {
     assert(herd_create(&life,&a,w) && props_create(&life,&a,w));
     player_reset(&life,&c);
     double times[60],gpu[PASS_COUNT]={0},total=0;
+    JobTrace trace;
+    JobSpan *spans=TAKE(&a,JobSpan,4096);
     for(unsigned i=0;i<72;i++) {
+        if(i==10) assert(jobs_trace(jobs,&trace,spans,4096));
+        if(i==11) assert(jobs_trace(jobs,NULL,NULL,0));
         double begin=cpu_ms();
         float dt=1.f/60;
         c.yaw=.17f+.1f*sinf(i*.075f);
@@ -51,6 +56,7 @@ static void valley_bench(void) {
         Timeline t=renderer_timeline(r);
         for(unsigned j=0;j<PASS_COUNT;j++) gpu[j]+=t.gpu[j]/60;
     }
+    assert(!trace.dropped && timeline_write("out/workers.html",&trace));
     qsort(times,60,sizeof(double),compare);
     printf("1080p valley: mean %.3f median %.3f p95 %.3f ms, GPU passes",total/60,times[29],times[56]);
     for(unsigned i=0;i<PASS_COUNT;i++) printf(" %.3f",gpu[i]);

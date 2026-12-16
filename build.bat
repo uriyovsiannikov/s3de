@@ -121,6 +121,6 @@ out\population.exe
 exit /b %errorlevel%
 
 :scale
-"%ZIG%" cc %CFLAGS% tools\scale.c %ALPINE% %LIBS% -lpsapi -o out\scale.exe || exit /b 1
+"%ZIG%" cc %CFLAGS% tools\scale.c tools\timeline.c %ALPINE% %LIBS% -lpsapi -o out\scale.exe || exit /b 1
 out\scale.exe
 exit /b %errorlevel%
