@@ -1,5 +1,5 @@
 struct Lamp { float4 posRadius; float4 rgb; };
-struct Instance { float4 posYaw; float4 extent; float4 rgb; uint layer; float repeatUV,emission,pad; };
+struct Instance { float3 x,y,z,origin; float4 rgb; uint layer; float repeatUV,emission,pad; };
 cbuffer Frame : register(b0) {
     float2 resolution;
     float aspect;

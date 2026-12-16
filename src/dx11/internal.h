@@ -9,8 +9,8 @@
 
 typedef struct { Vec3 pos; float radius; Vec3 color; float pad; } Lamp;
 typedef struct { float width,height,aspect; unsigned count; Lamp lights[MAX_LIGHTS]; Mat4 view; } Frame;
-typedef struct { Vec3 pos; float yaw; Vec3 extent; float pad; Vec3 color; float unused; Material material; float reserved; } Instance;
-_Static_assert(sizeof(Frame)==2128 && sizeof(Instance)==64,"HLSL layout");
+typedef struct { Affine model; Vec3 color; float unused; Material material; float reserved; } Instance;
+_Static_assert(sizeof(Frame)==2128 && sizeof(Instance)==80,"HLSL layout");
 
 typedef struct {
     ID3D11ShaderResourceView *vertices;
