@@ -70,6 +70,7 @@ struct Renderer {
 #define CTX(method,...) r->c->lpVtbl->method(r->c,__VA_ARGS__)
 
 
+void compute_lighting(Renderer *);
 bool shaders(Renderer *r);
 bool create_box(Renderer *r);
 unsigned collect(Renderer *,Jobs *);
