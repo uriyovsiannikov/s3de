@@ -7,7 +7,7 @@ float sceneDepth(float2 uv) {
 float3 skyColor(float3 d) {
     float sunDisk=smoothstep(.99982,.99997,dot(d,normalize(sun)));
     float3 disk=float3(10,7,3)*sunDisk*saturate(sun.y*10)*(1-clouds);
-    return skyLight(d,0)+disk;
+    return skyLight(d,0)+disk+nightSky(d);
 }
 #include "reflection.hlsli"
 #include "volume.hlsli"

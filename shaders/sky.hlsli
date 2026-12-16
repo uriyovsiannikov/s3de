@@ -41,16 +41,14 @@ float3 scatter(float3 dir,float3 l) {
     float haze=.07958*(1-g*g)/pow(max(.001,1+g*g-2*g*mu),1.5);
     return 17*(phase*beta*ray+haze*aerosol*mie);
 }
+#include "weather.hlsli"
 float4 skyPS(Screen s):SV_Target {
     float a=(s.uv.x-.5)*6.283185,b=(.5-s.uv.y)*3.141593;
     float3 d=float3(sin(a)*cos(b),sin(b),cos(a)*cos(b));
     float3 light=normalize(sun);
     float3 sky=scatter(normalize(float3(d.x,max(.015,d.y),d.z)),light);
     sky+=float3(.002,.006,.02);
-    float2 p=d.xz/max(.07,d.y)*1.8+clockTime*.012;
-    float cloud=noise2(p)*.55+noise2(p*2.7)*.29+noise2(p*6.2)*.16;
-    float cover=smoothstep(.87-clouds*.54,1.14-clouds*.54,cloud)*smoothstep(0,.15,d.y);
-    sky=lerp(sky,float3(.91,.94,1)*(.015+max(light.y,0)*1.35)*(1-.6*rain),cover);
+    sky=cloudLayer(sky,d,light);
     sky=lerp(sky,float3(.055,.067,.062)*(.1+saturate(light.y)),smoothstep(0,.23,-d.y));
     return float4(sky,1);
 }
