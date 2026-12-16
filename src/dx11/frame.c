@@ -7,7 +7,7 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     double start=cpu_ms();
     r->stats=(FrameStats){0};
     if(r->outdoors && !sky_prepare(r)) return false;
-    if(!update_transforms(w)) return false;
+    if(!update_transforms(w) || !instances_reserve(r,w->groups.render_count)) return false;
     r->world=w;
     r->jobs=jobs;
     r->view=view_matrix(camera);

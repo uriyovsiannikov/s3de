@@ -69,11 +69,11 @@ struct Renderer {
     unsigned width,height;
     World *world;
     Mat4 view;
-    Instance data[CAPACITY],scratch[CAPACITY];
-    unsigned keys[CAPACITY],start[MAX_MESHES],end[MAX_MESHES];
+    Instance *data,*scratch;
+    unsigned *keys,instance_capacity,start[MAX_MESHES],end[MAX_MESHES];
     ID3D11Buffer *batch;
     unsigned counts[16],visible_end[MAX_MESHES];
-    bool visible[CAPACITY];
+    bool *visible;
 };
 #define DROP(x) do { if(x) { (x)->lpVtbl->Release(x); (x)=NULL; } } while(0)
 #define CHECK(expr) do { HRESULT hr_=(expr); if(FAILED(hr_)) { \

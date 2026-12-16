@@ -20,13 +20,11 @@ static Renderer *create(Arena *a,void *hwnd,unsigned w,unsigned h,D3D_DRIVER_TYP
     CHECK(DEV(CreateBuffer,&b,NULL,&r->frame));
     b.ByteWidth=16;
     CHECK(DEV(CreateBuffer,&b,NULL,&r->batch));
-    b.ByteWidth=sizeof(r->data);
-    b.BindFlags=D3D11_BIND_SHADER_RESOURCE;
-    b.MiscFlags=D3D11_RESOURCE_MISC_BUFFER_STRUCTURED;
-    b.StructureByteStride=sizeof(Instance);
-    CHECK(DEV(CreateBuffer,&b,NULL,&r->instances));
-    D3D11_SHADER_RESOURCE_VIEW_DESC sv={.ViewDimension=D3D11_SRV_DIMENSION_BUFFER,.Buffer.NumElements=CAPACITY};
-    CHECK(DEV(CreateShaderResourceView,(ID3D11Resource*)r->instances,&sv,&r->objects));
+    r->data=arena_column(a,ECS_LIMIT*sizeof(Instance));
+    r->scratch=arena_column(a,ECS_LIMIT*sizeof(Instance));
+    r->keys=arena_column(a,ECS_LIMIT*sizeof(unsigned));
+    r->visible=arena_column(a,ECS_LIMIT*sizeof(bool));
+    if(!r->data || !r->scratch || !r->keys || !r->visible) goto fail;
     if(!renderer_resize(r,w,h)) goto fail;
     timer_init(r);
     return r;

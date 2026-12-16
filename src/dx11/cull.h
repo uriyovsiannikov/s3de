@@ -11,3 +11,4 @@ typedef struct {
 
 bool cull_create(Renderer *);
 void cull_destroy(Culling *);
+bool instances_reserve(Renderer *,unsigned);

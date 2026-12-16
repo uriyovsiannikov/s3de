@@ -2,12 +2,11 @@
 
 #include "s3de/frustum.h"
 
-enum { CHUNK=CAPACITY/16 };
 static void gather(void *ctx,unsigned group) {
     Renderer *r=ctx;
     World *w=r->world;
     bool same=r->shadow_valid;
-    unsigned first=group*CHUNK,n=0;
+    unsigned first=group*(r->instance_capacity/16),n=0;
     unsigned begin=group*w->groups.render_count/16;
     unsigned end=(group+1)*w->groups.render_count/16;
     for(unsigned row=begin;row<end;row++) {
@@ -54,7 +53,7 @@ unsigned collect(Renderer *r,Jobs *jobs) {
     jobs_run(jobs,gather,r,16);
     unsigned totals[MAX_MESHES]={0},n=0;
     for(unsigned g=0;g<16;g++)
-        for(unsigned j=0;j<r->counts[g];j++) totals[r->keys[g*CHUNK+j]]++;
+        for(unsigned j=0;j<r->counts[g];j++) totals[r->keys[g*(r->instance_capacity/16)+j]]++;
     unsigned tail[MAX_MESHES];
     for(unsigned m=0;m<r->mesh_count;m++) {
         r->start[m]=r->visible_end[m]=n;
@@ -63,7 +62,7 @@ unsigned collect(Renderer *r,Jobs *jobs) {
     }
     for(unsigned g=0;g<16;g++) {
         for(unsigned j=0;j<r->counts[g];j++) {
-            unsigned i=g*CHUNK+j;
+            unsigned i=g*(r->instance_capacity/16)+j;
             unsigned m=r->keys[i];
             unsigned slot=r->visible[i]?r->visible_end[m]++:--tail[m];
             r->data[slot]=r->scratch[i];
