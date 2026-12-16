@@ -20,7 +20,7 @@ bool editor_init(Editor *e,Renderer *gpu) {
     Arena *a=&e->memory;
     e->scene=(Stage){.gpu=gpu,.world=world_create_limit(a,OBJECTS),.arena=a};
     e->play.world=world_create_limit(a,OBJECTS);
-    e->jobs=jobs_create(a,4);
+    e->scene.jobs=e->jobs=jobs_create(a,4);
     e->doc=TAKE(a,Document,1);
     if(!e->scene.world || !e->play.world || !e->jobs || !e->doc || !debug_reserve(gpu,16384)) return false;
     e->physics=physics_create(a,e->scene.world);

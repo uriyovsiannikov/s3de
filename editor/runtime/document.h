@@ -33,6 +33,8 @@ typedef struct {
     unsigned terrain_mesh;
     float baked[TILE_SIDE*TILE_SIDE];
     struct Library *library;
+    struct Generated *generated;
+    Jobs *jobs;
 } Stage;
 Object object_default(const wchar_t *,Vec3);
 bool document_valid(const Document *);
@@ -51,3 +53,5 @@ static inline unsigned document_bytes(const Document *d) {
     while(n && !d->items[n-1].mask) n--;
     return (unsigned)(offsetof(Document,items)+n*sizeof(Object));
 }
+bool generate(Stage *,unsigned);
+void generated_close(Stage *);

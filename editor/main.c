@@ -55,6 +55,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     }
     if(status && !e->smoke) MessageBoxW(e->window,L"Could not initialize or render the scene.",L"S3DE Editor",MB_ICONERROR);
     sim_end(&e->sim);
+    generated_close(&e->scene);
     jobs_stop(e->jobs);
     close_windows(e);
     canvas_free(e->main_canvas);

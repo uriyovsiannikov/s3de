@@ -20,6 +20,7 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     Document *d=TAKE(&a,Document,1);
     static Stage stage;
     stage=(Stage){.world=world_create_limit(&a,OBJECTS),.arena=&a};
+    stage.jobs=jobs_create(&a,4);
     Renderer *gpu=stage.gpu=renderer_create(&a,win,1280,720);
     wchar_t exe[260],file[260];
     static Simulation sim;
@@ -51,6 +52,8 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
     }
 done:
     sim_end(&sim);
+    generated_close(&stage);
+    jobs_stop(stage.jobs);
     renderer_destroy(gpu);
     arena_free(&a);
     DestroyWindow(win);
