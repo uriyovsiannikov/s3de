@@ -22,3 +22,7 @@ World *world_create(Arena *);
 Entity spawn(World *, Vec3);
 bool alive(const World *, Entity);
 void despawn(World *, Entity);
+
+#define ENTITY_NONE ((Entity){CAPACITY,0})
+bool set_parent(World *,Entity child,Entity parent);
+bool update_transforms(World *);

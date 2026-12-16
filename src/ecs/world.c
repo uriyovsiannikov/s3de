@@ -28,6 +28,8 @@ bool alive(const World *w,Entity e) {
 }
 void despawn(World *w,Entity e) {
     if(!alive(w,e)) return;
+    for(unsigned i=0;i<CAPACITY;i++)
+        if(w->mask[i] && w->parent[i].id==e.id) w->parent[i]=ENTITY_NONE;
     w->mask[e.id]=0;
     w->next[e.id]=w->head;
     w->head=e.id;
