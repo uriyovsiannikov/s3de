@@ -14,7 +14,8 @@ Vertex vsMain(uint v:SV_VertexID,uint i:SV_InstanceID) {
     Vertex o;
     o.pos=worldPoint(obj,input.pos);
     o.worldNormal=worldNormal(obj,input.normal);
-    o.shadow=lightSpace(o.pos+o.worldNormal*.065);
+    float slope=1-saturate(dot(o.worldNormal,normalize(sun)));
+    o.shadow=lightSpace(o.pos+o.worldNormal*(.008+.06*slope));
     o.pos=mul(float4(o.pos,1),view).xyz;
     o.normal=mul(o.worldNormal,(float3x3)view);
     o.material=float4(input.uv*obj.repeatUV,obj.layer,obj.emission);
