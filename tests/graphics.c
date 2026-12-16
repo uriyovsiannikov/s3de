@@ -45,6 +45,9 @@ void test_graphics(Renderer *r,World *w) {
     assert(stats.visible==1 && stats.submitted==2 && stats.draws==3);
     assert(stats.triangles==48 && stats.present_ms>=0);
     printf("Sun %u, shadow %u\n",lit,shade);
+    assert((sample(r,w,top)&255)==shade && renderer_stats(r).draws==2);
+    w->local[1].position.x+=8;
+    assert((sample(r,w,top)&255)==lit && renderer_stats(r).draws==3);
     assert(lit>140 && shade<90 && shade>60);
 
     const MeshVertex v[]={{{-1,-1,0},{0,0,-1},0,0},{{0,1,0},{0,0,-1},.5f,1},

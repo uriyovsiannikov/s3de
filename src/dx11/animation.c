@@ -16,6 +16,7 @@ bool animation_update(Renderer *r,unsigned id,const AnimatedModel *m) {
         if(!isfinite(d)) return false;
         radius=fmaxf(radius,d);
     }
+    r->shadow_valid=false;
     mesh->radius=sqrtf(radius);
     ID3D11Resource *buffer=NULL;
     ID3D11ShaderResourceView_GetResource(mesh->vertices,&buffer);

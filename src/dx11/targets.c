@@ -11,6 +11,7 @@ void renderer_destroy(Renderer *r) {
     if(!r) return;
     release_views(r);
     ui_release(r,true);
+    arena_free(&r->shadow_cache);
     for(unsigned i=0;i<r->mesh_count;i++) {
         DROP(r->meshes[i].vertices);
         DROP(r->meshes[i].indices);

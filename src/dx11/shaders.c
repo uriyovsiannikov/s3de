@@ -78,7 +78,7 @@ bool shaders(Renderer *r) {
         }
         DROP(drop);
     }
-    if(ok) r->shader_hash=hash;
+    if(ok) { r->shader_hash=hash; r->shadow_valid=false; }
     return ok;
 }
 bool renderer_reload_shaders(Renderer *r) { return shaders(r); }

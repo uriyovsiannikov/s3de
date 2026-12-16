@@ -35,6 +35,9 @@ struct Renderer {
     unsigned projection_count;
     bool outdoors;
     Jobs *jobs;
+    Arena shadow_cache;
+    bool shadow_valid;
+    unsigned saved_counts[16];
     ID3D11DepthStencilView *shadow_depth[3];
     ID3D11DeviceContext *deferred[3];
     ID3D11CommandList *commands[3];

@@ -29,6 +29,7 @@ static unsigned upload(Renderer *r,const MeshVertex *v,unsigned nv,const unsigne
         .BindFlags=D3D11_BIND_INDEX_BUFFER};
     data.pSysMem=indices;
     CHECK(DEV(CreateBuffer,&b,&data,&m.indices));
+    r->shadow_valid=false;
     r->meshes[id]=m;
     if(id==r->mesh_count) r->mesh_count++;
     return id;
@@ -44,6 +45,7 @@ void release_slot(Renderer *r,bool mesh,unsigned id) {
         r->lod[id].below=0;
         for(unsigned j=0;j<r->mesh_count;j++)
             if(r->lod[j].target==id) r->lod[j].below=0;
+        r->shadow_valid=false;
         Mesh *m=&r->meshes[id];
         DROP(m->vertices); DROP(m->indices);
         *m=(Mesh){0};
