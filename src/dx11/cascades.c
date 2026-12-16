@@ -28,6 +28,7 @@ static void record(Renderer *r,ID3D11DeviceContext *c,unsigned slice) {
         CMD(UpdateSubresource,(ID3D11Resource*)r->batch,0,NULL,data,0,0);
         CMD(VSSetShader,r->populations.shadow,NULL,0);
         CMD(VSSetShaderResources,13,1,&p->placements);
+        CMD(VSSetShaderResources,14,1,&p->bounds);
         CMD(VSSetShaderResources,15,1,&p->vertices);
         CMD(DrawInstanced,p->width,data[1],0,0);
     }

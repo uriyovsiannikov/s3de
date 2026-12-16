@@ -1,6 +1,7 @@
 struct Placement { float3 pos; float size; float3 color; float yaw; };
 StructuredBuffer<Placement> placements:register(t13);
-StructuredBuffer<float4> bounds:register(t14);
+struct ClusterBound { float4 sphere; float3 anchor; float error,parent; };
+StructuredBuffer<ClusterBound> bounds:register(t14);
 StructuredBuffer<MeshVertex> patches:register(t15);
 StructuredBuffer<uint> clusterIDs:register(t16);
 
@@ -21,12 +22,21 @@ float3 patchPosition(Placement p,MeshVertex v) {
     }
     return pos;
 }
+bool selected(Placement obj,ClusterBound node) {
+    if(node.parent==0 && node.error==0) return true;
+    float3 anchor=obj.pos+turn(node.anchor,obj.yaw)*obj.size;
+    float z=max(.1,mul(float4(anchor,1),view).z);
+    float projected=.5*resolution.y*obj.size/z;
+    return node.error*projected<=1 && (node.parent==0 || node.parent*projected>1);
+}
 #if COMPUTE
 [numthreads(64,1,1)]
 void meshletCS(uint id:SV_DispatchThreadID) {
     if(id>=batchSize) return;
     Placement obj=placements[id/offset];
-    float4 sphere=bounds[id%offset];
+    ClusterBound node=bounds[id%offset];
+    if(!selected(obj,node)) return;
+    float4 sphere=node.sphere;
     float3 c=mul(float4(obj.pos+turn(sphere.xyz,obj.yaw)*obj.size,1),view).xyz;
     float radius=sphere.w*obj.size+(isFoliage()?wind*1.05:0);
     if(c.z+radius<.1 || abs(c.y)>c.z+1.414214*radius ||
@@ -59,6 +69,7 @@ Vertex patchVS(uint v:SV_VertexID,uint i:SV_InstanceID) {
 }
 float4 patchShadow(uint v:SV_VertexID,uint id:SV_InstanceID):SV_Position {
     Placement p=placements[id/offset];
+    if(!selected(p,bounds[id%offset])) return float4(0,0,-1,1);
     MeshVertex input=patches[(id%offset)*(compact & 0x7fffffffu)+v];
     return float4(lightSpace(patchPosition(p,input),useHiZ),1);
 }

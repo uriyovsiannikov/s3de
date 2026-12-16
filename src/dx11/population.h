@@ -16,3 +16,12 @@ typedef struct {
 } Populations;
 bool population_buffers(Renderer *,Population *);
 void population_draw(Renderer *,bool shadow);
+
+typedef struct {
+    Vec3 center;
+    float radius;
+    Vec3 anchor;
+    float error,parent;
+} ClusterBound;
+void cluster_measure(ClusterBound *,const MeshVertex *,unsigned);
+bool population_upload(Renderer *,unsigned,const MeshVertex *,const ClusterBound *,unsigned,unsigned,const Placement *,unsigned);

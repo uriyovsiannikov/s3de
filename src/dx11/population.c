@@ -23,7 +23,29 @@ fail:
     DROP(b);
     return false;
 }
-typedef struct { Vec3 center; float radius; } Bound;
+void cluster_measure(ClusterBound *b,const MeshVertex *flat,unsigned width) {
+    Vec3 center={0};
+    for(unsigned j=0;j<width;j++) center=vadd(center,flat[j].position);
+    center=vscale(center,1.f/width);
+    float radius=0;
+    for(unsigned j=0;j<width;j++) {
+        Vec3 delta=vadd(flat[j].position,vscale(center,-1));
+        radius=fmaxf(radius,dot3(delta,delta));
+    }
+    *b=(ClusterBound){.center=center,.radius=sqrtf(radius)};
+}
+bool population_upload(Renderer *r,unsigned slot,const MeshVertex *flat,const ClusterBound *bounds,
+                       unsigned clusters,unsigned width,const Placement *items,unsigned n) {
+    if((uint64_t)n*clusters>65535*64) return false;
+    Population p={.count=n,.width=width,.clusters=clusters};
+    bool ok=buffer(r,flat,sizeof(*flat),width*clusters,&p.vertices) &&
+        buffer(r,bounds,sizeof(*bounds),clusters,&p.bounds) &&
+        buffer(r,items,sizeof(*items),n,&p.placements) && population_buffers(r,&p);
+    if(!ok) { clear(&p); return false; }
+    population_clear(r,slot);
+    r->populations.slots[slot]=p;
+    return true;
+}
 bool population_set(Renderer *r,unsigned slot,const MeshVertex *v,unsigned nv,
                     const unsigned *idx,unsigned ni,const Placement *items,unsigned n) {
     if(!r || slot>=POPULATIONS || !v || !idx || !items || !n || !ni || ni%3 || ni>3000000) return false;
@@ -33,32 +55,17 @@ bool population_set(Renderer *r,unsigned slot,const MeshVertex *v,unsigned nv,
     for(unsigned i=0;i<ni;i++) if(idx[i]>=nv) return false;
     Arena temp;
     unsigned count=p.width*p.clusters;
-    if(!arena_init(&temp,count*sizeof(*v)+p.clusters*sizeof(Bound))) return false;
+    if(!arena_init(&temp,count*sizeof(*v)+p.clusters*sizeof(ClusterBound))) return false;
     MeshVertex *flat=TAKE(&temp,MeshVertex,count);
-    Bound *bounds=TAKE(&temp,Bound,p.clusters);
+    ClusterBound *bounds=TAKE(&temp,ClusterBound,p.clusters);
     for(unsigned i=0;i<p.clusters;i++) {
         unsigned base=i*p.width;
-        Vec3 center={0};
-        for(unsigned j=0;j<p.width;j++) {
-            flat[base+j]=v[idx[min(base+j,ni-1)]];
-            center=vadd(center,flat[base+j].position);
-        }
-        center=vscale(center,1.f/p.width);
-        float radius=0;
-        for(unsigned j=0;j<p.width;j++) {
-            Vec3 delta=vadd(flat[base+j].position,vscale(center,-1));
-            radius=fmaxf(radius,dot3(delta,delta));
-        }
-        bounds[i]=(Bound){center,sqrtf(radius)};
+        for(unsigned j=0;j<p.width;j++) flat[base+j]=v[idx[min(base+j,ni-1)]];
+        cluster_measure(bounds+i,flat+base,p.width);
     }
-    bool ok=buffer(r,flat,sizeof(*flat),count,&p.vertices) &&
-        buffer(r,bounds,sizeof(*bounds),p.clusters,&p.bounds) &&
-        buffer(r,items,sizeof(*items),n,&p.placements) && population_buffers(r,&p);
+    bool ok=population_upload(r,slot,flat,bounds,p.clusters,p.width,items,n);
     arena_free(&temp);
-    if(!ok) { clear(&p); return false; }
-    population_clear(r,slot);
-    r->populations.slots[slot]=p;
-    return true;
+    return ok;
 }
 
 bool population_foliage(Renderer *r,unsigned slot,bool enabled) {
