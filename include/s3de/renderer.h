@@ -10,3 +10,7 @@ bool render_camera(Renderer *, World *, Jobs *, Camera);
 bool render(Renderer *, World *, Jobs *, Vec3 camera);
 bool renderer_probe(Renderer *, unsigned *center_rgba);
 void renderer_destroy(Renderer *);
+
+typedef struct { float exposure,bloom,occlusion,shadow_softness; } RenderSettings;
+RenderSettings render_defaults(void);
+bool renderer_settings(Renderer *,RenderSettings);

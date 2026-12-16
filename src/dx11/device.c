@@ -4,6 +4,7 @@ Renderer *renderer_create(Arena *a,void *hwnd,unsigned w,unsigned h) {
     Renderer *r=TAKE(a,Renderer,1);
     if(!r) return NULL;
     memset(r,0,sizeof(*r));
+    r->settings=render_defaults();
     D3D_FEATURE_LEVEL level=D3D_FEATURE_LEVEL_11_0;
     DXGI_SWAP_CHAIN_DESC sc={.BufferDesc={.Width=w,.Height=h,.Format=DXGI_FORMAT_R8G8B8A8_UNORM},
         .SampleDesc.Count=1,.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT,
@@ -30,4 +31,15 @@ Renderer *renderer_create(Arena *a,void *hwnd,unsigned w,unsigned h) {
 fail:
     renderer_destroy(r);
     return NULL;
+}
+
+RenderSettings render_defaults(void) {
+    return (RenderSettings){1,.18f,.85f,1};
+}
+bool renderer_settings(Renderer *r,RenderSettings s) {
+    if(!r || !(s.exposure>0 && s.exposure<=64) || !(s.bloom>=0 && s.bloom<=4) ||
+       !(s.occlusion>=0 && s.occlusion<=1) || !(s.shadow_softness>=0 && s.shadow_softness<=4))
+        return false;
+    r->settings=s;
+    return true;
 }

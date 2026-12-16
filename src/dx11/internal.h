@@ -9,9 +9,9 @@
 #include "post.h"
 
 typedef struct { Vec3 pos; float radius; Vec3 color; float pad; } Lamp;
-typedef struct { float width,height,aspect; unsigned count; Lamp lights[MAX_LIGHTS]; Mat4 view; } Frame;
+typedef struct { float width,height,aspect; unsigned count; Lamp lights[MAX_LIGHTS]; Mat4 view; RenderSettings settings; } Frame;
 typedef struct { Affine model; Vec3 color; float unused; Material material; float reserved; Surface surface; } Instance;
-_Static_assert(sizeof(Frame)==2128 && sizeof(Instance)==96,"HLSL layout");
+_Static_assert(sizeof(Frame)==2144 && sizeof(Instance)==96,"HLSL layout");
 
 typedef struct {
     ID3D11ShaderResourceView *vertices;
@@ -24,6 +24,7 @@ enum { SHADOW_SIZE=1024 };
 struct Renderer {
     FrameStats stats;
     Post post;
+    RenderSettings settings;
     ID3D11DepthStencilView *shadow_depth;
     ID3D11ShaderResourceView *shadow_map;
     ID3D11SamplerState *compare;

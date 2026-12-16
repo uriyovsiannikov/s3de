@@ -10,7 +10,7 @@ bool render_camera(Renderer *r,World *w,Jobs *jobs,Camera camera) {
     r->world=w;
     r->view=view_matrix(camera);
     unsigned n=collect(r,jobs);
-    Frame f={.view=r->view,.width=r->width,.height=r->height,.aspect=(float)r->width/r->height};
+    Frame f={.settings=r->settings,.view=r->view,.width=r->width,.height=r->height,.aspect=(float)r->width/r->height};
     for(unsigned i=0;i<CAPACITY && f.count<MAX_LIGHTS;i++) {
         if(!(w->mask[i]&LIGHT)) continue;
         Light l=w->light[i];
