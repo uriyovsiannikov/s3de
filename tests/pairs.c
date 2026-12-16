@@ -1,3 +1,4 @@
+#include "s3de/physics.h"
 #include "../src/physics/pairs.h"
 #include <stdio.h>
 #undef NDEBUG
