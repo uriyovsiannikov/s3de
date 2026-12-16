@@ -28,6 +28,8 @@ void test_assets(Renderer *r,World *w,Arena *scratch) {
     assert(from_text(r,scratch,QUAD "f 1 2 3//")==MAX_MESHES);
     assert(from_text(r,scratch,QUAD "f 1 2 3 4x")==MAX_MESHES);
     assert(from_text(r,scratch,QUAD "vn 0 0 1\nf 1//1 2//1 3//1")<MAX_MESHES);
+    assert(from_text(r,scratch,QUAD "vt nan 0\nf 1/1 2/1 3/1")==MAX_MESHES);
+    assert(from_text(r,scratch,QUAD "vn 0 0 0\nf 1//1 2//1 3//1")==MAX_MESHES);
     Arena tiny=*scratch;
     tiny.capacity=tiny.used+64;
     assert(from_text(r,&tiny,QUAD "f 1 2 3")==MAX_MESHES);

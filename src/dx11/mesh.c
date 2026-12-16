@@ -7,7 +7,9 @@ unsigned mesh_upload(Renderer *r,const MeshVertex *v,unsigned nv,const unsigned 
     Mesh m={.count=ni};
     for(unsigned i=0;i<nv;i++) {
         float d=dot3(v[i].position,v[i].position);
-        if(!isfinite(d) || !(dot3(v[i].normal,v[i].normal)>0)) return MAX_MESHES;
+        float normal2=dot3(v[i].normal,v[i].normal);
+        if(!isfinite(d) || !isfinite(normal2) || normal2<=0 ||
+           !isfinite(v[i].u) || !isfinite(v[i].v)) return MAX_MESHES;
         m.radius=fmaxf(m.radius,d);
     }
     m.radius=sqrtf(m.radius);
