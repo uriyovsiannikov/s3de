@@ -1,8 +1,27 @@
-#include "s3de.h"
+#include "../src/dx11/internal.h"
 #undef NDEBUG
 #include <assert.h>
 #include <stdio.h>
 
+static void verify_layer(Renderer *r,unsigned layer,unsigned expected) {
+    D3D11_TEXTURE2D_DESC t={.Width=1,.Height=1,.MipLevels=1,.ArraySize=1,
+        .Format=DXGI_FORMAT_R8G8B8A8_UNORM,.SampleDesc.Count=1,.Usage=D3D11_USAGE_STAGING,
+        .CPUAccessFlags=D3D11_CPU_ACCESS_READ};
+    ID3D11Texture2D *pixel=NULL;
+    assert(SUCCEEDED(DEV(CreateTexture2D,&t,NULL,&pixel)));
+    D3D11_BOX box={0,0,0,1,1,1};
+    for(unsigned i=0;i<ATLAS_MIPS;i++) {
+        CTX(CopySubresourceRegion,(ID3D11Resource*)pixel,0,0,0,0,(ID3D11Resource*)r->atlas,
+            layer*ATLAS_MIPS+i,&box);
+        D3D11_MAPPED_SUBRESOURCE map;
+        assert(SUCCEEDED(CTX(Map,(ID3D11Resource*)pixel,0,D3D11_MAP_READ,0,&map)));
+        unsigned value=*(unsigned*)map.pData;
+        CTX(Unmap,(ID3D11Resource*)pixel,0);
+        if(value!=expected) fprintf(stderr,"layer %u mip %u = %08x\n",layer,i,value);
+        assert(value==expected);
+    }
+    DROP(pixel);
+}
 static unsigned sample(Renderer *r,World *w,Camera c) {
     unsigned pixel;
     assert(render_camera(r,w,NULL,c));
@@ -38,6 +57,7 @@ void test_graphics(Renderer *r,World *w) {
     for(unsigned i=0;i<TEX_SIZE*TEX_SIZE;i++) green[i]=0xff00ff00;
     unsigned layer=texture_upload(r,green);
     assert(layer>0 && layer<MAX_TEXTURES);
+    verify_layer(r,layer,green[0]);
     w->local[0].position=(Vec3){0,0,9};
     w->local[1].position=(Vec3){0,0,2};
     w->mesh[1]=id;
