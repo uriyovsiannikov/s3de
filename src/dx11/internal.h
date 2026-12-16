@@ -11,19 +11,7 @@
 #include "timing.h"
 #include "lines.h"
 
-typedef struct { Vec3 pos; float radius; Vec3 color; float pad; } Lamp;
-typedef struct { float width,height,aspect; unsigned count; Lamp lights[MAX_LIGHTS]; Mat4 view; RenderSettings settings; unsigned mode[4]; } Frame;
-typedef struct { Affine model; Vec3 color; float unused; Material material; float reserved; Surface surface; } Instance;
-_Static_assert(sizeof(Frame)==2160 && sizeof(Instance)==96,"HLSL layout");
-
-typedef struct {
-    ID3D11ShaderResourceView *vertices;
-    ID3D11Buffer *indices;
-    unsigned count;
-    float radius;
-    size_t bytes;
-} Mesh;
-
+#include "layout.h"
 enum { SHADOW_SIZE=1024 };
 struct Renderer {
     unsigned shader_hash,mode;
