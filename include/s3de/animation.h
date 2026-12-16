@@ -1,5 +1,6 @@
 #pragma once
 #include "mesh.h"
+#include "transform.h"
 
 // One mutable pose per model. The caller retains the arena for its lifetime.
 typedef struct AnimatedModel AnimatedModel;
