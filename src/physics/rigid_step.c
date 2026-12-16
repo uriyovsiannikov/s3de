@@ -1,4 +1,4 @@
-#include "rigid.h"
+#include "pairs.h"
 
 typedef struct { RigidScene *scene; float dt; } Step;
 static void integrate(void *context,unsigned i) {
@@ -21,6 +21,11 @@ static void joints(RigidScene *s,float dt,bool springs) {
     for(unsigned i=0;i<s->joint_count;i++)
         if((s->joints[i].type==JOINT_SPRING)==springs) solve_joint(s->bodies,s->joints+i,dt);
 }
+static void collide(RigidBody *a,RigidBody *b,void *context) {
+    (void)context;
+    Contact c;
+    if(convex_contact(&a->shape,&b->shape,&c)) resolve_contact(a,b,c);
+}
 bool rigid_step(RigidScene *s,Jobs *jobs,float dt) {
     if(!s || !s->bodies || (s->joint_count && !s->joints) ||
        !(dt>0 && dt<=.1f) || !finite3(s->gravity)) return false;
@@ -35,12 +40,7 @@ bool rigid_step(RigidScene *s,Jobs *jobs,float dt) {
     rigid_move(s,dt);
     for(unsigned pass=0;pass<5;pass++) {
         if(s->height) jobs_run(jobs,ground,s,s->count);
-        for(unsigned i=0;i<s->count;i++) for(unsigned j=i+1;j<s->count;j++) {
-            RigidBody *a=s->bodies+i,*b=s->bodies+j;
-            if(!a->inverse_mass && !b->inverse_mass) continue;
-            Contact c;
-            if(convex_contact(&a->shape,&b->shape,&c)) resolve_contact(a,b,c);
-        }
+        rigid_pairs(s,0,collide,NULL);
         joints(s,dt,false);
     }
     return true;
