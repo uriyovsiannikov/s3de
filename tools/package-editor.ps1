@@ -45,6 +45,11 @@ $profiles = Get-ChildItem -Path "$check\MapTest-*\Builds\Travel-*\Travel.exe" -F
 if (@($profiles).Count -ne 2) { throw 'Expected Release and Debug profiles' }
 foreach ($profile in $profiles) {
     if ($profile.VersionInfo.ProductName -ne 'Travel' -or $profile.VersionInfo.FileVersion -ne '2.4.7' -or $profile.VersionInfo.CompanyName -ne 'S3DE Tests') { throw 'Missing game metadata' }
+    if ($profile.VersionInfo.IsDebug) {
+        foreach ($asset in 'Assets\Audio\travel.wav','Scripts\travel.s3s','Settings\Scripts.tsv','forward.hlsl') {
+            if (!(Test-Path -LiteralPath (Join-Path $profile.DirectoryName $asset))) { throw "Missing $asset" }
+        }
+    }
     Invoke-EditorCheck $profile.FullName '--smoke --expect-scene=2'
     Invoke-EditorCheck $profile.FullName '--smoke --scene=5 --expect-scene=2'
 }
