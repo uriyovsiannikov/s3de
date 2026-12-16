@@ -25,7 +25,7 @@ void home(Editor *e,int cmd,int value) {
     wchar_t file[260]={0};
     bool create=cmd==CREATE_PROJECT || cmd==NEW_PROJECT;
     if(cmd==RECENT) wcscpy(file,e->prefs.recent[value]);
-    else if(!choose_file(e,file,create,L"S3DE project\0*.s3project\0\0",L"s3project")) return;
+    else if(!choose_file(e,file,create,create?L"S3DE project\0*.s3project\0\0":L"S3DE projects and scenes\0*.s3project;*.s3scene\0\0",L"s3project")) return;
     if(create) {
         Arena a;
         if(!arena_init(&a,sizeof(Document))) return;
@@ -33,7 +33,16 @@ void home(Editor *e,int cmd,int value) {
         d->camera=(Camera){{0,3,-7},0,-.25f};
         d->sun=(Vec3){.5f,.8f,-.2f};
         d->items[0]=object_default(L"Cube",(Vec3){0,1,0});
-        bool ok=stage_write(file,d);
+        wchar_t root[260],map[260];
+        Project p={.count=1};
+        bool ok=file_root(root,file) && project_dirs(root);
+        for(unsigned i=0;ok;i++) {
+            if(i) swprintf(p.maps[0],80,L"Main-%u.s3scene",i);
+            else wcscpy(p.maps[0],L"Main.s3scene");
+            ok=map_path(map,root,p.maps[0]);
+            if(ok && GetFileAttributesW(map)==INVALID_FILE_ATTRIBUTES) break;
+        }
+        ok=ok && stage_write(map,d) && manifest_write(file,&p);
         arena_free(&a);
         if(!ok) { notice(e,L"Could not create project"); return; }
     }

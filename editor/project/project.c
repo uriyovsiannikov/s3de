@@ -12,9 +12,12 @@ bool confirm_discard(Editor *e) {
     return !e->dirty || e->smoke || MessageBoxW(e->window,L"Discard unsaved changes?",
         L"S3DE Editor",MB_YESNO|MB_ICONWARNING|MB_DEFBUTTON2)==IDYES;
 }
-bool project_load(Editor *e,const wchar_t *path) {
+bool load_map(Editor *e,const wchar_t *path,unsigned active) {
+    Project p;
     wchar_t root[260],old[260];
-    if(!file_root(root,path) || !stage_read(path,e->doc)) return false;
+    if(!file_root(root,path) || !open_document(path,&p,&active,e->doc)) return false;
+    const wchar_t *dir=wcsrchr(root,L'\\');
+    if(!p.count && dir && !_wcsicmp(dir+1,L"Scenes")) root[dir-root]=0;
     wcscpy(old,e->scene.root);
     stage_clear(&e->scene);
     wcscpy(e->scene.root,root);
@@ -24,7 +27,9 @@ bool project_load(Editor *e,const wchar_t *path) {
         restore(e);
         return false;
     }
-    wcscpy(e->file,path);
+    e->project=p; e->active_map=active;
+    if(p.count) { if(path!=e->file) wcscpy(e->file,path); }
+    else *e->file=0;
     e->camera=e->doc->camera;
     memset(e->scroll,0,sizeof(e->scroll));
     e->game=false;
@@ -37,8 +42,15 @@ bool project_load(Editor *e,const wchar_t *path) {
     history_reset(e);
     refresh_files(e);
     remember_project(e);
-    notice(e,L"Project opened");
+    notice(e,p.count?L"Project opened":L"Imported scene. Save as a new project to keep the original.");
+    if(!p.count) e->dirty=true;
     return true;
+}
+bool project_load(Editor *e,const wchar_t *path) {
+    wchar_t file[260];
+    for(unsigned i=0;i<e->project.count;i++) if(map_path(file,e->scene.root,e->project.maps[i]) &&
+        !_wcsicmp(file,path)) return load_map(e,e->file,i);
+    return load_map(e,path,UINT32_MAX);
 }
 static bool same_contents(const wchar_t *a,const wchar_t *b) {
     FILE *src=_wfopen(a,L"rb"),*dst=_wfopen(b,L"rb");
@@ -112,6 +124,11 @@ void project_command(Editor *e,int cmd) {
         return;
     }
     wchar_t file[260]={0};
+    if(cmd==OPEN_PROJECT) {
+        if(choose_file(e,file,false,L"S3DE projects and scenes\0*.s3project;*.s3scene\0\0",NULL) &&
+           !project_load(e,file)) notice(e,L"Could not open project or scene");
+        return;
+    }
     if(cmd==SAVE_PROJECT && *e->file) wcscpy(file,e->file);
     else if(!choose_file(e,file,cmd!=OPEN_PROJECT,L"S3DE project\0*.s3project\0\0",L"s3project")) return;
     if(!(cmd==OPEN_PROJECT?project_load(e,file):project_save(e,file))) notice(e,L"Project operation failed");
