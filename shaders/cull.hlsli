@@ -3,7 +3,8 @@ RWByteAddressBuffer args : register(u1);
 RWStructuredBuffer<uint> survivors : register(u2);
 
 [numthreads(64,1,1)]
-void filterCS(uint id:SV_DispatchThreadID) {
+void filterCS(uint3 thread:SV_DispatchThreadID) {
+    uint id=thread.x+thread.y*(32768*64);
     if(id>=batchSize) return;
     Instance obj=objects[offset+id];
     float3 c=mul(float4(obj.origin,1),view).xyz;

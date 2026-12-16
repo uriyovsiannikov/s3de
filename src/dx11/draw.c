@@ -12,7 +12,8 @@ static void indirect(Renderer *r,unsigned count,unsigned indices) {
     ID3D11UnorderedAccessView *uav[]={c->counts,c->output};
     CTX(CSSetUnorderedAccessViews,1,2,uav,NULL);
     CTX(CSSetShader,c->filter,NULL,0);
-    CTX(Dispatch,(count+63)/64,1,1);
+    unsigned groups=(count+63)/64;
+    CTX(Dispatch,groups>32768?32768:groups,(groups+32767)/32768,1);
     uav[0]=uav[1]=NULL;
     CTX(CSSetUnorderedAccessViews,1,2,uav,NULL);
     CTX(VSSetShaderResources,9,1,&c->visible);
